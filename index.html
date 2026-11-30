@@ -1200,6 +1200,9 @@ a{color:var(--focus)}
         fillRow(cEls[jj],y,p.ld,s2,t2,c2);
       }
       emptyNote("tRows",!c.c[off2],c.hwC?hwNote(p.ld,c.hwC):"今天沒有接得上的班次");
+      // trains on this line that come before the one you can reach: say so, so a "next train" elsewhere isn't mistaken for this
+      var skipped=c.c.slice(0,off2).filter(function(y){return y.at>now()-20e3});
+      skipNote("tRows",skipped.length?"前面還有 "+skipped.slice(-2).map(function(y){return y.live||y.at-now()<=20e3?"進站中":rel(y.at)}).join("、")+"的車，你走到月台前就開走了，所以從接得上的那班列起。":"");
     }
     // ---- second transfer station
     $("t3Sub").hidden=!p.two;$("t3Rows").hidden=!p.two;
@@ -1279,6 +1282,11 @@ a{color:var(--focus)}
   // arrival on a headway-only last leg: average wait (and worst case: the longest headway) plus the TDX run time
   function hwEta(line,from,to,h,ready,hw){var lg=legSec(line,from,to,h);return {at:ready+hwAvgMs(hw)+lg.sec*1000,late:ready+hw.max*60e3+lg.sec*1000,src:lg.src}}
   function hwNote(L,h){return LINES[L].name+"沒有官方時刻表，依 TDX 班距現在約每 "+hwText(h)+" 分一班，到月台後最多等 "+h.max+" 分。"}
+  function skipNote(boxId,msg){
+    var box=$(boxId),n=box.querySelector(".skip");
+    if(!n){n=document.createElement("p");n.className="skip note";n.style.padding="0 0 6px";box.insertBefore(n,box.firstChild)}
+    n.textContent=msg;n.hidden=!msg;
+  }
   function emptyNote(boxId,show,msg){
     var box=$(boxId),n=box.querySelector(".empty");
     if(!n){n=document.createElement("p");n.className="empty note";n.style.padding="10px 0";box.appendChild(n)}
