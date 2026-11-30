@@ -231,7 +231,7 @@ a{color:var(--focus)}
     <summary>怎麼算的</summary>
     <p>台北捷運在 TDX 開放資料只提供「進站中」的即時訊號，沒有幾分鐘後到站的倒數，所以其他班次是用站別時刻表推算。看到「進站中」時會以那一刻為準。</p>
     <p>預估下車要 15 秒，要轉的那班車停站約 15 秒才關門（這兩個數字不是官方資料）。餘裕 =（轉乘車到站 + 停站）−（我的車到站 + 下車 + 走路）。標籤顯示走到月台後要等多久：不到 1 分鐘紅色，1 到 3 分鐘黃色，3 分鐘以上綠色；接不到的標灰色。</p>
-    <p>行駛時間優先比對下一站的時刻表，其次用 TDX 站間行駛時間，都沒有才用每站 2 分鐘預估。選路線時的候車時間用 TDX 班距的一半，沒有班距資料時預估 3 分鐘。機捷直達車用「下一站的時刻表有沒有這班車」判斷，比對不到時才用終點站推定，畫面會標「預估」。</p>
+    <p>行駛時間優先比對下一站的時刻表，其次用 TDX 站間行駛時間，都沒有才用每站 2 分鐘預估。選路線時的候車時間用 TDX 班距的一半，沒有班距資料時預估 3 分鐘。文湖線沒有官方時刻表：用 TDX 進站訊號看每班車出現在哪一站，再加上 TDX 站間行駛與停站時間，推算各班車到你那一站的時間（標「依列車即時位置推算（預估）」）；兩次讀取之間經過的車看不到，推算出的下一班比班距還久時，就改用班距估計。機捷直達車用「下一站的時刻表有沒有這班車」判斷，比對不到時才用終點站推定，畫面會標「預估」。</p>
     <p>機捷每班車是直達還是普通，用桃園捷運官網時刻表；國定假日用行政院人事行政總處的辦公日曆。這兩項和 TDX 的固定資料由 GitHub 每天凌晨自動更新。</p>
     <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX" style="height:20px;vertical-align:middle;margin-right:6px;background:#fff;border-radius:4px;padding:2px 4px">資料介接「交通部TDX平臺」，依政府資料開放授權條款第 1 版使用。國定假日資料來自行政院人事行政總處辦公日曆表；機捷車種來自桃園大眾捷運公司官網時刻表。</p>
     <p>本網頁為個人製作的非官方工具，與各捷運公司及交通部無關。時間皆為推算，僅供參考，請以現場與官方公告為準。凡不是官方資料的數字都會標「預估」或「你實測」。</p>
@@ -707,6 +707,39 @@ a{color:var(--focus)}
   // lines with no official timetable (文湖線) run on headways: wait is 0..max, on average (min+max)/4 minutes
   function hwText(h){return h.min===h.max?String(h.min):h.min+"–"+h.max}
   function hwAvgMs(h){return (h.min+h.max)*15e3}
+  // 沒有官方時刻表的線（文湖線）：TDX LiveBoard 的「進站中」等於當下列車所在的車站。每次讀到就記下來，
+  // 再用 TDX 站間行駛時間＋停站時間往後推，算出每班車到某站的時間（推算值，畫面標預估）。
+  R.obs={};
+  var OBS_KEEP=15*60e3,PROJ_TAG="依列車即時位置推算（預估）";
+  function addObs(line,id,dest,at){
+    var a=R.obs[line]||(R.obs[line]=[]);
+    for(var i=0;i<a.length;i++)if(a[i].id===id&&a[i].dest===dest&&Math.abs(a[i].at-at)<90e3)return; // 同一班車還停在月台
+    a.push({id:id,dest:dest,at:at});
+  }
+  function pruneObs(){var t=now();for(var L in R.obs)R.obs[L]=R.obs[L].filter(function(o){return t-o.at<OBS_KEEP})}
+  // official stop time at station id (the TDX StopTime of the segment leaving it toward `toward`)
+  function stopAt(line,id,toward){var s=0;routesOf(line).some(function(r){var i=idx(r,id),j=idx(r,toward);if(i<0||j<0||i===j)return false;var g=R.seg[id+">"+r.st[i+(i<j?1:-1)].id];s=g?g.stop:0;return true});return s}
+  // trains seen upstream, projected to `target` (going toward `toward`); sightings of the same train are merged, newest wins
+  function projTrains(line,target,toward,t){
+    var out=[];
+    (R.obs[line]||[]).forEach(function(o){
+      if(!validTerm(line,target,toward,o.dest))return;
+      var eta;
+      if(o.id===target)eta=o.at;
+      else{if(!validTerm(line,o.id,target,o.dest))return;eta=o.at+(stopAt(line,o.id,target)+legSec(line,o.id,target,hops(line,o.id,target)).sec)*1000}
+      if(eta<t-20e3)return;
+      out.push({at:eta,seen:o.at,dest:o.dest});
+    });
+    out.sort(function(a,b){return a.at-b.at});
+    var m=[];
+    out.forEach(function(x){var l=m[m.length-1];if(l&&x.at-l.at<45e3){if(x.seen>l.seen)m[m.length-1]=x;return}m.push(x)});
+    return m.map(function(x){return {at:x.at,sched:x.at,dest:x.dest,proj:true}});
+  }
+  // live "arriving" on top of projected trains: drop projections that are about due, the live one replaces them
+  function withLiveProj(list,liveDests,t){
+    if(!liveDests.length)return list;
+    return [{at:t,sched:t,dest:liveDests[0],live:true,adhoc:true}].concat(list.filter(function(x){return x.at-t>=40e3}));
+  }
   // terminal of `line` in the direction from station a toward station b
   function termToward(line,a,b){var out="";routesOf(line).some(function(r){var i=idx(r,a),j=idx(r,b);if(i<0||j<0||i===j)return false;out=(i<j?r.st[r.st.length-1]:r.st[0]).name;return true});return out}
   // TDX Alert: service disruptions, refreshed at most every 3 minutes
@@ -991,7 +1024,7 @@ a{color:var(--focus)}
     else l.unshift({at:t,sched:t,dest:liveDests[0],live:true,adhoc:true});
     return l;
   }
-  function shifted(x,pre){var k=pre+(x.adhoc?"live":x.sched);return {at:x.at+(R.shift[k]||0),sched:x.sched,dest:x.dest,live:x.live,key:k}}
+  function shifted(x,pre){var k=pre+(x.adhoc?"live":x.sched);return {at:x.at+(R.shift[k]||0),sched:x.sched,dest:x.dest,live:x.live,proj:x.proj,key:k}}
   // tag the day's first / last train of a (filtered, whole-day) list
   function markEdges(list,all){
     if(!all.length)return list;var f=all[0].sched,l=all[all.length-1].sched;
@@ -1034,9 +1067,9 @@ a{color:var(--focus)}
     var tf=p.direct?res.dList:flat(R.tt.tf,p.lo).filter(function(x){return validTerm(p.lo,p.oId,p.tIdLo,x.dest)});
     var lg1=legSec(p.lo,p.oId,toward,p.h1);
     var oAll=filterA(p.lo,flat(R.tt.o,p.lo).filter(function(x){return validTerm(p.lo,p.oId,toward,x.dest)}),tf,lg1,toward,res);
-    var oList=oAll.filter(function(x){return x.at>=t-20e3});
+    var oList=(oAll.length?oAll:projTrains(p.lo,p.oId,toward,t)).filter(function(x){return x.at>=t-20e3});
     var oLive=startsAt(p.lo,p.oId,toward)?[]:R.live.o.filter(function(dn){return validTerm(p.lo,p.oId,toward,dn)&&stopsAt({exp:isExpress(p.lo,{},{},dn)},toward)});
-    oList=markEdges(withLive(oList,oLive,t).slice(0,3).map(function(x){var y=shifted(x,"o");y.adhoc=x.adhoc;return y}),oAll);
+    oList=markEdges((oAll.length?withLive:withLiveProj)(oList,oLive,t).slice(0,3).map(function(x){var y=shifted(x,"o");y.adhoc=x.adhoc;return y}),oAll);
     // origin line without a timetable: one stand-in train after the average headway wait (shown as headway, not a countdown)
     var hwO=!oAll.length?headwayAt(p.lo,t):null;
     if(hwO&&!oList.length){var vt=t+hwAvgMs(hwO);oList=[{at:vt,sched:vt,dest:termToward(p.lo,p.oId,toward),hwv:hwO,key:"hw"}]}
@@ -1048,9 +1081,9 @@ a{color:var(--focus)}
     var X=p.x,tf2=p.two?flat(R.tt.tf2,p.ld).filter(function(x){return validTerm(p.ld,p.tIdLd,X.idF,x.dest)}):null;
     var lg2=legSec(p.ld,p.tIdLd,p.dId,p.h2);
     var cAll=filterA(p.ld,flat(R.tt.tt,p.ld).filter(function(x){return validTerm(p.ld,p.tIdLd,p.dId,x.dest)}),p.two?tf2:res.dList,lg2,p.dId,res);
-    var cList=cAll.filter(function(x){return x.at>=t-20e3});
+    var cList=(cAll.length?cAll:projTrains(p.ld,p.tIdLd,p.dId,t)).filter(function(x){return x.at>=t-20e3});
     var cLive=startsAt(p.ld,p.tIdLd,p.dId)?[]:R.live.t.filter(function(dn){return validTerm(p.ld,p.tIdLd,p.dId,dn)&&stopsAt({exp:isExpress(p.ld,{},{},dn)},p.dId)});
-    cList=markEdges(withLive(cList,cLive,t).slice(0,12).map(function(x){var y=shifted(x,"c");y.adhoc=x.adhoc;return y}),cAll);
+    cList=markEdges((cAll.length?withLive:withLiveProj)(cList,cLive,t).slice(0,12).map(function(x){var y=shifted(x,"c");y.adhoc=x.adhoc;return y}),cAll);
     res.c=cList;
     // arrival of train x at the next station: match the same-destination train in that station's timetable
     // next line without a timetable (hwLine): any train comes within its headway, marked -2 with the headway
@@ -1061,16 +1094,17 @@ a{color:var(--focus)}
       x[rk]=x[ak]+ALIGHT*1000+walk*1000;
       x[ck]=-1;
       for(var i=0;i<next.length;i++){if(next[i].at+DWELL*1000-x[rk]>=0){x[ck]=i;break}}
-      if(x[ck]<0&&hwLine){var h=headwayAt(hwLine,x[rk]);if(h){x[ck]=-2;x[ck+"Hw"]=h}}
+      // no timetable: a projected train is used only if it comes within the headway (trains between sightings are unseen)
+      if(hwLine){var h=headwayAt(hwLine,x[rk]);if(h&&(x[ck]<0||next[x[ck]].at-x[rk]>h.max*60e3)){x[ck]=-2;x[ck+"Hw"]=h}}
     }
     var hwC=!cAll.length?p.ld:null;res.hwC=hwC&&headwayAt(p.ld,t);
     var w=walkSec();
     oList.forEach(function(x){link(x,tf,lg1,w,cList,"conn","arr","ready",hwC)});
     if(p.two){
       var c3All=filterA(X.lt,flat(R.tt.t3,X.lt).filter(function(x){return validTerm(X.lt,X.idT,X.dId,x.dest)}),res.dList,legSec(X.lt,X.idT,X.dId,X.h3),X.dId,res);
-      var c3=c3All.filter(function(x){return x.at>=t-20e3});
+      var c3=(c3All.length?c3All:projTrains(X.lt,X.idT,X.dId,t)).filter(function(x){return x.at>=t-20e3});
       var c3Live=startsAt(X.lt,X.idT,X.dId)?[]:(R.live.t3||[]).filter(function(dn){return validTerm(X.lt,X.idT,X.dId,dn)&&stopsAt({exp:isExpress(X.lt,{},{},dn)},X.dId)});
-      c3=markEdges(withLive(c3,c3Live,t).slice(0,12).map(function(x){var y=shifted(x,"c3");y.adhoc=x.adhoc;return y}),c3All);
+      c3=markEdges((c3All.length?withLive:withLiveProj)(c3,c3Live,t).slice(0,12).map(function(x){var y=shifted(x,"c3");y.adhoc=x.adhoc;return y}),c3All);
       // look a little further down the second-leg list so the chain can be followed
       var w2=walk2Sec(),hwC3=!c3All.length?X.lt:null;res.hwC3=hwC3&&headwayAt(X.lt,t);
       cList.forEach(function(x){link(x,tf2,lg2,w2,c3,"conn2","arr2","ready2",hwC3)});
@@ -1135,8 +1169,8 @@ a{color:var(--focus)}
     for(var i=0;i<3;i++){
       var x=c.o[i],sub="",tg=null,cls="";
       if(x){
-        var hwPre=x.hwv?"沒有官方時刻表，以平均候車推算（預估）\n":"";
-        if(p.direct)sub=hwPre+(x.arrEst||x.hwv?"約 ":"")+clock(x.arr)+" 到"+dName;
+        var hwPre=x.hwv?"沒有官方時刻表，以平均候車推算（預估）\n":x.proj?PROJ_TAG+"\n":"";
+        if(p.direct)sub=hwPre+(x.arrEst||x.hwv||x.proj?"約 ":"")+clock(x.arr)+" 到"+dName;
         else{
           sub=hwPre+"約 "+rel(x.arr)+"到"+t1In;
           if(x.conn>=0){var cc=c.c[x.conn];sub+="\n接 "+rel(cc.at)+"那班"+(cc.edge==="末班車"?"（末班車）":"");var wt=waitTag(waitInfo((cc.at-x.ready)/1000));tg=wt.t;cls=wt.c}
@@ -1155,9 +1189,9 @@ a{color:var(--focus)}
       for(var jj=0;jj<3;jj++){
         var y=c.c[jj+off2],s2="",t2=null,c2="tag-ok";
         if(y){
-          if(!p.two){s2=y.live?"正在進站":"";if(jj===0)t2="下一班接這班"}
+          if(!p.two){s2=y.live?"正在進站":y.proj?PROJ_TAG:"";if(jj===0)t2="下一班接這班"}
           else{
-            s2=(y.live?"正在進站・":"")+"約 "+rel(y.arr2)+"到"+t2In;
+            s2=(y.live?"正在進站・":y.proj?PROJ_TAG+"\n":"")+"約 "+rel(y.arr2)+"到"+t2In;
             if(y.conn2>=0){var z=c.c3[y.conn2];s2+="\n接 "+rel(z.at)+"那班"+(z.edge==="末班車"?"（末班車）":"");var wz=waitTag(waitInfo((z.at-y.ready2)/1000));t2=wz.t;c2=wz.c}
             else if(y.conn2===-2){s2+="\n到月台後最多等 "+y.conn2Hw.max+" 分";t2="約每 "+hwText(y.conn2Hw)+" 分一班";c2="tag-ok"}
             else{t2="接不到";c2="tag-bad"}
@@ -1174,7 +1208,7 @@ a{color:var(--focus)}
       lineTitle($("t3Title"),stn(t2Out),p.x.lt);txt($("t3Xfer"),xferLabel(p.x.name,p.x.lf,p.x.idF,p.x.lt,p.x.idT,walk2Base(),w2));
       var ccM=mineIdx>=0?c.c[mineIdx]:mineIdx===-2?c.o[0].hwT:null;land=ccM?ccM.conn2:-1;
       var off3=land>=0?land:c.c3.length;
-      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":"",k3===0&&land>=0?"下一班接這班":null,"tag-ok")}
+      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":z3&&z3.proj?PROJ_TAG:"",k3===0&&land>=0?"下一班接這班":null,"tag-ok")}
       emptyNote("t3Rows",!c.c3[off3],c.hwC3?hwNote(p.x.lt,c.hwC3):"今天沒有接得上的班次");
     }
     // ---- verdict: short headline + fact lines
@@ -1188,13 +1222,15 @@ a{color:var(--focus)}
       if(!(R.tt.o||[]).length)return bad("讀不到"+oName+"的時刻表",hw?[["TDX 班距：這段時間約每 "],[hw.min===hw.max?hw.min+"":hw.min+"–"+hw.max,1],[" 分鐘一班。"]]:null);
       return bad(oName+"往這個方向今天已經沒車了",fr&&fr.first?[["首班車 "],[String(fr.first).slice(0,5),1],["（TDX 首末班時刻）"]]:null);
     }
-    var when=o0.hwv?"最近一班":o0.live||o0.at-now()<=20e3?"正在進站":" "+rel(o0.at);
+    var when=o0.hwv?"最近一班":o0.live||o0.at-now()<=20e3?"正在進站":(o0.proj?"約 ":" ")+rel(o0.at);
+    function projLine(L){line([[LINES[L].name+"沒有官方時刻表，到站時間依 TDX 進站訊號（列車即時位置）加站間行駛時間推算，預估。"]])}
     // lead: the parts that start the line (where / when you get there)
     function hwLine(L,h,lead){line(lead.concat([[LINES[L].name+"沒有官方時刻表，依 TDX 班距約每 "],[hwText(h),1],[" 分一班，最多等 "+h.max+" 分（以平均等 "+fmt(hwAvgMs(h)/1000)+" 推算，預估）"]]))}
     if(o0.hwv)hwLine(p.lo,o0.hwv,[[oName+"："]]);
     if(p.direct){
       v.className="verdict ok";big.textContent="直達，搭"+when+"往"+o0.dest+"的車就好";
       line([["預計 "],[clock(o0.arr),1],[(o0.hwv?" 前後到":" 到")+dName+estNote(o0.arrEst)]]);
+      if(o0.proj)projLine(p.lo);
       if(o0.edge==="末班車")line([["這是今天"+oName+"這個方向的末班車。"]]);
       if(c.expGuess)line([["機捷直達車是依終點站預估判斷。"]]);
       return;
@@ -1230,6 +1266,7 @@ a{color:var(--focus)}
     else{var fin=arriveAt(lastTrain,c.dList,legSec(fl.line,fl.from,fl.to,fl.h));line([["預計 "],[clock(fin.at),1],[(hwMid||o0.hwv?" 前後到":" 到")+dName+estNote(fin.est)]])}
     if(lastTrain&&lastTrain.edge==="末班車")line([["要轉的是今天往"+lastTrain.dest+"的末班車。"]]);
     if(o0.edge==="末班車")line([["你搭的是今天"+oName+"這個方向的末班車。"]]);
+    var pjL=o0.proj?p.lo:cc&&cc.proj?p.ld:lastTrain&&lastTrain.proj?p.x.lt:null;if(pjL)projLine(pjL);
     if(c.expGuess)line([["機捷直達車是依終點站預估判斷，下一站時刻表讀到後會改用時刻表確認。"]]);
     if(worst==="bad")line([["時刻表只到分鐘，實際可能差 30 秒以上，下車要快走。"]]);
   }
@@ -1331,17 +1368,23 @@ a{color:var(--focus)}
     try{
       var want=[{k:"o",line:p.lo,id:p.oId}];if(!p.direct)want.push({k:"t",line:p.ld,id:p.tIdLd});
       if(p.two)want.push({k:"t3",line:p.x.lt,id:p.x.idT});
-      var ops={},live={o:[],t:[],t3:[]};
+      var ops={},live={o:[],t:[],t3:[]},track={};
       want.forEach(function(x){(ops[opOf(x.line)]=ops[opOf(x.line)]||[]).push(x)});
+      // lines without a timetable: read the whole line's "arriving" rows (same call) to follow where the trains are
+      [[R.tt.o,p.lo],[!p.direct&&R.tt.tt,p.ld],[p.two&&R.tt.t3,p.two&&p.x.lt]].forEach(function(a){if(a[0]!==false&&a[1]&&!flat(a[0],a[1]).length)track[a[1]]=1});
       for(var op in ops){
-        var rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(ops[op].map(function(x){return "StationID eq '"+x.id+"'"}).join(" or ")));
+        var f=ops[op].map(function(x){return "StationID eq '"+x.id+"'"}).concat(Object.keys(track).filter(function(L){return opOf(L)===op}).map(function(L){return "LineID eq '"+L+"'"}));
+        var rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(f.join(" or ")));
+        var tNow=now();
         rows.forEach(function(r){
           if(r.EstimateTime!=null&&r.EstimateTime>1)return;
           var dn=nm((r.DestinationStationName&&r.DestinationStationName.Zh_tw)||String(r.TripHeadSign||"").replace(/^往/,""));
+          var L=r.LineID||lineOf(r.StationID);
+          if(track[L]&&dn){var su=Date.parse(r.SrcUpdateTime||r.UpdateTime||"");addObs(L,r.StationID,dn,isNaN(su)?tNow:Math.min(tNow,Math.max(tNow-60e3,su)))}
           ops[op].forEach(function(x){if(x.id===r.StationID&&live[x.k].indexOf(dn)<0)live[x.k].push(dn)});
         });
       }
-      R.live=live;ok=true;
+      R.live=live;pruneObs();ok=true;
       var aops={};[p.lo,p.ld,p.two&&p.x.lt].forEach(function(L){if(L)aops[opOf(L)]=1});loadAlerts(Object.keys(aops)).then(render,function(){});
       setStatus("live","時刻表推算＋進站訊號（"+clock(now())+" 更新）");
     }catch(e){
