@@ -1,0 +1,35 @@
+name: probe-br
+on:
+  push:
+    branches: [claude/probe-br]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: stations.json
+        run: |
+          U=https://tcgmetro.blob.core.windows.net/stationnames/stations.json
+          curl -sS -D - -o /tmp/s.json -H "Origin: https://harry87119.github.io" "$U"
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/s.json',encoding='utf-8-sig'))
+          print(type(d).__name__, len(d) if hasattr(d,'__len__') else '')
+          rows=d if isinstance(d,list) else next(v for v in d.values() if isinstance(v,list))
+          print(json.dumps(rows[:3],ensure_ascii=False))
+          dests=sorted(set(r.get('Destination') for r in rows)); print('dests',dests)
+          for r in rows:
+            if r.get('Destination') in ('動物園','南港展覽館'): print(json.dumps(r,ensure_ascii=False))
+          PY
+          for i in 1 2 3 4; do sleep 20; curl -sS "$U" | python3 -c "import json,sys;d=json.loads(sys.stdin.read().lstrip('﻿'));rows=d if isinstance(d,list) else [v for v in d.values() if isinstance(v,list)][0];print([ (r['Station'],r['Destination'],r['UpdateTime']) for r in rows if r['Destination'] in ('動物園','南港展覽館')])"; done
+      - name: TDX LiveBoard BR
+        env:
+          ID: ${{ secrets.TDX_CLIENT_ID }}
+          SEC: ${{ secrets.TDX_CLIENT_SECRET }}
+        run: |
+          TOK=$(curl -sS -X POST https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode grant_type=client_credentials --data-urlencode client_id="$ID" --data-urlencode client_secret="$SEC" | python3 -c "import json,sys;print(json.load(sys.stdin)['access_token'])")
+          for p in "v2/Rail/Metro/LiveBoard/TRTC?%24filter=LineID%20eq%20'BR'&%24format=JSON" "v2/Rail/Metro/LiveBoard/TRTC?%24top=3&%24format=JSON" "v2/Rail/Metro/StationTimeTable/TRTC?%24filter=LineID%20eq%20'BR'&%24top=1&%24format=JSON"; do
+            echo "== $p"; sleep 5
+            curl -sS -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $TOK" "https://tdx.transportdata.tw/api/basic/$p" | head -c 2500; echo
+          done
