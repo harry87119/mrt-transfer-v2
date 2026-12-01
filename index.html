@@ -50,6 +50,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .status.live .pip{background:var(--ok)}
 .status.err{color:var(--bad)}
 .status.err .pip{background:var(--bad)}
+.status .next{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:-6px}
 
 .board{background:var(--board);color:var(--board-fg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column}
 .board-head,.board-sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);letter-spacing:.04em;padding-bottom:6px}
@@ -61,6 +62,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .min.arr{font-family:var(--font-body);font-size:15px;color:var(--led);font-weight:500}
 .min .u{font-family:var(--font-body);font-size:12px;color:var(--muted);font-weight:400;margin-left:2px;letter-spacing:0}
 .train.off .min,.train.off .dest{opacity:.45}
+.min.c-ok{color:var(--ok)}.min.c-warn{color:var(--warn)}.min.c-red{color:var(--bad)}.min.c-bad{color:var(--faint)}
 .tag{font-size:11px;font-weight:500;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
 .tag-ok{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 1px rgba(134,179,152,.25)}
 .tag-warn{background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(205,183,122,.25)}
@@ -103,21 +105,52 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .verdict.ok .big{color:var(--ok)}.verdict.warn .big{color:var(--warn)}.verdict.bad .big{color:var(--bad)}
 .verdict .why{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
 .verdict .why b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:500}
+/* itinerary: time | rail dot | what happens there */
+.tl{display:flex;flex-direction:column;margin:10px 0 2px}
+.step{display:grid;grid-template-columns:3.4em 1fr;column-gap:12px;align-items:start}
+.step .t{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;color:var(--fg);text-align:right;line-height:1.4;padding-top:1px;white-space:nowrap}
+.step .t.est{color:var(--muted);font-weight:500}
+.step .t small{font-family:var(--font-body);font-size:11px;font-weight:400;color:var(--muted);margin-right:2px}
+.step .b{position:relative;padding:0 0 12px 18px;min-width:0}
+.step:last-child .b{padding-bottom:0}
+.step .b::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted));box-shadow:0 0 0 3px var(--surface)}
+.step .b::after{content:"";position:absolute;left:4px;top:calc(.5em + 12px);bottom:2px;width:1px;background:var(--line)}
+.step:last-child .b::after{display:none}
+.step .h{font-size:15px;color:var(--fg);font-weight:500;line-height:1.4}
+.step .d{font-size:12.5px;color:var(--muted);line-height:1.45}
+.step .tag{margin-left:0;margin-right:6px;vertical-align:1px}
+.vnotes{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.vnotes .hint{color:var(--fg)}
+.tl:empty,.vnotes:empty{display:none}
 
 .walk{display:flex;align-items:baseline;gap:10px}
 .walk .val{font-family:var(--font-num);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;min-width:70px;letter-spacing:-.02em}
 .sbtn{width:40px;height:40px;border-radius:10px;border:0;background:var(--surface-2);font-size:20px;cursor:pointer}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface-2);padding:3px;border-radius:11px}
 .seg.two{grid-template-columns:repeat(3,1fr)}
-.seg button{padding:8px 4px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+.seg button{display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 4px;line-height:1.2;border-radius:8px;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--line);color:var(--fg);font-weight:500}
 .note{font-size:12px;color:var(--muted);margin:0}
+.note.facts{display:flex;flex-direction:column;gap:2px}
 .link{background:none;border:0;padding:0;color:var(--focus);text-decoration:underline;cursor:pointer;font-size:12px}
 .btn{padding:10px 14px;border-radius:10px;border:0;background:var(--fg);color:var(--bg);font-weight:500;cursor:pointer}
 .btn.ghost{background:var(--surface-2);color:var(--fg)}
-details summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--muted)}
+details.panel{display:block}
+details.panel[open]>*+*{margin-top:12px}
+details summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:24px;line-height:1.2}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);transform:translateY(-2px) rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 details p,details li{font-size:13px;color:var(--muted)}
 details ol{padding-left:20px;margin:8px 0 0}
+.how{display:flex;flex-direction:column;gap:6px}
+.how .label{margin-top:8px;color:var(--fg)}
+.how .label:first-child{margin-top:0}
+.how ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.how li,.how p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+.how li b{color:var(--fg);font-weight:500}
+.how p{margin-top:4px}
+.sw{font-weight:500}.sw.c-ok{color:var(--ok)}.sw.c-warn{color:var(--warn)}.sw.c-red{color:var(--bad)}.sw.c-bad{color:var(--faint)}
 a{color:var(--focus)}
 </style>
 </head>
@@ -153,7 +186,7 @@ a{color:var(--focus)}
     <div class="board-foot"><span id="boardFoot">依時刻表推算，進站中以即時訊號為準</span><button type="button" id="rResync">重新整理</button></div>
   </section>
 
-  <div class="status" id="status" role="status"><span class="pip"></span><span id="statusText">尚未設定 TDX 金鑰，目前是手動模式。</span></div>
+  <div class="status" id="status" role="status"><span class="pip"></span><span id="statusText">尚未設定 TDX 金鑰，目前是手動模式。</span><span class="next" id="nextUp" hidden></span></div>
 
   <section class="alert" id="alertBox" hidden role="alert"></section>
   <section class="verdict" id="verdict" aria-live="polite">
@@ -184,7 +217,7 @@ a{color:var(--focus)}
         <button type="button" data-k="holiday">假日</button>
       </div>
     </div>
-    <p class="note">轉乘時間優先用你實測的時間，其次是 TDX 官方轉乘時間，都沒有的站用預估值。走路速度「慢慢走」加 1 分鐘、「快走」減 1 分鐘。國定假日會依政府辦公日曆自動切換，也可以手動選。</p>
+    <div class="note facts"><div>轉乘時間：你實測 → TDX 官方 → 預估</div><div>班表「自動」會依政府辦公日曆切換國定假日</div></div>
   </section>
 
   <details class="panel" id="keyPanel">
@@ -227,14 +260,30 @@ a{color:var(--focus)}
     <div id="xferList" class="note"></div>
   </details>
 
-  <details class="panel">
+  <details class="panel" id="howPanel">
     <summary>怎麼算的</summary>
-    <p>台北捷運在 TDX 開放資料只提供「進站中」的即時訊號，沒有幾分鐘後到站的倒數，所以其他班次是用站別時刻表推算。看到「進站中」時會以那一刻為準。</p>
-    <p>預估下車要 15 秒，要轉的那班車停站約 15 秒才關門（這兩個數字不是官方資料）。餘裕 =（轉乘車到站 + 停站）−（我的車到站 + 下車 + 走路）。標籤顯示走到月台後要等多久：不到 1 分鐘紅色，1 到 3 分鐘黃色，3 分鐘以上綠色；接不到的標灰色。</p>
-    <p>行駛時間優先比對下一站的時刻表，其次用 TDX 站間行駛時間，都沒有才用每站 2 分鐘預估。選路線時的候車時間用 TDX 班距的一半，沒有班距資料時預估 3 分鐘。文湖線沒有官方時刻表：用 TDX 進站訊號看每班車出現在哪一站，再加上 TDX 站間行駛與停站時間，推算各班車到你那一站的時間（標「依列車即時位置推算（預估）」）；兩次讀取之間經過的車看不到，推算出的下一班比班距還久時，就改用班距估計。機捷直達車用「下一站的時刻表有沒有這班車」判斷，比對不到時才用終點站推定，畫面會標「預估」。</p>
-    <p>機捷每班車是直達還是普通，用桃園捷運官網時刻表；國定假日用行政院人事行政總處的辦公日曆。這兩項和 TDX 的固定資料由 GitHub 每天凌晨自動更新。</p>
-    <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX" style="height:20px;vertical-align:middle;margin-right:6px;background:#fff;border-radius:4px;padding:2px 4px">資料介接「交通部TDX平臺」，依政府資料開放授權條款第 1 版使用。國定假日資料來自行政院人事行政總處辦公日曆表；機捷車種來自桃園大眾捷運公司官網時刻表。</p>
-    <p>本網頁為個人製作的非官方工具，與各捷運公司及交通部無關。時間皆為推算，僅供參考，請以現場與官方公告為準。凡不是官方資料的數字都會標「預估」或「你實測」。</p>
+    <div class="how">
+      <div class="label">到站時間</div>
+      <ul>
+        <li><b>台北捷運、環狀線、機捷</b>：依各站官方時刻表推算。TDX 只提供「進站中」訊號，看到就以那一刻為準。</li>
+        <li><b>文湖線</b>：沒有時刻表。用進站訊號看每班車在哪一站，加上站間行駛時間推算，時間前標「約」。推不出來時改用 TDX 班距估計。</li>
+        <li><b>機捷直達車</b>：依桃捷官網時刻表與下一站時刻表判斷停不停，比對不到才用終點站推定（標預估）。</li>
+      </ul>
+      <div class="label">轉乘接不接得上</div>
+      <ul>
+        <li>月台要等多久 ＝ 轉乘車到站＋停站 15 秒 − 你到站＋下車 15 秒＋走路。15 秒是預估值。</li>
+        <li>轉乘走路時間：你實測 → TDX 官方 → 預估。</li>
+        <li>顏色：<span class="sw c-red">不到 1 分</span>、<span class="sw c-warn">1 到 2 分</span>、<span class="sw c-ok">2 分以上</span>、<span class="sw c-bad">接不到</span>。到站倒數的數字也用同一個顏色。</li>
+      </ul>
+      <div class="label">行駛時間與路線</div>
+      <ul>
+        <li>行駛時間：下一站時刻表 → TDX 站間行駛時間 → 每站 2 分（預估）。</li>
+        <li>選路線時，候車時間用 TDX 班距的一半，沒有班距時用 3 分（預估）。</li>
+      </ul>
+      <div class="label">資料來源</div>
+      <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX" style="height:20px;vertical-align:middle;margin-right:6px;background:#fff;border-radius:4px;padding:2px 4px">資料介接「交通部TDX平臺」，依政府資料開放授權條款第 1 版使用。國定假日來自行政院人事行政總處辦公日曆表；機捷車種來自桃園大眾捷運公司官網時刻表。固定資料每天凌晨由 GitHub 自動更新。</p>
+      <p>本網頁為個人製作的非官方工具，與各捷運公司及交通部無關。時間皆為推算，僅供參考，請以現場與官方公告為準。不是官方資料的數字都會標「預估」、「約」或「你實測」。</p>
+    </div>
   </details>
 </div>
 
@@ -459,10 +508,10 @@ a{color:var(--focus)}
 
   // ---------- rendering ----------
   function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-  // wait on the platform (sec, may be negative while the train is still in the station). <1 min red, 1–3 min yellow, 3+ green
+  // wait on the platform (sec, may be negative while the train is still in the station). <1 min red, 1–2 min yellow, 2+ green
   function waitInfo(sec){
     var s=Math.max(0,Math.round(sec)),t=sec<=5?"剛好趕上":s<60?"等 "+s+" 秒":"等 "+fmt(s);
-    return {text:t,tag:s<60?"tag-red":s<180?"tag-warn":"tag-ok",v:s<60?"bad":s<180?"warn":"ok"};
+    return {text:t,tag:s<60?"tag-red":s<120?"tag-warn":"tag-ok",v:s<60?"bad":s<120?"warn":"ok"};
   }
   function clock(ms){var d=new Date(ms+8*3600e3);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")}
   function setMin(el,sec){
@@ -601,7 +650,7 @@ a{color:var(--focus)}
     var ok=false;
     try{
       st.live=await loadLive();ok=true;
-      setStatus("live","時刻表推算＋進站訊號（"+clock(now())+" 更新）");
+      setStatus("live","時刻表推算＋進站訊號・"+clock(now())+" 更新");
     }catch(e){
       setStatus("err",(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:"進站訊號讀取失敗。")+" 倒數改用時刻表。");
     }
@@ -1143,8 +1192,9 @@ a{color:var(--focus)}
     for(var i=0;i<3;i++)(function(i){oEls.push(rowEl($("oRows"),"orow"+i,function(){bumpR("o",i,-1)},function(){bumpR("o",i,1)}))})(i);
     for(var j=0;j<3;j++)(function(j){cEls.push(rowEl($("tRows"),"trow"+j,function(){bumpR("c",j,-1)},function(){bumpR("c",j,1)}))})(j);
   }
-  function fillRow(e,x,code,sub,tagTxt,tagCls,off){
-    e.row.hidden=!x;if(!x)return;e.row.classList.toggle("off",!!off);
+  // numCls: colour of the countdown, same as the wait it leads to (c-ok / c-warn / c-red / c-bad)
+  function fillRow(e,x,code,sub,tagTxt,tagCls,off,numCls){
+    e.row.hidden=!x;if(!x)return;e.row.classList.toggle("off",!!off);if(x.proj)shownProj=true;
     setDot(e.dot,code);e.d.textContent="往"+x.dest;e.live.hidden=!x.live;
     // 機捷: show the official timetable departure time (what the TYMC app lists), not just the countdown
     if(code==="A"&&x.sched&&!x.adhoc)sub="表定 "+clock(x.sched)+" 發車"+(sub?"\n"+sub:"");
@@ -1153,11 +1203,14 @@ a{color:var(--focus)}
     if(tagTxt){e.tag.hidden=false;e.tag.textContent=tagTxt;e.tag.className="tag "+tagCls}else e.tag.hidden=true;
     if(x.hwv){e.val.className="min";e.val.textContent=hwText(x.hwv);var u=document.createElement("span");u.className="u";u.textContent="分/班";e.val.appendChild(u);return}
     setMin(e.val,Math.max(0,(x.at-now())/1000));
+    if(numCls&&e.val.className==="min")e.val.classList.add(numCls);
     // no timetable: the time is projected from where the train was last seen, so it reads "約"
     if(x.proj&&!x.live&&x.at-now()>20e3){var a=document.createElement("span");a.className="u";a.style.marginRight="3px";a.textContent="約";e.val.insertBefore(a,e.val.firstChild)}
   }
 
+  var shownProj=false;
   function renderRoute(){
+    shownProj=false;
     var p=R.plan,v=$("verdict"),big=$("vBig"),why=$("vWhy");why.textContent="";
     renderWalk(p);
     if(!R.ready||!p){$("rBoard").hidden=true;v.className="verdict";big.textContent=R.ready?"換一組起點和終點試試":!creds?"設定 TDX 金鑰後就能用":R.err?(stop429?"TDX 暫時無法使用":"時刻表沒讀完，稍後自動再試"):"讀取時刻表中…";return}
@@ -1167,24 +1220,26 @@ a{color:var(--focus)}
     lineTitle($("oTitle"),stn(oName),p.lo);
     function rel(ms){var m=Math.ceil((ms-now())/60e3);return m<=0?"即將":m+" 分後"}
     function waitTag(wi){return {t:/^等/.test(wi.text)?"月台"+wi.text:wi.text,c:wi.tag}}
+    // countdown colour that goes with a wait tag
+    function numC(tagCls){return {"tag-ok":"c-ok","tag-warn":"c-warn","tag-red":"c-red","tag-bad":"c-bad"}[tagCls]||""}
     var w=walkSec(),w2=p.two?walk2Sec():0;
     var t1In=p.direct?"":inN(p.tName,p.lo),t1Out=p.direct?"":outN(p.tName,p.ld);
     var t2In=p.two?inN(p.x.name,p.x.lf):"",t2Out=p.two?outN(p.x.name,p.x.lt):"";
     var fl=lastLeg(p);
     // ---- origin rows
     for(var i=0;i<3;i++){
-      var x=c.o[i],sub="",tg=null,cls="";
+      var x=c.o[i],sub="",tg=null,cls="",nc="";
       if(x){
         var hwPre=x.hwv?"沒有官方時刻表，以平均候車推算（預估）\n":"";
         if(p.direct)sub=hwPre+(x.arrEst||x.hwv||x.proj?"約 ":"")+clock(x.arr)+" 到"+dName;
         else{
           sub=hwPre+"約 "+rel(x.arr)+"到"+t1In;
-          if(x.conn>=0){var cc=c.c[x.conn];sub+="\n接 "+rel(cc.at)+"那班"+(cc.edge==="末班車"?"（末班車）":"");var wt=waitTag(waitInfo((cc.at-x.ready)/1000));tg=wt.t;cls=wt.c}
+          if(x.conn>=0){var cc=c.c[x.conn];sub+="\n接 "+rel(cc.at)+"那班"+(cc.edge==="末班車"?"（末班車）":"");var wt=waitTag(waitInfo((cc.at-x.ready)/1000));tg=wt.t;cls=wt.c;nc=numC(cls)}
           else if(x.conn===-2){sub+="\n到月台後最多等 "+x.connHw.max+" 分";tg="約每 "+hwText(x.connHw)+" 分一班";cls="tag-ok"}
-          else{tg="接不到";cls="tag-bad"}
+          else{tg="接不到";cls="tag-bad";nc="c-bad"}
         }
       }
-      fillRow(oEls[i],x,p.lo,sub,tg,cls);
+      fillRow(oEls[i],x,p.lo,sub,tg,cls,false,nc);
     }
     // ---- first transfer station: starts at the train the next departure can catch
     $("tRows").hidden=p.direct;$("tTitle").parentNode.hidden=p.direct;
@@ -1195,21 +1250,20 @@ a{color:var(--focus)}
       // the train just before the one you catch, still to come: shown dimmed as 來不及, so the list matches the station's own next-train display
       var miss=mineIdx>0&&c.c[mineIdx-1].at>now()-20e3?1:0,s0=off2-miss;
       for(var jj=0;jj<3;jj++){
-        var y=c.c[jj+s0],s2="",t2=null,c2="tag-ok";
+        var y=c.c[jj+s0],s2="",t2=null,c2="tag-ok",n2="";
         if(y&&jj<miss){fillRow(cEls[jj],y,p.ld,"你約 "+rel(c.o[0].ready)+"才走到月台","來不及","tag-bad",true);continue}
         if(y){
-          if(!p.two){s2=y.live?"正在進站":"";if(jj===miss)t2="下一班接這班"}
+          if(!p.two){s2=y.live?"正在進站":"";if(jj===miss){t2="下一班接這班";var w0=waitInfo((y.at-c.o[0].ready)/1000);c2=w0.tag;n2=numC(c2)}}
           else{
             s2=(y.live?"正在進站・":"")+"約 "+rel(y.arr2)+"到"+t2In;
-            if(y.conn2>=0){var z=c.c3[y.conn2];s2+="\n接 "+rel(z.at)+"那班"+(z.edge==="末班車"?"（末班車）":"");var wz=waitTag(waitInfo((z.at-y.ready2)/1000));t2=wz.t;c2=wz.c}
+            if(y.conn2>=0){var z=c.c3[y.conn2];s2+="\n接 "+rel(z.at)+"那班"+(z.edge==="末班車"?"（末班車）":"");var wz=waitTag(waitInfo((z.at-y.ready2)/1000));t2=wz.t;c2=wz.c;n2=numC(c2)}
             else if(y.conn2===-2){s2+="\n到月台後最多等 "+y.conn2Hw.max+" 分";t2="約每 "+hwText(y.conn2Hw)+" 分一班";c2="tag-ok"}
-            else{t2="接不到";c2="tag-bad"}
+            else{t2="接不到";c2="tag-bad";n2="c-bad"}
           }
         }
-        fillRow(cEls[jj],y,p.ld,s2,t2,c2);
+        fillRow(cEls[jj],y,p.ld,s2,t2,c2,false,n2);
       }
       emptyNote("tRows",!c.c[off2],c.hwC?hwNote(p.ld,c.hwC):"今天沒有接得上的班次");
-      // trains on this line that come before the one you can reach: say so, so a "next train" elsewhere isn't mistaken for this
     }
     // ---- second transfer station
     $("t3Sub").hidden=!p.two;$("t3Rows").hidden=!p.two;
@@ -1218,15 +1272,32 @@ a{color:var(--focus)}
       lineTitle($("t3Title"),stn(t2Out),p.x.lt);txt($("t3Xfer"),xferLabel(p.x.name,p.x.lf,p.x.idF,p.x.lt,p.x.idT,walk2Base(),w2));
       var ccM=mineIdx>=0?c.c[mineIdx]:mineIdx===-2?c.o[0].hwT:null;land=ccM?ccM.conn2:-1;
       var off3=land>=0?land:c.c3.length;
-      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":"",k3===0&&land>=0?"下一班接這班":null,"tag-ok")}
+      var w3=land>=0&&ccM.ready2?waitInfo((c.c3[land].at-ccM.ready2)/1000).tag:"tag-ok";
+      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":"",k3===0&&land>=0?"下一班接這班":null,w3,false,k3===0&&land>=0?numC(w3):"")}
       emptyNote("t3Rows",!c.c3[off3],c.hwC3?hwNote(p.x.lt,c.hwC3):"今天沒有接得上的班次");
     }
-    // ---- verdict: short headline + fact lines
+    // ---- verdict: short headline, then the trip as a timeline (time | line dot | what happens), then short notes
+    var tlEl=document.createElement("div"),nEl=document.createElement("div");tlEl.className="tl";nEl.className="vnotes";
     function line(parts){var d=document.createElement("div");parts.forEach(function(pt){var n=document.createElement(pt[1]?"b":"span");n.textContent=pt[0];d.appendChild(n)});why.appendChild(d)}
     function bad(msg,detail){v.className="verdict bad";big.textContent=msg;if(detail)line(detail)}
+    // t: ms; est: a projected / estimated time (shown muted with 約); L: line for the dot; h: what happens; d: detail; tag: [text, class]
+    function step(t,est,L,h,d,tag){
+      var r=document.createElement("div");r.className="step";
+      var tc=document.createElement("div");tc.className="t"+(est?" est":"");
+      if(t==null)tc.textContent="—";else{if(est){var sm=document.createElement("small");sm.textContent="約";tc.appendChild(sm)}tc.appendChild(document.createTextNode(clock(t)))}
+      var b=document.createElement("div");b.className="b";if(L&&LINES[L])b.style.setProperty("--c",LINES[L].color);
+      var hh=document.createElement("div");hh.className="h";hh.textContent=h;b.appendChild(hh);
+      if(d||tag){var dd=document.createElement("div");dd.className="d";if(tag){var g=document.createElement("span");g.className="tag "+tag[1];g.textContent=tag[0];dd.appendChild(g)}if(d)dd.appendChild(document.createTextNode(d));b.appendChild(dd)}
+      r.appendChild(tc);r.appendChild(b);tlEl.appendChild(r);
+    }
+    function note(text,hint){var n=document.createElement("div");if(hint)n.className="hint";n.textContent=text;nEl.appendChild(n)}
+    function walkTxt(sec){return sec%60?fmt(sec):(sec/60)+" 分"}
+    function srcTxt(e){return String(estNote(e)||"").replace(/^（|）$/g,"")}
+    function hwTag(h){return ["約每 "+hwText(h)+" 分一班","tag-ok"]}
+    var noted={};
+    function noTT(L,how){if(noted[L])return;noted[L]=1;note(LINES[L].name+"沒有官方時刻表，"+how+"（預估）。")}
     renderAlerts(p);
-    var pj=[].concat(c.o,c.c||[],c.c3||[]).some(function(x){return x&&x.proj});
-    txt($("boardFoot"),pj?"依時刻表推算；標「約」的是依列車即時位置推算的預估":"依時刻表推算，進站中以即時訊號為準");
+    txt($("boardFoot"),shownProj?"依時刻表推算；標「約」的是依列車即時位置推算的預估":"依時刻表推算，進站中以即時訊號為準");
     var o0=c.o[0],o1=c.o[1];
     if(!o0){
       var hw=headway(p.lo),fr=flFor(p.oId,function(dn){return validTerm(p.lo,p.oId,p.direct?p.dId:p.tIdLo,dn)})[0];
@@ -1235,52 +1306,72 @@ a{color:var(--focus)}
       return bad(oName+"往這個方向今天已經沒車了",fr&&fr.first?[["首班車 "],[String(fr.first).slice(0,5),1],["（TDX 首末班時刻）"]]:null);
     }
     var when=o0.hwv?"最近一班":o0.live||o0.at-now()<=20e3?"正在進站":(o0.proj?"約 ":" ")+rel(o0.at);
-    function projLine(L){line([[LINES[L].name+"沒有官方時刻表，時間依列車即時位置推算（預估）。"]])}
-    // lead: the parts that start the line (where / when you get there)
-    function hwLine(L,h,lead){line(lead.concat([[LINES[L].name+"沒有官方時刻表，依 TDX 班距約每 "],[hwText(h),1],[" 分一班，最多等 "+h.max+" 分（以平均等 "+fmt(hwAvgMs(h)/1000)+" 推算，預估）"]]))}
-    if(o0.hwv)hwLine(p.lo,o0.hwv,[[oName+"："]]);
+    if(!p.direct&&o0.conn===-1)return bad("搭"+when+"的車也接不到",[["你約 "],[rel(o0.ready),1],["才走到"+t1Out+"的月台，之後今天沒有車了。"]]);
+    why.appendChild(tlEl);why.appendChild(nEl);
+    // 1. board at the origin
+    var nowIn=o0.live||o0.at-now()<=20e3;
+    step(o0.at,!!(o0.proj||o0.hwv),p.lo,oName+" 上車",
+      "往"+o0.dest+(o0.edge==="末班車"?"・末班車":"")+(o0.hwv?"・最多等 "+o0.hwv.max+" 分":nowIn?"・正在進站":"・"+rel(o0.at)),
+      o0.hwv?hwTag(o0.hwv):null);
+    if(o0.proj)noTT(p.lo,"標「約」的時間依列車即時位置推算");
+    if(o0.hwv)noTT(p.lo,"上車時間用 TDX 班距估計");
     if(p.direct){
       v.className="verdict ok";big.textContent="直達，搭"+when+"往"+o0.dest+"的車就好";
-      line([["預計 "],[clock(o0.arr),1],[(o0.hwv?" 前後到":" 到")+dName+estNote(o0.arrEst)]]);
-      if(o0.proj)projLine(p.lo);
-      if(o0.edge==="末班車")line([["這是今天"+oName+"這個方向的末班車。"]]);
-      if(c.expGuess)line([["機捷直達車是依終點站預估判斷。"]]);
+      step(o0.arr,!!(o0.arrEst||o0.hwv||o0.proj),p.lo,dName+" 到站",srcTxt(o0.arrEst));
+      if(c.expGuess)note("機捷直達車是依終點站預估判斷。");
       return;
     }
-    if(o0.conn===-1)return bad("搭"+when+"的車也接不到",[["你約 "],[rel(o0.ready),1],["才走到"+t1Out+"的月台，之後今天沒有車了。"]]);
     var hwMid=o0.conn===-2,cc=hwMid?o0.hwT:c.c[o0.conn],wa=hwMid?{v:"ok"}:waitInfo((cc.at-o0.ready)/1000);
-    // one transfer onto a line without a timetable: you take whatever comes, so only the arrival estimate is shown
-    if(hwMid&&!p.two){
-      v.className="verdict ok";big.textContent="搭"+when+"往"+o0.dest+"的車，到"+t1Out+"轉"+LINES[p.ld].name;
-      hwLine(p.ld,o0.connHw,[[t1In+"：約 "],[rel(o0.arr),1],["到，"]]);
-      var e1=hwEta(p.ld,p.tIdLd,p.dId,p.h2,o0.ready,o0.connHw);
-      line([["預計 "],[clock(e1.at),1],[" 前後到"+dName+"，最晚約 "],[clock(e1.late),1],[estNote(e1.src)]]);
-      if(o0.edge==="末班車")line([["你搭的是今天"+oName+"這個方向的末班車。"]]);
-      return;
-    }
     var lastTrain=cc,wb=null,hwEnd=null;
     if(p.two){
       if(!cc||cc.conn2===-1)return bad("第二次轉乘在"+t2Out+"接不到",[["你約 "],[rel((cc||o0).ready2||o0.ready),1],["才走到"+t2Out+"的月台，之後今天沒有車了。"]]);
       if(cc.conn2===-2){hwEnd=cc.conn2Hw;lastTrain=null;wb={v:"ok"}}
       else{lastTrain=c.c3[cc.conn2];wb=waitInfo((lastTrain.at-cc.ready2)/1000)}
     }
-    var same=!p.two&&o1&&o1.conn===o0.conn,w1=same?waitInfo((cc.at-o1.ready)/1000):null;
+    var same=!p.two&&!hwMid&&o1&&o1.conn===o0.conn,w1=same?waitInfo((cc.at-o1.ready)/1000):null;
     var rank={bad:0,warn:1,ok:2},worst=wb&&rank[wb.v]<rank[wa.v]?wb.v:wa.v;
-    if(same&&w1.v!=="bad"){v.className="verdict "+w1.v;big.textContent="不用趕，搭 "+rel(o1.at)+"的下一班也接得上"}
+    // headline
+    if(hwMid&&!p.two){v.className="verdict ok";big.textContent="搭"+when+"往"+o0.dest+"的車，到"+t1Out+"轉"+LINES[p.ld].name}
+    else if(same&&w1.v!=="bad"){v.className="verdict "+w1.v;big.textContent="不用趕，搭 "+rel(o1.at)+"的下一班也接得上"}
     else{v.className="verdict "+worst;big.textContent="搭"+when+"往"+o0.dest+"的車"+(p.two?"，轉兩次":"，接 "+rel(cc.at)+"往"+cc.dest)}
-    if(hwMid)hwLine(p.ld,o0.connHw,[[t1In+"：約 "],[rel(o0.arr),1],["到，搭最近一班往"+cc.dest+"。"]]);
-    else line([[t1In+"：約 "],[rel(o0.arr),1],["到，轉乘後月台"],[wa.text.replace(/^等 /,"等 "),1],["，接 "+rel(cc.at)+"往"+cc.dest]]);
-    if(p.two&&hwEnd)hwLine(p.x.lt,hwEnd,[[t2In+"：約 "],[rel(cc.arr2),1],["到，"]]);
-    else if(p.two)line([[t2In+"：約 "],[rel(cc.arr2),1],["到，轉乘後月台"],[wb.text,1],["，接 "+rel(lastTrain.at)+"往"+lastTrain.dest]]);
-    if(same)line([["搭下一班（"+rel(o1.at)+"）也接得上同一班，月台"],[w1.text,1]]);
-    else if(!p.two&&o1&&o1.conn>=0)line([["錯過的話，下一班接 "+rel(c.c[o1.conn].at)+"那班"]]);
-    if(hwEnd){var e2=hwEta(p.x.lt,p.x.idT,p.x.dId,p.x.h3,cc.ready2,hwEnd);line([["預計 "],[clock(e2.at),1],[" 前後到"+dName+"，最晚約 "],[clock(e2.late),1],[estNote(e2.src)]])}
-    else{var fin=arriveAt(lastTrain,c.dList,legSec(fl.line,fl.from,fl.to,fl.h));line([["預計 "],[clock(fin.at),1],[(hwMid||o0.hwv?" 前後到":" 到")+dName+estNote(fin.est)]])}
-    if(lastTrain&&lastTrain.edge==="末班車")line([["要轉的是今天往"+lastTrain.dest+"的末班車。"]]);
-    if(o0.edge==="末班車")line([["你搭的是今天"+oName+"這個方向的末班車。"]]);
-    var pjL=o0.proj?p.lo:cc&&cc.proj?p.ld:lastTrain&&lastTrain.proj?p.x.lt:null;if(pjL)projLine(pjL);
-    if(c.expGuess)line([["機捷直達車是依終點站預估判斷，下一站時刻表讀到後會改用時刻表確認。"]]);
-    if(worst==="bad")line([["時刻表只到分鐘，實際可能差 30 秒以上，下車要快走。"]]);
+    // 2. first transfer
+    step(o0.arr,!!(o0.arrEst||o0.proj||o0.hwv),p.lo,t1In+" 下車",
+      "轉"+LINES[p.ld].name+"，走 "+walkTxt(w)+"（"+SRC_LABEL[xferSrc(p.tName,p.lo,p.tIdLo,p.ld,p.tIdLd)]+"）");
+    if(hwMid){
+      var hwT=o0.ready+hwAvgMs(o0.connHw);
+      step(hwT,true,p.ld,t1Out+" 上車","往"+termToward(p.ld,p.tIdLd,p.dId)+"・最多等 "+o0.connHw.max+" 分",hwTag(o0.connHw));
+      noTT(p.ld,"轉乘後的候車用 TDX 班距估計");
+    }else{
+      var wt=/^等/.test(wa.text)?"月台"+wa.text:wa.text;
+      step(cc.at,!!cc.proj,p.ld,t1Out+" 上車","往"+cc.dest+(cc.edge==="末班車"?"・末班車":""),[wt,wa.tag]);
+      if(cc.proj)noTT(p.ld,"標「約」的時間依列車即時位置推算");
+    }
+    if(hwMid&&!p.two){
+      var e1=hwEta(p.ld,p.tIdLd,p.dId,p.h2,o0.ready,o0.connHw);
+      step(e1.at,true,p.ld,dName+" 到站","最晚約 "+clock(e1.late)+(srcTxt(e1.src)?"，"+srcTxt(e1.src):""));
+      return;
+    }
+    // 3. second transfer
+    if(p.two){
+      step(cc.arr2,!!(cc.arr2Est||cc.proj||hwMid),p.ld,t2In+" 下車",
+        "轉"+LINES[p.x.lt].name+"，走 "+walkTxt(w2)+"（"+SRC_LABEL[walk2Src()]+"）");
+      if(hwEnd){
+        step(cc.ready2+hwAvgMs(hwEnd),true,p.x.lt,t2Out+" 上車","往"+termToward(p.x.lt,p.x.idT,p.x.dId)+"・最多等 "+hwEnd.max+" 分",hwTag(hwEnd));
+        noTT(p.x.lt,"轉乘後的候車用 TDX 班距估計");
+      }else{
+        var wt2=/^等/.test(wb.text)?"月台"+wb.text:wb.text;
+        step(lastTrain.at,!!lastTrain.proj,p.x.lt,t2Out+" 上車","往"+lastTrain.dest+(lastTrain.edge==="末班車"?"・末班車":""),[wt2,wb.tag]);
+        if(lastTrain.proj)noTT(p.x.lt,"標「約」的時間依列車即時位置推算");
+      }
+    }
+    // 4. arrival
+    if(hwEnd){var e2=hwEta(p.x.lt,p.x.idT,p.x.dId,p.x.h3,cc.ready2,hwEnd);step(e2.at,true,p.x.lt,dName+" 到站","最晚約 "+clock(e2.late)+(srcTxt(e2.src)?"，"+srcTxt(e2.src):""))}
+    else{var fin=arriveAt(lastTrain,c.dList,legSec(fl.line,fl.from,fl.to,fl.h));step(fin.at,!!(fin.est||hwMid||o0.hwv||lastTrain.proj),fl.line,dName+" 到站",srcTxt(fin.est))}
+    // notes
+    if(same)note("搭下一班（"+rel(o1.at)+"）也接得上同一班，月台"+w1.text+"。",true);
+    else if(!p.two&&!hwMid&&o1&&o1.conn>=0)note("錯過的話，下一班接 "+rel(c.c[o1.conn].at)+"那班。",true);
+    if(c.expGuess)note("機捷直達車是依終點站預估判斷，下一站時刻表讀到後會改用時刻表確認。");
+    if(worst==="bad")note("時刻表只到分鐘，實際可能差 30 秒以上，下車要快走。");
   }
   function renderAlerts(p){
     var box=$("alertBox"),lines=[p.lo];if(!p.direct)lines.push(p.ld);if(p.two)lines.push(p.x.lt);
@@ -1376,6 +1467,7 @@ a{color:var(--focus)}
   async function refreshRouteLive(){
     var p=R.plan;
     if(!R.ready||!p||document.hidden||now()<coolUntil){render();return false}
+    lastLive=now();
     var ok=false;
     try{
       var want=[{k:"o",line:p.lo,id:p.oId}];if(!p.direct)want.push({k:"t",line:p.ld,id:p.tIdLd});
@@ -1398,7 +1490,7 @@ a{color:var(--focus)}
       }
       R.live=live;pruneObs();ok=true;
       var aops={};[p.lo,p.ld,p.two&&p.x.lt].forEach(function(L){if(L)aops[opOf(L)]=1});loadAlerts(Object.keys(aops)).then(render,function(){});
-      setStatus("live","時刻表推算＋進站訊號（"+clock(now())+" 更新）");
+      setStatus("live","時刻表推算＋進站訊號・"+clock(now())+" 更新");
     }catch(e){
       setStatus("err",(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:"進站訊號讀取失敗。")+" 倒數改用時刻表。");
     }
@@ -1476,7 +1568,7 @@ a{color:var(--focus)}
 
   if(!creds)$("keyPanel").open=false;
   refreshView();
-  setInterval(render,1000);
+  setInterval(function(){render();tickNext()},1000);
   // live signal polling, sized to save quota: every 30 s when a train you need is within 4 minutes,
   // otherwise every 2 minutes; pauses after 10 minutes without touching the page
   var lastTouch=now(),lastLive=now(),livePaused=false;
@@ -1487,11 +1579,18 @@ a{color:var(--focus)}
     var o0=c.o[0];[o0,o0&&o0.conn>=0&&c.c&&c.c[o0.conn]].forEach(function(x){if(x&&x.at>t-30e3)best=Math.min(best,x.at-t)});
     return best;
   }
+  function liveGap(){return nextNeeded()<=240e3?30e3:120e3}
+  // next to the update time: when the next live update is due
+  function tickNext(){
+    var el=$("nextUp"),on=$("status").classList.contains("live")&&R.ready&&!livePaused&&!document.hidden;
+    el.hidden=!on;if(!on)return;
+    var rem=Math.ceil((lastLive+liveGap()-now())/1000);
+    txt(el,rem<=0?"・即將更新":"・"+(rem<60?rem+" 秒":fmt(rem))+"後再更新");
+  }
   liveTimer=setInterval(function(){
     if(document.hidden||!R.ready)return;
     if(now()-lastTouch>600e3){if(!livePaused){livePaused=true;setStatus("","已暫停自動更新進站訊號（節省 TDX 額度），點一下畫面或按重新整理就會繼續。")}return}
-    var gap=nextNeeded()<=240e3?30e3:120e3;
-    if(now()-lastLive>=gap){lastLive=now();refreshLive()}
+    if(now()-lastLive>=liveGap()){lastLive=now();refreshLive()}
   },5000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden){touched();render();lastLive=now();refreshLive()}});
   renderUsage();
