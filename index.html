@@ -261,12 +261,16 @@ a{color:var(--focus)}
   // accepts a whole link, "#p=…" or just the code; returns true when saved
   function importPersonal(text){
     var m=/(?:#p=)?([A-Za-z0-9_-]{8,})\s*$/.exec(String(text||"").trim());if(!m)return false;
-    try{var v=JSON.parse(b64dec(m[1]));if(!v||typeof v!=="object"||Array.isArray(v))return false;localStorage.setItem("mrt-personal",JSON.stringify(v));return true}
+    try{var v=JSON.parse(b64dec(m[1]));if(!v||typeof v!=="object"||Array.isArray(v))return false;
+      // merge into what this phone already has: a link that only carries new measured times keeps the rest
+      var cur={};try{cur=JSON.parse(localStorage.getItem("mrt-personal")||"{}")||{}}catch(e){}
+      Object.keys(v).forEach(function(k){var a=cur[k],b=v[k];cur[k]=a&&b&&typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)?Object.assign({},a,b):b});
+      localStorage.setItem("mrt-personal",JSON.stringify(cur));return true}
     catch(e){return false}
   }
   (function(){
     var m=/^#p=([A-Za-z0-9_-]+)$/.exec(location.hash||"");if(!m)return;
-    personalMsg=importPersonal(m[1])?"已把個人設定存進這支手機。":"個人設定連結格式不對，沒有存入。";
+    personalMsg=importPersonal(m[1])?"已把個人設定加進這支手機（原有的其他設定保留）。":"個人設定連結格式不對，沒有存入。";
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}
   })();
   var PERSONAL=(function(){try{return JSON.parse(localStorage.getItem("mrt-personal")||"{}")||{}}catch(e){return {}}})();
