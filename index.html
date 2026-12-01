@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1013">
+<script>
+// theme preview: ?theme=light | light-board | dark (remembered on this phone); default stays dark
+(function(){try{var m=/[?&]theme=(light-board|light|dark)\b/.exec(location.search);if(m)localStorage.setItem("mrt-theme",m[1]);var t=localStorage.getItem("mrt-theme");
+if(t&&t!=="dark"){document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').setAttribute("content","#f2efe8")}}catch(e){}})();
+</script>
 <!-- only this site and TDX may be reached: even injected code could not send the key elsewhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://tdx.transportdata.tw; connect-src 'self' https://tdx.transportdata.tw; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -152,6 +157,44 @@ details ol{padding-left:20px;margin:8px 0 0}
 .how p{margin-top:4px}
 .sw{font-weight:500}.sw.c-ok{color:var(--ok)}.sw.c-warn{color:var(--warn)}.sw.c-red{color:var(--bad)}.sw.c-bad{color:var(--faint)}
 a{color:var(--focus)}
+
+/* ---- light themes (preview: ?theme=light or ?theme=light-board; ?theme=dark goes back) ---- */
+:root[data-theme^="light"]{
+  --bg:#f2efe8; --surface:#fcfbf8; --surface-2:#eeebe3; --fg:#1f2328; --muted:#676b72; --faint:#9da0a6; --line:#e4dfd4;
+  --board:#fcfbf8; --board-fg:#1f2328; --led:#9a7426;
+  --ok:#2e7a55; --warn:#9c7313; --bad:#b04548;
+  --ok-bg:rgba(46,122,85,.09); --warn-bg:rgba(156,115,19,.10); --bad-bg:rgba(176,69,72,.09);
+  --focus:#3d6896; --shadow:0 1px 0 rgba(60,45,20,.04),0 8px 24px -12px rgba(60,45,20,.18);
+  color-scheme:light;
+}
+:root[data-theme^="light"] .panel,:root[data-theme^="light"] .board,:root[data-theme^="light"] .alert{box-shadow:var(--shadow)}
+:root[data-theme^="light"] .verdict{box-shadow:var(--shadow);background:var(--surface)}
+:root[data-theme^="light"] .verdict.ok{background:linear-gradient(var(--ok-bg),var(--ok-bg)),var(--surface)}
+:root[data-theme^="light"] .verdict.warn{background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--surface)}
+:root[data-theme^="light"] .verdict.bad{background:linear-gradient(var(--bad-bg),var(--bad-bg)),var(--surface)}
+:root[data-theme^="light"] .tag-ok{box-shadow:inset 0 0 0 1px rgba(46,122,85,.28)}
+:root[data-theme^="light"] .tag-warn{box-shadow:inset 0 0 0 1px rgba(156,115,19,.30)}
+:root[data-theme^="light"] .tag-red{box-shadow:inset 0 0 0 1px rgba(176,69,72,.28)}
+:root[data-theme^="light"] .tag-live{background:rgba(154,116,38,.12)}
+:root[data-theme^="light"] .chips button{opacity:.38}
+:root[data-theme^="light"] .chips button[aria-pressed="true"]{opacity:1}
+:root[data-theme^="light"] .alert{border-left-color:#b8913f}
+:root[data-theme^="light"] .alert b{color:#85651f}
+:root[data-theme^="light"] .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(60,45,20,.12)}
+:root[data-theme^="light"] select,:root[data-theme^="light"] input[type=text],:root[data-theme^="light"] input[type=password]{background:var(--surface)}
+:root[data-theme^="light"] .btn{background:var(--fg);color:var(--surface)}
+/* light page with the departure board kept dark, like a station display */
+:root[data-theme="light-board"] .board{
+  --surface:#16191d; --surface-2:#1c2025; --fg:#e4e6e9; --muted:#8b929b; --faint:#5c636c; --line:#24282e; --led:#d9b779;
+  --ok:#86b398; --warn:#cdb77a; --bad:#cf8a8a;
+  --ok-bg:rgba(134,179,152,.08); --warn-bg:rgba(205,183,122,.08); --bad-bg:rgba(207,138,138,.08);
+  --board:#1a1d22; --board-fg:#e4e6e9;
+  box-shadow:0 1px 0 rgba(0,0,0,.05),0 12px 28px -12px rgba(20,20,20,.45);
+}
+:root[data-theme="light-board"] .board .tag-ok{box-shadow:inset 0 0 0 1px rgba(134,179,152,.25)}
+:root[data-theme="light-board"] .board .tag-warn{box-shadow:inset 0 0 0 1px rgba(205,183,122,.25)}
+:root[data-theme="light-board"] .board .tag-red{box-shadow:inset 0 0 0 1px rgba(207,138,138,.25)}
+:root[data-theme="light-board"] .board .tag-live{background:rgba(217,183,121,.1)}
 </style>
 </head>
 <body>
@@ -1585,7 +1628,7 @@ a{color:var(--focus)}
     var el=$("nextUp"),on=$("status").classList.contains("live")&&R.ready&&!livePaused&&!document.hidden;
     el.hidden=!on;if(!on)return;
     var rem=Math.ceil((lastLive+liveGap()-now())/1000);
-    txt(el,rem<=0?"・即將更新":"・"+(rem<60?rem+" 秒":fmt(rem))+"後再更新");
+    txt(el,rem<=0?"・即將更新":"・"+(rem<60?rem+" 秒後":fmt(rem)+" 後")+"再更新");
   }
   liveTimer=setInterval(function(){
     if(document.hidden||!R.ready)return;
