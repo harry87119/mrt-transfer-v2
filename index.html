@@ -60,7 +60,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .min{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--fg);font-size:28px;font-weight:600;min-width:58px;text-align:right;line-height:1;letter-spacing:-.02em}
 .min.arr{font-family:var(--font-body);font-size:15px;color:var(--led);font-weight:500}
 .min .u{font-family:var(--font-body);font-size:12px;color:var(--muted);font-weight:400;margin-left:2px;letter-spacing:0}
-.train.off .min,.train.off .dest{opacity:.35}
+.train.off .min,.train.off .dest{opacity:.45}
 .tag{font-size:11px;font-weight:500;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
 .tag-ok{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 1px rgba(134,179,152,.25)}
 .tag-warn{background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 0 0 1px rgba(205,183,122,.25)}
@@ -150,7 +150,7 @@ a{color:var(--focus)}
     <div id="tRows"></div>
     <div class="board-sub" id="t3Sub" hidden><span id="t3Title">第二轉乘站</span><span id="t3Xfer"></span></div>
     <div id="t3Rows" hidden></div>
-    <div class="board-foot"><span>依時刻表推算，進站中以即時訊號為準</span><button type="button" id="rResync">重新整理</button></div>
+    <div class="board-foot"><span id="boardFoot">依時刻表推算，進站中以即時訊號為準</span><button type="button" id="rResync">重新整理</button></div>
   </section>
 
   <div class="status" id="status" role="status"><span class="pip"></span><span id="statusText">尚未設定 TDX 金鑰，目前是手動模式。</span></div>
@@ -1143,8 +1143,8 @@ a{color:var(--focus)}
     for(var i=0;i<3;i++)(function(i){oEls.push(rowEl($("oRows"),"orow"+i,function(){bumpR("o",i,-1)},function(){bumpR("o",i,1)}))})(i);
     for(var j=0;j<3;j++)(function(j){cEls.push(rowEl($("tRows"),"trow"+j,function(){bumpR("c",j,-1)},function(){bumpR("c",j,1)}))})(j);
   }
-  function fillRow(e,x,code,sub,tagTxt,tagCls){
-    e.row.hidden=!x;if(!x)return;
+  function fillRow(e,x,code,sub,tagTxt,tagCls,off){
+    e.row.hidden=!x;if(!x)return;e.row.classList.toggle("off",!!off);
     setDot(e.dot,code);e.d.textContent="往"+x.dest;e.live.hidden=!x.live;
     // 機捷: show the official timetable departure time (what the TYMC app lists), not just the countdown
     if(code==="A"&&x.sched&&!x.adhoc)sub="表定 "+clock(x.sched)+" 發車"+(sub?"\n"+sub:"");
@@ -1153,6 +1153,8 @@ a{color:var(--focus)}
     if(tagTxt){e.tag.hidden=false;e.tag.textContent=tagTxt;e.tag.className="tag "+tagCls}else e.tag.hidden=true;
     if(x.hwv){e.val.className="min";e.val.textContent=hwText(x.hwv);var u=document.createElement("span");u.className="u";u.textContent="分/班";e.val.appendChild(u);return}
     setMin(e.val,Math.max(0,(x.at-now())/1000));
+    // no timetable: the time is projected from where the train was last seen, so it reads "約"
+    if(x.proj&&!x.live&&x.at-now()>20e3){var a=document.createElement("span");a.className="u";a.style.marginRight="3px";a.textContent="約";e.val.insertBefore(a,e.val.firstChild)}
   }
 
   function renderRoute(){
@@ -1173,7 +1175,7 @@ a{color:var(--focus)}
     for(var i=0;i<3;i++){
       var x=c.o[i],sub="",tg=null,cls="";
       if(x){
-        var hwPre=x.hwv?"沒有官方時刻表，以平均候車推算（預估）\n":x.proj?PROJ_TAG+"\n":"";
+        var hwPre=x.hwv?"沒有官方時刻表，以平均候車推算（預估）\n":"";
         if(p.direct)sub=hwPre+(x.arrEst||x.hwv||x.proj?"約 ":"")+clock(x.arr)+" 到"+dName;
         else{
           sub=hwPre+"約 "+rel(x.arr)+"到"+t1In;
@@ -1190,12 +1192,15 @@ a{color:var(--focus)}
     if(!p.direct){
       lineTitle($("tTitle"),stn(t1Out),p.ld);txt($("tTitle").nextElementSibling,xferLabel(p.tName,p.lo,p.tIdLo,p.ld,p.tIdLd,baseWalk(),w));
       var off2=mineIdx>=0?mineIdx:c.c.length;
+      // the train just before the one you catch, still to come: shown dimmed as 來不及, so the list matches the station's own next-train display
+      var miss=mineIdx>0&&c.c[mineIdx-1].at>now()-20e3?1:0,s0=off2-miss;
       for(var jj=0;jj<3;jj++){
-        var y=c.c[jj+off2],s2="",t2=null,c2="tag-ok";
+        var y=c.c[jj+s0],s2="",t2=null,c2="tag-ok";
+        if(y&&jj<miss){fillRow(cEls[jj],y,p.ld,"你約 "+rel(c.o[0].ready)+"才走到月台","來不及","tag-bad",true);continue}
         if(y){
-          if(!p.two){s2=y.live?"正在進站":y.proj?PROJ_TAG:"";if(jj===0)t2="下一班接這班"}
+          if(!p.two){s2=y.live?"正在進站":"";if(jj===miss)t2="下一班接這班"}
           else{
-            s2=(y.live?"正在進站・":y.proj?PROJ_TAG+"\n":"")+"約 "+rel(y.arr2)+"到"+t2In;
+            s2=(y.live?"正在進站・":"")+"約 "+rel(y.arr2)+"到"+t2In;
             if(y.conn2>=0){var z=c.c3[y.conn2];s2+="\n接 "+rel(z.at)+"那班"+(z.edge==="末班車"?"（末班車）":"");var wz=waitTag(waitInfo((z.at-y.ready2)/1000));t2=wz.t;c2=wz.c}
             else if(y.conn2===-2){s2+="\n到月台後最多等 "+y.conn2Hw.max+" 分";t2="約每 "+hwText(y.conn2Hw)+" 分一班";c2="tag-ok"}
             else{t2="接不到";c2="tag-bad"}
@@ -1205,8 +1210,6 @@ a{color:var(--focus)}
       }
       emptyNote("tRows",!c.c[off2],c.hwC?hwNote(p.ld,c.hwC):"今天沒有接得上的班次");
       // trains on this line that come before the one you can reach: say so, so a "next train" elsewhere isn't mistaken for this
-      var skipped=c.c.slice(0,off2).filter(function(y){return y.at>now()-20e3});
-      skipNote("tRows",skipped.length?"前面還有 "+skipped.slice(-2).map(function(y){return y.live||y.at-now()<=20e3?"進站中":rel(y.at)}).join("、")+"的車，你走到月台前就開走了，所以從接得上的那班列起。":"");
     }
     // ---- second transfer station
     $("t3Sub").hidden=!p.two;$("t3Rows").hidden=!p.two;
@@ -1215,13 +1218,15 @@ a{color:var(--focus)}
       lineTitle($("t3Title"),stn(t2Out),p.x.lt);txt($("t3Xfer"),xferLabel(p.x.name,p.x.lf,p.x.idF,p.x.lt,p.x.idT,walk2Base(),w2));
       var ccM=mineIdx>=0?c.c[mineIdx]:mineIdx===-2?c.o[0].hwT:null;land=ccM?ccM.conn2:-1;
       var off3=land>=0?land:c.c3.length;
-      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":z3&&z3.proj?PROJ_TAG:"",k3===0&&land>=0?"下一班接這班":null,"tag-ok")}
+      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":"",k3===0&&land>=0?"下一班接這班":null,"tag-ok")}
       emptyNote("t3Rows",!c.c3[off3],c.hwC3?hwNote(p.x.lt,c.hwC3):"今天沒有接得上的班次");
     }
     // ---- verdict: short headline + fact lines
     function line(parts){var d=document.createElement("div");parts.forEach(function(pt){var n=document.createElement(pt[1]?"b":"span");n.textContent=pt[0];d.appendChild(n)});why.appendChild(d)}
     function bad(msg,detail){v.className="verdict bad";big.textContent=msg;if(detail)line(detail)}
     renderAlerts(p);
+    var pj=[].concat(c.o,c.c||[],c.c3||[]).some(function(x){return x&&x.proj});
+    txt($("boardFoot"),pj?"依時刻表推算；標「約」的是依列車即時位置推算的預估":"依時刻表推算，進站中以即時訊號為準");
     var o0=c.o[0],o1=c.o[1];
     if(!o0){
       var hw=headway(p.lo),fr=flFor(p.oId,function(dn){return validTerm(p.lo,p.oId,p.direct?p.dId:p.tIdLo,dn)})[0];
@@ -1230,7 +1235,7 @@ a{color:var(--focus)}
       return bad(oName+"往這個方向今天已經沒車了",fr&&fr.first?[["首班車 "],[String(fr.first).slice(0,5),1],["（TDX 首末班時刻）"]]:null);
     }
     var when=o0.hwv?"最近一班":o0.live||o0.at-now()<=20e3?"正在進站":(o0.proj?"約 ":" ")+rel(o0.at);
-    function projLine(L){line([[LINES[L].name+"沒有官方時刻表，到站時間依 TDX 進站訊號（列車即時位置）加站間行駛時間推算，預估。"]])}
+    function projLine(L){line([[LINES[L].name+"沒有官方時刻表，時間依列車即時位置推算（預估）。"]])}
     // lead: the parts that start the line (where / when you get there)
     function hwLine(L,h,lead){line(lead.concat([[LINES[L].name+"沒有官方時刻表，依 TDX 班距約每 "],[hwText(h),1],[" 分一班，最多等 "+h.max+" 分（以平均等 "+fmt(hwAvgMs(h)/1000)+" 推算，預估）"]]))}
     if(o0.hwv)hwLine(p.lo,o0.hwv,[[oName+"："]]);
@@ -1286,11 +1291,6 @@ a{color:var(--focus)}
   // arrival on a headway-only last leg: average wait (and worst case: the longest headway) plus the TDX run time
   function hwEta(line,from,to,h,ready,hw){var lg=legSec(line,from,to,h);return {at:ready+hwAvgMs(hw)+lg.sec*1000,late:ready+hw.max*60e3+lg.sec*1000,src:lg.src}}
   function hwNote(L,h){return LINES[L].name+"沒有官方時刻表，依 TDX 班距現在約每 "+hwText(h)+" 分一班，到月台後最多等 "+h.max+" 分。"}
-  function skipNote(boxId,msg){
-    var box=$(boxId),n=box.querySelector(".skip");
-    if(!n){n=document.createElement("p");n.className="skip note";n.style.padding="0 0 6px";box.insertBefore(n,box.firstChild)}
-    n.textContent=msg;n.hidden=!msg;
-  }
   function emptyNote(boxId,show,msg){
     var box=$(boxId),n=box.querySelector(".empty");
     if(!n){n=document.createElement("p");n.className="empty note";n.style.padding="10px 0";box.appendChild(n)}
