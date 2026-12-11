@@ -1432,15 +1432,25 @@ a{color:var(--focus)}
     el.textContent="";var d=document.createElement("span");d.className="ldot";d.style.background=LINES[L].color;
     el.appendChild(d);el.appendChild(document.createTextNode(name+"・"+LINES[L].name));
   }
+  // "往X" for a ride on `line` from station id a to b: the far terminus in the direction of travel. Short-turn and
+  // express routes (station sets inside a longer route) are skipped so the label shows the line's own terminus;
+  // where the line forks beyond b (e.g. 迴龍／蘆洲) both termini are shown. Falls back to the line name.
+  function towards(line,a,b){
+    var c=routesOf(line).filter(function(r){var i=idx(r,a),j=idx(r,b);return i>=0&&j>=0&&i!==j});
+    var ids=c.map(function(r){var m={};r.st.forEach(function(s){m[s.id]=1});return m});
+    c=c.filter(function(r,k){return !ids.some(function(m,q){if(q===k||c[q].st.length<=r.st.length)return false;return r.st.every(function(s){return m[s.id]})})});
+    var t=[];c.forEach(function(r){var n=idx(r,a)<idx(r,b)?r.st[r.st.length-1].name:r.st[0].name;if(t.indexOf(n)<0)t.push(n)});
+    return t.length?"往"+t.join("／"):LINES[line].name;
+  }
   function describePlan(){
     var p=R.plan,el=$("routeDesc");el.textContent="";
     function add(s,b){var n=document.createElement(b?"b":"span");n.textContent=s;el.appendChild(n)}
     if(!p){add($("origin").value===$("dest").value?"起點和終點是同一站。":"找不到轉兩次以內的路線。");return}
-    if(p.direct){add("直達：");var d0=document.createElement("span");d0.className="ldot";d0.style.background=LINES[p.lo].color;el.appendChild(d0);add(LINES[p.lo].name,1);add("，約 "+p.h1+" 站。");return}
+    if(p.direct){add("直達：");var d0=document.createElement("span");d0.className="ldot";d0.style.background=LINES[p.lo].color;el.appendChild(d0);add(towards(p.lo,p.oId,p.dId),1);add("，約 "+p.h1+" 站。");return}
     function dot(L){var d=document.createElement("span");d.className="ldot";d.style.background=LINES[L].color;el.appendChild(d)}
     function place(n,Lf,Lt){var a=inN(n,Lf),b=outN(n,Lt);add(a,1);if(a!==b){add("，出站走到 ");add(b,1)}add(" 轉 ")}
-    dot(p.lo);add(LINES[p.lo].name,1);add(" 坐 "+p.h1+" 站到 ");place(p.tName,p.lo,p.ld);dot(p.ld);add(LINES[p.ld].name,1);
-    if(p.two){add(" 坐 "+p.h2+" 站到 ");place(p.x.name,p.x.lf,p.x.lt);dot(p.x.lt);add(LINES[p.x.lt].name,1);add("，再坐 "+p.x.h3+" 站。")}
+    dot(p.lo);add(towards(p.lo,p.oId,p.tIdLo),1);add(" 坐 "+p.h1+" 站到 ");place(p.tName,p.lo,p.ld);dot(p.ld);add(towards(p.ld,p.tIdLd,p.dId),1);
+    if(p.two){add(" 坐 "+p.h2+" 站到 ");place(p.x.name,p.x.lf,p.x.lt);dot(p.x.lt);add(towards(p.x.lt,p.x.idT,p.x.dId),1);add("，再坐 "+p.x.h3+" 站。")}
     else add("，再坐 "+p.h2+" 站。");
     if(p.saved>0)add("（預估比"+(p.vs===0?"直達":"少轉一次")+"的路線快約 "+p.saved+" 分）");
   }
