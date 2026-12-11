@@ -588,12 +588,16 @@ a{color:var(--focus)}
   function q(filter){return "?$filter="+encodeURIComponent(filter)+"&$format=JSON"}
 
   // files refreshed daily by GitHub Actions (data/), same origin so no TDX quota is used
-  var PRE={},preMeta=null;
-  async function pre(file){
-    if(file in PRE)return PRE[file];
-    PRE[file]=null;
-    try{var r=await fetch("data/"+file,{cache:"no-cache"});if(r.ok)PRE[file]=await r.json()}catch(e){}
+  // each file is fetched once; callers share the same promise, so files can be warmed up in parallel
+  var PRE={},PRE404={},preMeta=null;
+  function pre(file){
+    if(!(file in PRE))PRE[file]=fetch("data/"+file,{cache:"no-cache"}).then(function(r){if(r.status===404)PRE404[file]=1;return r.ok?r.json():null}).catch(function(){return null});
     return PRE[file];
+  }
+  // warm up the daily files every page open needs, all at once instead of one after another
+  function warmPre(){
+    ["meta.json","tymc.json","holidays.json","tdx/Line-NTMC.json"].concat(["TRTC","NTMC","TYMC"].reduce(function(a,op){
+      return a.concat(["StationOfRoute","S2STravelTime","Frequency","LineTransfer"].map(function(n){return "tdx/"+n+"-"+op+".json"}))},[])).forEach(pre);
   }
   // TDX part of data/ is used only if refreshed within 3 days
   async function preTdx(file){
@@ -606,6 +610,8 @@ a{color:var(--focus)}
     var cached=lsGet(ck,null);
     if(cached&&cached.day===dayKey)return cached.rows;
     var pr=await preTdx("tt/"+id+".json");
+    // fresh daily data has no file for this station: TDX has no timetable for it (文湖線), skip the TDX call
+    if(!pr&&PRE404["tt/"+id+".json"]&&preMeta&&preMeta.tdx)return [];
     if(pr)return pr.filter(function(r){return !r.LineID||r.LineID===code||r.LineID.indexOf(code)===0});
     var rows=await api("/v2/Rail/Metro/StationTimeTable/"+op+q("StationID eq '"+id+"'"));
     rows=rows.filter(function(r){return !r.LineID||r.LineID===code||r.LineID.indexOf(code)===0});
@@ -1462,7 +1468,7 @@ a{color:var(--focus)}
     var seq=++rSeq;
     if(!creds){R.ready=false;txt($("routeDesc"),"需要先在下面「TDX 金鑰設定」貼上金鑰才能用這個模式。");setStatus("","尚未設定 TDX 金鑰。");render();return}
     try{
-      if(!TY)TY=await pre("tymc.json");if(!HOL)HOL=await pre("holidays.json");
+      warmPre();if(!TY||!HOL){var th=await Promise.all([pre("tymc.json"),pre("holidays.json")]);TY=TY||th[0];HOL=HOL||th[1]}
       if(!R.routes){setStatus("","讀取路線資料中…");txt($("routeDesc"),"讀取路線資料中…");R.routes=await loadRoutes();await loadTransfers();if(seq!==rSeq)return;indexRoutes()}
       R.err=false;prefs.origin=$("origin").value;prefs.dest=$("dest").value;savePrefs();
       R.plan=plan(prefs.origin,prefs.dest);describePlan();R.shift={};R.live={o:[],t:[],t3:[]};
@@ -1470,13 +1476,15 @@ a{color:var(--focus)}
       setStatus("","讀取時刻表中…");
       var p=R.plan;
       R.ready=false;R.loading=true;
-      var tt={o:await ttRows(opOf(p.lo),p.oId,p.lo)};
-      if(seq!==rSeq)return;
-      if(!p.direct){tt.tf=await ttRows(opOf(p.lo),p.tIdLo,p.lo);if(seq!==rSeq)return;tt.tt=await ttRows(opOf(p.ld),p.tIdLd,p.ld)}
-      if(p.two){if(seq!==rSeq)return;tt.tf2=await ttRows(opOf(p.ld),p.x.idF,p.ld);if(seq!==rSeq)return;tt.t3=await ttRows(opOf(p.x.lt),p.x.idT,p.x.lt)}
+      // all timetables of the route at once (daily files on this site, so no TDX quota and no queue)
+      var fl=lastLeg(p),want=[["o",p.lo,p.oId]];
+      if(!p.direct)want.push(["tf",p.lo,p.tIdLo],["tt",p.ld,p.tIdLd]);
+      if(p.two)want.push(["tf2",p.ld,p.x.idF],["t3",p.x.lt,p.x.idT]);
       // destination timetable: real arrival times instead of "2 min per station"
-      if(seq!==rSeq)return;var fl=lastLeg(p);try{tt.d=await ttRows(opOf(fl.line),fl.to,fl.line)}catch(e){if(now()<coolUntil)throw e;tt.d=[]}
+      var got=await Promise.all(want.map(function(w){return ttRows(opOf(w[1]),w[2],w[1])}).concat(
+        ttRows(opOf(fl.line),fl.to,fl.line).catch(function(e){if(now()<coolUntil)throw e;return []})));
       if(seq!==rSeq)return;
+      var tt={};want.forEach(function(w,i){tt[w[0]]=got[i]});tt.d=got[want.length];
       R.tt=tt;R.loading=false;setStatus("","時刻表推算（"+clock(now())+"），讀取進站訊號中…");
       R.ready=true;render();
       await refreshRouteLive();
@@ -1598,7 +1606,7 @@ a{color:var(--focus)}
   refreshView();
   setInterval(function(){render();tickNext()},1000);
   // live signal polling, sized to save quota: every 30 s when a train you need is within 4 minutes,
-  // otherwise every 2 minutes; pauses after 10 minutes without touching the page
+  // otherwise every minute; pauses after 10 minutes without touching the page
   var lastTouch=now(),lastLive=now(),livePaused=false;
   function touched(){lastTouch=now();if(livePaused){livePaused=false;lastLive=0}}
   ["click","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,touched,{passive:true})});
@@ -1607,7 +1615,7 @@ a{color:var(--focus)}
     var o0=c.o[0];[o0,o0&&o0.conn>=0&&c.c&&c.c[o0.conn]].forEach(function(x){if(x&&x.at>t-30e3)best=Math.min(best,x.at-t)});
     return best;
   }
-  function liveGap(){return nextNeeded()<=240e3?30e3:120e3}
+  function liveGap(){return nextNeeded()<=240e3?30e3:60e3}
   // next to the update time: when the next live update is due
   function tickNext(){
     var el=$("nextUp"),on=$("status").classList.contains("live")&&R.ready&&!livePaused&&!document.hidden;
