@@ -265,7 +265,8 @@ a{color:var(--focus)}
     <div class="how">
       <div class="label">到站時間</div>
       <ul>
-        <li><b>台北捷運、環狀線、機捷</b>：依各站官方時刻表推算。TDX 只提供「進站中」訊號，看到就以那一刻為準。</li>
+        <li><b>台北捷運、環狀線</b>：每個方向的下一班用 TDX 即時看板的官方倒數（以分鐘為單位）。之後的班次依官方時刻表，再用前面車站的倒數推算誤點，推算過的標「約」（預估）。</li>
+        <li><b>機捷</b>：依各站官方時刻表推算，看到「進站中」就以那一刻為準。</li>
         <li><b>文湖線</b>：沒有時刻表。用進站訊號看每班車在哪一站，加上站間行駛時間推算，時間前標「約」。推不出來時改用 TDX 班距估計。</li>
         <li><b>機捷直達車</b>：依桃捷官網時刻表與下一站時刻表判斷停不停，比對不到才用終點站推定（標預估）。</li>
       </ul>
@@ -642,7 +643,7 @@ a{color:var(--focus)}
       var rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(f));
       rows.forEach(function(r){
         var m=ops[op].filter(function(x){return x.id===r.StationID})[0];if(!m)return;
-        if(r.EstimateTime!=null&&r.EstimateTime>1)return; // only "arriving"
+        if(r.EstimateTime!=null&&r.EstimateTime>0)return; // only "arriving"
         out.push({code:m.code,dest:nm((r.DestinationStationName&&r.DestinationStationName.Zh_tw)||String(r.TripHeadSign||"").replace(/^往/,""))});
       });
     }
@@ -770,10 +771,16 @@ a{color:var(--focus)}
   // 再用 TDX 站間行駛時間＋停站時間往後推，算出每班車到某站的時間（推算值，畫面標預估）。
   R.obs={};
   var OBS_KEEP=15*60e3,PROJ_TAG="依列車即時位置推算（預估）";
-  function addObs(line,id,dest,at){
-    var a=R.obs[line]||(R.obs[line]=[]);
-    for(var i=0;i<a.length;i++)if(a[i].id===id&&a[i].dest===dest&&Math.abs(a[i].at-at)<90e3)return; // 同一班車還停在月台
-    a.push({id:id,dest:dest,at:at});
+  // est>0: TDX 官方倒數（分鐘）是「這站往 dest 的下一班」，所以最新一次讀到的取代這站同方向還沒到的舊讀數；
+  // est 0（進站中）保留最早看到的時間
+  function addObs(line,id,dest,at,est){
+    var a=R.obs[line]||(R.obs[line]=[]),t=now();
+    if(est>0){
+      R.obs[line]=a.filter(function(o){return !(o.id===id&&o.dest===dest&&o.at>t-30e3)});
+      R.obs[line].push({id:id,dest:dest,at:at,seen:t,est:est});return;
+    }
+    for(var i=0;i<a.length;i++)if(a[i].id===id&&a[i].dest===dest&&Math.abs(a[i].at-at)<90e3){if(at<a[i].at)a[i].at=at;return} // 同一班車還停在月台
+    a.push({id:id,dest:dest,at:at,seen:t});
   }
   function pruneObs(){var t=now();for(var L in R.obs)R.obs[L]=R.obs[L].filter(function(o){return t-o.at<OBS_KEEP})}
   // official stop time at station id (the TDX StopTime of the segment leaving it toward `toward`)
@@ -783,30 +790,39 @@ a{color:var(--focus)}
     var out=[];
     (R.obs[line]||[]).forEach(function(o){
       if(!validTerm(line,target,toward,o.dest))return;
-      var eta;
-      if(o.id===target)eta=o.at;
+      var eta,own=o.id===target;
+      if(own)eta=o.at;
       else{if(!validTerm(line,o.id,target,o.dest))return;eta=o.at+(stopAt(line,o.id,target)+legSec(line,o.id,target,hops(line,o.id,target)).sec)*1000}
       if(eta<t-20e3)return;
-      out.push({at:eta,seen:o.at,dest:o.dest});
+      out.push({at:eta,seen:o.seen||o.at,dest:o.dest,own:own,h:own?0:hops(line,o.id,target)});
     });
     out.sort(function(a,b){return a.at-b.at});
     var m=[];
-    out.forEach(function(x){var l=m[m.length-1];if(l&&x.at-l.at<45e3){if(x.seen>l.seen)m[m.length-1]=x;return}m.push(x)});
-    return m.map(function(x){return {at:x.at,sched:x.at,dest:x.dest,proj:true}});
+    // same train seen at several stations: this station's own (official) row wins, else the newest sighting
+    out.forEach(function(x){var l=m[m.length-1];if(l&&x.at-l.at<45e3&&x.dest===l.dest){if(!l.own&&(x.own||x.seen>l.seen+5e3||x.seen>=l.seen-5e3&&x.h<l.h))m[m.length-1]=x;return}m.push(x)});
+    return m.map(function(x){return x.own?{at:x.at,sched:x.at,dest:x.dest,off:true}:{at:x.at,sched:x.at,dest:x.dest,proj:true}});
   }
-  // lines with a timetable: trains seen "arriving" upstream (TDX LiveBoard) are projected here with the official
+  // lines with a timetable: this station's own TDX countdown (official) takes over its timetable train; trains seen upstream are projected here with the official
   // run + stop times, and the matching timetable train (same terminus, within 3 min) takes that time.
   // This follows real delays (e.g. 橘線 often runs 1–2 min late); corrected times are estimates, shown as 預估.
   var CORR_WIN=180e3;
   function corrected(list,line,target,toward,t){
     var pj=projTrains(line,target,toward,t);if(!pj.length)return list;
-    var out=list.map(function(x){return Object.assign({},x)}),used={};
-    pj.forEach(function(q){
-      var bi=-1,bd=CORR_WIN;
-      out.forEach(function(x,i){if(used[i]||x.dest!==q.dest)return;var d=Math.abs(x.sched-q.at);if(d<=bd){bd=d;bi=i}});
+    var out=list.map(function(x){return Object.assign({},x)}),used={},drop={};
+    // 官方倒數先配對，推算值只補官方沒有的班次
+    pj.slice().sort(function(a,b){return (b.off?1:0)-(a.off?1:0)}).forEach(function(q){
+      var bi=-1,bd=Infinity;
+      // official next train: up to 5 min late or 90 s early against the timetable; projections: within 3 min
+      out.forEach(function(x,i){if(used[i]||drop[i]||x.dest!==q.dest)return;var dd=x.sched-q.at,d=Math.abs(dd);if(q.off?dd<-300e3||dd>90e3:d>CORR_WIN)return;if(d<bd){bd=d;bi=i}});
+      if(q.off){
+        // TDX says this is the next train to q.dest here, so timetable trains to q.dest due before it already left or are not coming
+        out.forEach(function(x,i){if(i!==bi&&!used[i]&&x.dest===q.dest&&x.at>=t-20e3&&x.at<q.at-60e3)drop[i]=1});
+        if(bi<0){out.push({at:q.at,sched:q.at,dest:q.dest,off:true,adhoc:true});used[out.length-1]=1;return}
+        used[bi]=1;out[bi].at=q.at;out[bi].off=true;out[bi].corr=Math.round((q.at-out[bi].sched)/1000);return;
+      }
       if(bi<0)return;used[bi]=1;out[bi].at=q.at;out[bi].corr=Math.round((q.at-out[bi].sched)/1000);
     });
-    return out.sort(function(a,b){return a.at-b.at});
+    return out.filter(function(x,i){return !drop[i]}).sort(function(a,b){return a.at-b.at});
   }
   // live "arriving" on top of projected trains: drop projections that are about due, the live one replaces them
   function withLiveProj(list,liveDests,t){
@@ -1097,7 +1113,7 @@ a{color:var(--focus)}
     else l.unshift({at:t,sched:t,dest:liveDests[0],live:true,adhoc:true});
     return l;
   }
-  function shifted(x,pre){var k=pre+(x.adhoc?"live":x.sched);return {at:x.at+(R.shift[k]||0),sched:x.sched,dest:x.dest,live:x.live,proj:x.proj,corr:x.corr,key:k}}
+  function shifted(x,pre){var k=pre+(x.adhoc?"live":x.sched);return {at:x.at+(R.shift[k]||0),sched:x.sched,dest:x.dest,live:x.live,proj:x.proj,corr:x.corr,off:x.off,key:k}}
   // tag the day's first / last train of a (filtered, whole-day) list
   function markEdges(list,all){
     if(!all.length)return list;var f=all[0].sched,l=all[all.length-1].sched;
@@ -1216,6 +1232,7 @@ a{color:var(--focus)}
   function fillRow(e,x,code,sub,tagTxt,tagCls,off,numCls){
     e.row.hidden=!x;if(!x)return;e.row.classList.toggle("off",!!off);var cr=cx(x);if(x.proj||cr)shownProj=true;
     if(cr)sub=(x.corr>0?"比時刻表慢 ":"比時刻表快 ")+fmt(Math.abs(x.corr))+"・依進站訊號推算（預估）"+(sub?"\n"+sub:"");
+    else if(x.off&&!x.live&&x.corr!=null&&Math.abs(x.corr)>=60)sub=(x.corr>0?"比時刻表慢 ":"比時刻表快 ")+fmt(Math.abs(x.corr))+"・官方即時倒數"+(sub?"\n"+sub:"");
     setDot(e.dot,code);e.d.textContent="往"+x.dest;e.live.hidden=!x.live;
     // 機捷: show the official timetable departure time (what the TYMC app lists), not just the countdown
     if(code==="A"&&x.sched&&!x.adhoc)sub="表定 "+clock(x.sched)+" 發車"+(sub?"\n"+sub:"");
@@ -1231,7 +1248,7 @@ a{color:var(--focus)}
 
   var shownProj=false;
   // timetable train whose time was moved by the delay correction (an estimate)
-  function cx(x){return !!x&&x.corr!=null&&!x.live&&Math.abs(x.corr)>=30}
+  function cx(x){return !!x&&x.corr!=null&&!x.live&&!x.off&&Math.abs(x.corr)>=30}
   function renderRoute(){
     shownProj=false;
     var p=R.plan,v=$("verdict"),big=$("vBig"),why=$("vWhy");why.textContent="";
@@ -1320,7 +1337,7 @@ a{color:var(--focus)}
     var noted={};
     function noTT(L,how){if(noted[L])return;noted[L]=1;note(LINES[L].name+"沒有官方時刻表，"+how+"（預估）。")}
     renderAlerts(p);
-    txt($("boardFoot"),shownProj?"依時刻表推算；標「約」的是依列車即時位置（進站訊號）推算的預估":"依時刻表推算，進站中以即時訊號為準");
+    txt($("boardFoot"),"每個方向的下一班用 TDX 官方即時倒數，之後的班次依時刻表"+(shownProj?"；標「約」的是依列車即時位置（進站訊號）推算的預估":""));
     var o0=c.o[0],o1=c.o[1];
     if(!o0){
       var hw=headway(p.lo),fr=flFor(p.oId,function(dn){return validTerm(p.lo,p.oId,p.direct?p.dId:p.tIdLo,dn)})[0];
@@ -1517,16 +1534,18 @@ a{color:var(--focus)}
         var rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(f.join(" or ")));
         var tNow=now();
         rows.forEach(function(r){
-          if(r.EstimateTime!=null&&r.EstimateTime>1)return;
+          // TDX EstimateTime: official minutes until the next train, as of SrcUpdateTime (0 = 進站中)
+          var est=r.EstimateTime==null?0:+r.EstimateTime;if(!(est>=0)||est>30)return;
           var dn=nm((r.DestinationStationName&&r.DestinationStationName.Zh_tw)||String(r.TripHeadSign||"").replace(/^往/,""));
-          var L=r.LineID||lineOf(r.StationID);
-          if(track[L]&&dn){var su=Date.parse(r.SrcUpdateTime||r.UpdateTime||"");addObs(L,r.StationID,dn,isNaN(su)?tNow:Math.min(tNow,Math.max(tNow-60e3,su)))}
+          var L=r.LineID||lineOf(r.StationID),su=Date.parse(r.SrcUpdateTime||r.UpdateTime||"");
+          if(track[L]&&dn)addObs(L,r.StationID,dn,isNaN(su)?tNow+est*60e3:est>0?su+est*60e3:Math.min(tNow,Math.max(tNow-60e3,su)),est);
+          if(est>0)return; // only "arriving" counts as live
           ops[op].forEach(function(x){if(x.id===r.StationID&&live[x.k].indexOf(dn)<0)live[x.k].push(dn)});
         });
       }
       R.live=live;pruneObs();ok=true;
       var aops={};[p.lo,p.ld,p.two&&p.x.lt].forEach(function(L){if(L)aops[opOf(L)]=1});loadAlerts(Object.keys(aops)).then(render,function(){});
-      setStatus("live","時刻表推算＋進站訊號・"+clock(now())+" 更新");
+      setStatus("live","官方即時倒數＋時刻表・"+clock(now())+" 更新");
     }catch(e){
       setStatus("err",(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:"進站訊號讀取失敗。")+" 倒數改用時刻表。");
     }
