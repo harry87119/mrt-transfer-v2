@@ -1230,7 +1230,7 @@ a{color:var(--focus)}
   }
   // numCls: colour of the countdown, same as the wait it leads to (c-ok / c-warn / c-red / c-bad)
   function fillRow(e,x,code,sub,tagTxt,tagCls,off,numCls){
-    e.row.hidden=!x;if(!x)return;e.row.classList.toggle("off",!!off);var cr=cx(x);if(x.proj||cr)shownProj=true;
+    e.row.hidden=!x;if(!x)return;var past=!x.hwv&&x.at<now()-30e3;e.row.classList.toggle("off",!!off||past);if(past)sub="預計時間已過"+(sub?"\n"+sub:"");var cr=cx(x);if(x.proj||cr)shownProj=true;
     if(cr)sub=(x.corr>0?"比時刻表慢 ":"比時刻表快 ")+fmt(Math.abs(x.corr))+"・依進站訊號推算（預估）"+(sub?"\n"+sub:"");
     else if(x.off&&!x.live&&x.corr!=null&&Math.abs(x.corr)>=60)sub=(x.corr>0?"比時刻表慢 ":"比時刻表快 ")+fmt(Math.abs(x.corr))+"・官方即時倒數"+(sub?"\n"+sub:"");
     setDot(e.dot,code);e.d.textContent="往"+x.dest;e.live.hidden=!x.live;
@@ -1255,10 +1255,12 @@ a{color:var(--focus)}
     renderWalk(p);
     if(!R.ready||!p){$("rBoard").hidden=true;v.className="verdict";big.textContent=R.ready?"換一組起點和終點試試":!creds?"設定 TDX 金鑰後就能用":R.err?(stop429?"TDX 暫時無法使用":"時刻表沒讀完，稍後自動再試"):"讀取時刻表中…";return}
     $("rBoard").hidden=false;
-    var c=routeCalc();lastCalc=c;
+    // 顯示的班次固定在上次讀取（開頁、換站、按重新整理）時的結果，倒數照走，不自動換班次，方便對照現場
+    if(!R.snap||R.snap.p!==p)R.snap={p:p,c:routeCalc()};
+    var c=R.snap.c;lastCalc=c;
     var oName=$("origin").value,dName=$("dest").value;
     lineTitle($("oTitle"),stn(oName),p.lo);
-    function rel(ms){var m=Math.ceil((ms-now())/60e3);return m<=0?"即將":m+" 分後"}
+    function rel(ms){var m=Math.ceil((ms-now())/60e3);return ms<now()-30e3?"已過":m<=0?"即將":m+" 分後"}
     function waitTag(wi){return {t:/^等/.test(wi.text)?"月台"+wi.text:wi.text,c:wi.tag}}
     // countdown colour that goes with a wait tag
     function numC(tagCls){return {"tag-ok":"c-ok","tag-warn":"c-warn","tag-red":"c-red","tag-bad":"c-bad"}[tagCls]||""}
@@ -1488,7 +1490,7 @@ a{color:var(--focus)}
       warmPre();if(!TY||!HOL){var th=await Promise.all([pre("tymc.json"),pre("holidays.json")]);TY=TY||th[0];HOL=HOL||th[1]}
       if(!R.routes){setStatus("","讀取路線資料中…");txt($("routeDesc"),"讀取路線資料中…");R.routes=await loadRoutes();await loadTransfers();if(seq!==rSeq)return;indexRoutes()}
       R.err=false;prefs.origin=$("origin").value;prefs.dest=$("dest").value;savePrefs();
-      R.plan=plan(prefs.origin,prefs.dest);describePlan();R.shift={};R.live={o:[],t:[],t3:[]};
+      R.plan=plan(prefs.origin,prefs.dest);describePlan();R.shift={};R.snap=null;R.live={o:[],t:[],t3:[]};
       if(!R.plan){R.ready=true;render();return}
       setStatus("","讀取時刻表中…");
       var p=R.plan;
@@ -1549,7 +1551,7 @@ a{color:var(--focus)}
     }catch(e){
       setStatus("err",(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:"進站訊號讀取失敗。")+" 倒數改用時刻表。");
     }
-    render();return ok;
+    R.snap=null;render();return ok;
   }
 
   function refreshView(){refreshRoute()}
@@ -1607,7 +1609,7 @@ a{color:var(--focus)}
         Array.prototype.forEach.call(bs,function(x){x.setAttribute("aria-pressed",String(x===b))});after()};
     });
   }
-  seg("pace","pace",render);
+  seg("pace","pace",function(){R.snap=null;render()});
   seg("dayType","dayType",function(){refreshView()});
 
   function secretHint(){$("csec").placeholder=creds?"已儲存（為了安全不顯示）":""}
@@ -1624,30 +1626,14 @@ a{color:var(--focus)}
   if(!creds)$("keyPanel").open=false;
   refreshView();
   setInterval(function(){render();tickNext()},1000);
-  // live signal polling, sized to save quota: every 30 s when a train you need is within 4 minutes,
-  // otherwise every minute; pauses after 10 minutes without touching the page
-  var lastTouch=now(),lastLive=now(),livePaused=false;
-  function touched(){lastTouch=now();if(livePaused){livePaused=false;lastLive=0}}
-  ["click","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,touched,{passive:true})});
-  function nextNeeded(){
-    var c=lastCalc,t=now(),best=Infinity;if(!c||!c.o)return best;
-    var o0=c.o[0];[o0,o0&&o0.conn>=0&&c.c&&c.c[o0.conn]].forEach(function(x){if(x&&x.at>t-30e3)best=Math.min(best,x.at-t)});
-    return best;
-  }
-  function liveGap(){return nextNeeded()<=240e3?30e3:60e3}
-  // next to the update time: when the next live update is due
+  // 不自動更新：畫面上的班次只在開頁、換站或按「重新整理」時更新，倒數照走，方便和現場對照
+  var lastLive=now();
   function tickNext(){
-    var el=$("nextUp"),on=$("status").classList.contains("live")&&R.ready&&!livePaused&&!document.hidden;
+    var el=$("nextUp"),on=$("status").classList.contains("live")&&R.ready;
     el.hidden=!on;if(!on)return;
-    var rem=Math.ceil((lastLive+liveGap()-now())/1000);
-    txt(el,rem<=0?"・即將更新":"・"+(rem<60?rem+" 秒":fmt(rem))+"後再更新");
+    var c=lastCalc,o0=c&&c.o&&c.o[0],past=o0&&!o0.hwv&&o0.at<now()-30e3;
+    txt(el,past?"・預計時間已過，請重新整理":"・按重新整理才更新");
   }
-  liveTimer=setInterval(function(){
-    if(document.hidden||!R.ready)return;
-    if(now()-lastTouch>600e3){if(!livePaused){livePaused=true;setStatus("","已暫停自動更新進站訊號（節省 TDX 額度），點一下畫面或按重新整理就會繼續。")}return}
-    if(now()-lastLive>=liveGap()){lastLive=now();refreshLive()}
-  },5000);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){touched();render();lastLive=now();refreshLive()}});
   renderUsage();
 })();
 </script>
