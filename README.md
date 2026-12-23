@@ -21,6 +21,8 @@
 | 其餘轉乘步行時間、下車與停站秒數 | 作者預估 | — | 畫面一律標示「預估」 |
 | 字型：思源宋體 Noto Serif TC（只保留本站用到的字） | [Google／Adobe Noto CJK](https://github.com/notofonts/noto-cjk) | [SIL Open Font License 1.1](fonts/OFL.txt) | 網頁內文字型，放在 `fonts/`，不向外部字型服務載入 |
 
+背景的捷運路線圖（`map-bg.js`）是自行繪製的示意圖，站序與轉乘站依 TDX 資料，不是官方路線圖；上面的小列車純屬裝飾，不是即時位置。
+
 關於機場捷運官網資料：
 - 依該網站 robots.txt，`/tymetro-new/tw/_pages/` 允許存取。
 - 每天只抓一次（22 站 × 今天與明天），每次請求間隔約 1 秒。
