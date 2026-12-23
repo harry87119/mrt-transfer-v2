@@ -22,7 +22,7 @@
 | 字型：思源宋體 Noto Serif TC（只保留本站用到的字） | [Google／Adobe Noto CJK](https://github.com/notofonts/noto-cjk) | [SIL Open Font License 1.1](fonts/OFL.txt) | 網頁內文字型，放在 `fonts/`，不向外部字型服務載入 |
 | 字型：Barlow Condensed（數字與路線代號） | [The Barlow Project](https://github.com/jpt/barlow) | [SIL Open Font License 1.1](fonts/OFL-Barlow.txt) | 網頁內文字型，放在 `fonts/` |
 
-頁首的城市剪影與文湖線列車是自行繪製的插圖（列車外觀參考維基共享資源的實車照片），不是捷運公司的票卡圖案，也不含任何捷運公司標誌；配色會依台灣時間切換清晨、白天、黃昏、入夜、深夜。
+頁首的城市剪影與列車是自行繪製的插圖，不是捷運公司的票卡圖案，也不含任何捷運公司標誌；配色會依台灣時間切換清晨、白天、黃昏、入夜、深夜。
 
 背景的捷運路線圖（`map-bg.js`）是自行繪製的示意圖，站序與轉乘站依 TDX 資料，不是官方路線圖；上面的小列車純屬裝飾，不是即時位置。
 
