@@ -246,6 +246,11 @@ details#rBoard .board-sub:first-of-type{border-top:0;padding-top:6px;margin-top:
 .btn{padding:10px 14px;border-radius:10px;border:0;background:var(--fg);color:var(--bg);font-weight:500;cursor:pointer}
 .btn.ghost{background:var(--surface-2);color:var(--fg)}
 details.panel{display:block}
+.lab{position:fixed!important;inset:0;z-index:20!important;margin:0!important;background:var(--bg);padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;overflow:auto}.lab[hidden]{display:none}
+.lab .lh,.lab .lf{display:flex;align-items:center;gap:10px}.lab .lh b{flex:1;font-size:24px}.lab .lf span{flex:1;color:var(--muted);font-size:14px}.lab .lf{margin-top:auto}
+.lab .ld{background:var(--surface);border-radius:14px;padding:14px;margin-bottom:12px}.lab .ld p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-weight:600}.lab .ld p b{font:600 26px "Barlow Condensed",sans-serif}
+.lab .lb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lab .lb .btn{height:84px;padding:0;font-size:17px}.lab .ld small{display:block;min-height:20px;margin-top:10px;color:var(--muted);font-size:14px}
+.lab textarea{height:120px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font-size:12px}
 details.panel[open]>*+*{margin-top:12px}
 details summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:24px;line-height:1.2}
 details summary::-webkit-details-marker{display:none}
@@ -524,6 +529,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
 
   <section class="cars" id="carBox" aria-label="轉乘最近的車廂" hidden></section>
 
+  <section class="lab" id="lab" aria-label="月台實測" hidden><div class="lh"><b id="labN"></b><button type="button" class="btn ghost" id="labX">離開</button></div><div id="labD"></div>
+    <div class="lf"><span id="labC"></span><button type="button" class="btn ghost" id="labU">復原</button><button type="button" class="btn" id="labE">複製</button></div><textarea id="labT" readonly hidden aria-label="實測結果"></textarea></section>
   <div class="status" id="status" role="status"><span class="pip"></span><span id="statusText">尚未設定 TDX 金鑰。</span><span class="next" id="nextUp" aria-hidden="true" hidden></span><button type="button" id="rResync">重新整理</button></div>
 
   <details class="panel" id="rBoard" hidden>
@@ -561,6 +568,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       </div>
     </div>
     <div class="note facts"><div>轉乘時間：你實測 → TDX 官方 → 預估</div><div>班表「自動」會依政府辦公日曆切換國定假日</div></div>
+    <button type="button" class="btn ghost" id="labGo" hidden>月台實測</button>
   </details>
 
   <details class="panel" id="keyPanel">
@@ -2403,7 +2411,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       if(seq!==rSeq)return;
       var tt={};want.forEach(function(w,i){tt[w[0]]=got[i]});tt.d=got[want.length];
       R.tt=tt;R.loading=false;setStatus("","時刻表推算（"+clock(now())+"），讀取進站訊號中…");
-      R.ready=true;render();FX.result();
+      R.ready=true;render();FX.result();LAB.show();
       await refreshRouteLive(true);
       if(seq!==rSeq)return;
       try{await loadFL(p.lo,p.oId)}catch(e){}
@@ -2436,8 +2444,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       else for(var op in ops){
         if(!ls.some(function(L){return opOf(L)===op}))continue; // 機捷用官網班表，讀了也用不到
         var f=ops[op].map(function(x){return "StationID eq '"+x.id+"'"}).concat(Object.keys(track).filter(function(L){return opOf(L)===op}).map(function(L){return "LineID eq '"+L+"'"}));
-        var rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(f.join(" or ")));
-        var tNow=now();
+        var tAsk=now(),rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(f.join(" or ")));
+        var tNow=now();LAB.read(rows,tAsk,tNow);
         rows.forEach(function(r){
           // 沒有分鐘數、或官方時間太舊的那一筆都不算數
           var est=r.EstimateTime==null?NaN:+r.EstimateTime,su=Date.parse(r.SrcUpdateTime||""),L=r.LineID||lineOf(r.StationID);
@@ -2458,6 +2466,65 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   }
 
   function refreshView(){refreshRoute()}
+
+  // 月台記錄（校準用）：log 只存在這支手機，按「複製結果」才會離開
+  var LAB=(function(){
+    var on=false,log=null,dirs=[],wl=null,K=["車頭進站","停好","關門"],lastS=0,n=0;
+    function hms(t){return new Date(t+8*3600e3).toISOString().slice(11,19)}
+    function num(t){return Math.round((t-log.t0)/100)/10}
+    function save(){lsSet("mrt-lab",log)}
+    // 某個方向的下一班（或正在月台的這班），回傳算出來的停妥時間
+    function trains(d,t){return projTrains(log.l,log.s,d.to,t).map(function(x){return {at:x.at+LIVE_LEAD,own:!!x.off,dest:x.dest}})}
+    function near(d,t){return trains(d,t).sort(function(a,b){return Math.abs(a.at-t)-Math.abs(b.at-t)})[0]}
+    function count(){txt($("labC"),"已按 "+log.tap.length+" 次")}
+    function draw(){
+      var t=now();dirs.forEach(function(d){var x=trains(d,t).filter(function(x){return x.at>t-15e3})[0];txt(d.b,x?x.at>t?fmt(Math.ceil((x.at-t)/1000)):"停好":"")});
+    }
+    function tap(d,i,k){
+      var t=now(),x=near(d,t);log.tap.push([num(t),i,k].concat(trains(d,t).slice(0,3).map(function(y){return [num(y.at),y.own?1:0,y.dest]})));save();count();
+      var df=x&&k===1&&Math.abs(x.at-t)<150e3?Math.round((t-x.at)/1000):null;
+      txt(d.m,K[k]+" "+hms(t)+(df==null?"":"・比算的"+(df>0?"晚 "+df+" 秒":df<0?"早 "+-df+" 秒":"剛好")));FX.pop(d.m);
+    }
+    function open(){
+      var p=R.plan;if(!p||!R.ready)return;var id=p.oId,L=p.lo,old=lsGet("mrt-lab",null);
+      log=old&&old.s===id&&old.l===L&&now()-old.t0<4*3600e3?old:{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LIVE_LEAD,tap:[],rd:[],rows:[]};
+      var seen={};dirs=[];routesOf(L).forEach(function(r){var i=idx(r,id);if(i<0)return;[r.st[i-1],r.st[i+1]].forEach(function(z){if(z&&!seen[z.id]){seen[z.id]=1;dirs.push({to:z.id,name:termToward(L,id,z.id)})}})});
+      txt($("labN"),prefs.origin);var box=$("labD");box.textContent="";
+      dirs.forEach(function(d,i){
+        var e=document.createElement("div"),h=document.createElement("p"),a=document.createElement("span"),g=document.createElement("div");e.className="ld";g.className="lb";a.textContent="往"+d.name;d.b=document.createElement("b");d.m=document.createElement("small");h.appendChild(a);h.appendChild(d.b);
+        K.forEach(function(n,k){var b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=n;b.onclick=function(){tap(d,i,k)};g.appendChild(b)});
+        [h,g,d.m].forEach(function(x){e.appendChild(x)});box.appendChild(e);
+      });
+      log.dir=dirs.map(function(d){return [d.to,d.name]});on=true;$("labT").hidden=true;$("lab").hidden=false;count();draw();
+      if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches))$("lab").animate([{transform:"translateY(100%)"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.2,.8,.2,1)"});
+      if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wl=w},function(){});
+      lastLive=now();refreshRouteLive();
+    }
+    function close(){on=false;if(wl)wl.release();wl=null;save();$("lab").hidden=true}
+    function copy(){
+      var t=JSON.stringify(log),b=$("labE"),T=$("labT");T.value=t;T.hidden=false;
+      function ok(){b.textContent="已複製";setTimeout(function(){b.textContent="複製"},2500)}
+      function sel(){T.focus();T.setSelectionRange(0,t.length);try{if(document.execCommand("copy"))ok()}catch(e){}}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,sel);else sel();
+    }
+    $("labGo").onclick=open;$("labX").onclick=close;$("labE").onclick=copy;
+    $("labU").onclick=function(){if(log.tap.pop()){save();count();dirs.forEach(function(d){d.m.textContent=""})}};
+    setInterval(function(){if(on)draw()},500);
+    return {
+      on:function(){return on},
+      show:function(){$("labGo").hidden=!(R.ready&&R.plan&&opOf(R.plan.lo)==="TRTC")},
+      // 官方大約在統計時間後 91 秒換新。每次差兩秒開始問，問到換新為止，就知道多久放上來
+      due:function(){return now()-srcAt>180e3?lastLive+20e3:Math.max(srcAt+(88+n%4*2)*1e3,lastLive+6e3)},
+      read:function(rows,a,b){
+        if(!on)return;var top=0,up="",mine=[],r0=routesOf(log.l);
+        rows.forEach(function(r){
+          var su=Date.parse(r.SrcUpdateTime||"");if(r.EstimateTime==null||!(b-su<OBS_OLD))return;top=Math.max(top,su);up=r.UpdateTime||up;
+          if((r.LineID||lineOf(r.StationID))===log.l&&r0.some(function(q){var i=idx(q,r.StationID),j=idx(q,log.s);return i>=0&&j>=0&&Math.abs(i-j)<6}))mine.push([r.StationID.slice(log.l.length),String(r.DestinationStationID||"").slice(log.l.length),r.EstimateTime,su]);
+        });
+        log.rd.push([num(a),num(b),num(Date.parse(up)),num(top)]);if(top>lastS){lastS=top;n++;log.rows.push([num(b),num(top),mine.map(function(m){m[3]=Math.round((top-m[3])/1000)||"";return m.join(" ").trim()}).join(",")])}save();
+      }
+    };
+  })();
   buildRouteRows();
   $("origin").onchange=function(){R.sel=null;openPick();queueRoute()};
   $("swap").onclick=function(){
@@ -2547,6 +2614,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 還沒換新的就晚一點再讀：快進站時 15 秒，其他時候 30 秒；三分鐘都沒換就一分鐘一次
   var srcAt=0;
   function liveDue(){
+    if(LAB.on())return LAB.due();
     var old=now()-srcAt>180e3;
     return Math.max(old?0:srcAt+99e3,lastLive+(old?60e3:nextNeeded()<=240e3?15e3:30e3));
   }
