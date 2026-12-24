@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "40 19 * * *"   # 03:40 台灣時間
   workflow_dispatch:
+    inputs:
+      only:
+        description: 只更新其中一項（tymc、holidays、tdx、rail），空白就全部更新
+        default: ""
 permissions:
   contents: write
 concurrency: update-data
@@ -15,6 +19,7 @@ jobs:
         env:
           TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
           TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
+          ONLY: ${{ inputs.only }}
         run: python3 scripts/update_data.py
       - name: 有變動就提交
         run: |

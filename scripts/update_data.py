@@ -5,6 +5,7 @@ Writes into data/:
   tymc.json      Taoyuan Metro official timetable (www.tymetro.com.tw), train type of every departure
   holidays.json  Government office calendar (行政院人事行政總處, via data.gov.tw dataset 14718)
   tdx/*.json, tt/*.json, fl/*.json   TDX static data, only when TDX_CLIENT_ID / TDX_CLIENT_SECRET are set
+  rail.json      TRA and THSR trains that call at two or more of the transfer stations (TDX, same secrets)
   meta.json      when each part was refreshed
 Each part is independent: a failure keeps the previous file.
 """
@@ -147,13 +148,18 @@ def tdx_token():
     return json.loads(r)["access_token"]
 
 
-def update_tdx():
+def tdx_api():
     tok = tdx_token()
 
     def api(path):
         time.sleep(3)
         return json.loads(get(TDX + "/api/basic" + path + ("&" if "?" in path else "?") + "$format=JSON",
                               {"Authorization": "Bearer " + tok, "Accept": "application/json"}, tries=5))
+    return api
+
+
+def update_tdx():
+    api = tdx_api()
 
     def save_timetable(op, rows):
         by = {}
@@ -193,15 +199,68 @@ def update_tdx():
         print("tdx still failed: " + ", ".join(j[0] for j in jobs), file=sys.stderr)
 
 
+# ---------- TRA and THSR ----------
+RAIL_STATIONS = ["南港", "松山", "台北", "板橋"]  # stations where you can change to the metro
+RAIL_DAYS = 4  # a few days ahead, so one missed run does not leave a gap
+
+
+def rail_trains(rows, info_key):
+    """[train no, type, terminus, [[station, arrive, depart], ...]] for trains calling at 2+ of RAIL_STATIONS."""
+    out = []
+    for r in rows:
+        info, stops = r[info_key], []
+        for s in sorted(r["StopTimes"], key=lambda s: s["StopSequence"]):
+            name = s["StationName"]["Zh_tw"].replace("臺", "台")
+            if name in RAIL_STATIONS:
+                dep = s.get("DepartureTime") or s.get("ArrivalTime")
+                stops.append([name, (s.get("ArrivalTime") or dep)[:5], dep[:5]])
+        if len(stops) > 1:
+            kind = re.sub(r"\(.*", "", (info.get("TrainTypeName") or {}).get("Zh_tw", ""))
+            out.append([info["TrainNo"], kind, info["EndingStationName"]["Zh_tw"].replace("臺", "台"), stops])
+    return sorted(out, key=lambda t: t[3][0][2])
+
+
+def update_rail():
+    api = tdx_api()
+    for u in ["/v3/Rail/TRA/TrainLiveBoard?$top=3","/v3/Rail/TRA/StationLiveBoard?$top=2&$filter=StationID eq '1000'".replace(" ","%20"),"/v3/Rail/TRA/StationTransfer?$top=3","/v3/Rail/TRA/LineTransfer?$top=3","/v2/Rail/Metro/StationTransfer/TRTC?$top=3","/v2/Rail/THSR/StationTransfer?$top=3","/v2/Rail/THSR/AlertInfo","/v3/Rail/TRA/Alert"]:
+        try: print("PROBE", u, json.dumps(api(u), ensure_ascii=False)[:1500])
+        except Exception as e: print("PROBE", u, e)
+    old = read("rail.json", {"days": {}}).get("days", {})
+    today = datetime.now(TW).date()
+    keep_from = (today - timedelta(days=1)).isoformat()
+    days = {ds: day for ds, day in old.items() if ds >= keep_from}
+    fresh = 0
+    for i in range(RAIL_DAYS):
+        ds = (today + timedelta(days=i)).isoformat()
+        day = days.setdefault(ds, {})
+        for key, path, least in (("TRA", "/v3/Rail/TRA/DailyTrainTimetable/TrainDate/", 100),
+                                 ("THSR", "/v2/Rail/THSR/DailyTimetable/TrainDate/", 50)):
+            try:
+                d = api(path + ds)
+                trains = rail_trains(d["TrainTimetables"], "TrainInfo") if key == "TRA" else rail_trains(d, "DailyTrainInfo")
+                print(f"rail {key} {ds}: {len(trains)} trains")
+                if len(trains) >= least:
+                    day[key] = trains
+                    fresh += 1
+            except Exception as e:  # noqa: BLE001
+                print(f"rail {key} {ds}: {e}", file=sys.stderr)
+    if not fresh:
+        raise RuntimeError("rail: nothing refreshed")
+    write("rail.json", {"source": "交通部TDX平臺 台鐵、高鐵每日時刻表", "days": dict(sorted(days.items()))})
+
+
 def main():
     meta = read("meta.json", {})
     now = datetime.now(TW).isoformat(timespec="seconds")
     jobs = [("tymc", update_tymc), ("holidays", update_holidays)]
     if os.environ.get("TDX_CLIENT_ID") and os.environ.get("TDX_CLIENT_SECRET"):
-        jobs.append(("tdx", update_tdx))
+        jobs += [("tdx", update_tdx), ("rail", update_rail)]
     else:
         print("TDX secrets not set; skipping TDX part")
+    only = os.environ.get("ONLY")
     for key, fn in jobs:
+        if only and key != only:
+            continue
         try:
             fn()
             meta[key] = now
