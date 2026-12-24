@@ -2380,7 +2380,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
 
   var rSeq=0,pendFirst=true;
   var rDeb=null;
-  function queueRoute(){renderEnds();FX.wait();LAMP.go(planNow());clearTimeout(rDeb);rDeb=setTimeout(refreshRoute,450)}
+  function queueRoute(){renderEnds();FX.wait();LAMP.go(planNow());clearTimeout(rDeb);rDeb=setTimeout(refreshRoute,1000)}
   async function refreshRoute(){
     var seq=++rSeq;
     if(!creds){R.ready=false;txt($("routeDesc"),"需要先在下面「TDX 金鑰設定」貼上金鑰才能用這個模式。");setStatus("","尚未設定 TDX 金鑰。");render();if(window.HERO)HERO.show("R");return}
@@ -2404,7 +2404,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       var tt={};want.forEach(function(w,i){tt[w[0]]=got[i]});tt.d=got[want.length];
       R.tt=tt;R.loading=false;setStatus("","時刻表推算（"+clock(now())+"），讀取進站訊號中…");
       R.ready=true;render();FX.result();
-      await refreshRouteLive();
+      await refreshRouteLive(true);
       if(seq!==rSeq)return;
       try{await loadFL(p.lo,p.oId)}catch(e){}
       if(seq===rSeq)render();
@@ -2416,7 +2416,9 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       if(now()<coolUntil&&!stop429)setTimeout(function(){if(seq===rSeq)refreshRoute()},coolUntil-now()+500);
     }
   }
-  async function refreshRouteLive(){
+  // soft：換站時用。同一條線 25 秒內讀過就直接用，不再讀一次
+  var readAt={};
+  async function refreshRouteLive(soft){
     var p=R.plan;
     if(!R.ready||!p||document.hidden||now()<coolUntil){render();return false}
     lastLive=now();
@@ -2429,21 +2431,26 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       // read the whole line's "arriving" rows (same call) to follow where the trains are: lines without a timetable
       // are projected from them, lines with one use them to correct for delays (機捷 only when it has no timetable)
       [[R.tt.o,p.lo],[!p.direct&&R.tt.tt,p.ld],[p.two&&R.tt.t3,p.two&&p.x.lt]].forEach(function(a){if(a[0]!==false&&a[1]&&(opOf(a[1])!=="TYMC"||!flat(a[0],a[1]).length))track[a[1]]=1});
-      for(var op in ops){
+      var ls=Object.keys(track),at=now();
+      if(soft&&ls.length&&ls.every(function(L){return at-(readAt[L]||0)<25e3}))lastLive=at=Math.min.apply(null,ls.map(function(L){return readAt[L]}));
+      else for(var op in ops){
+        if(!ls.some(function(L){return opOf(L)===op}))continue; // 機捷用官網班表，讀了也用不到
         var f=ops[op].map(function(x){return "StationID eq '"+x.id+"'"}).concat(Object.keys(track).filter(function(L){return opOf(L)===op}).map(function(L){return "LineID eq '"+L+"'"}));
         var rows=await api("/v2/Rail/Metro/LiveBoard/"+op+q(f.join(" or ")));
         var tNow=now();
         rows.forEach(function(r){
           // 沒有分鐘數、或官方時間太舊的那一筆都不算數
-          var est=r.EstimateTime==null?NaN:+r.EstimateTime,su=Date.parse(r.SrcUpdateTime||""),L=r.LineID||lineOf(r.StationID),up=Date.parse(r.UpdateTime||"");
-          if(up>0&&up<=tNow+5e3)srcAt=Math.max(srcAt,up);
+          var est=r.EstimateTime==null?NaN:+r.EstimateTime,su=Date.parse(r.SrcUpdateTime||""),L=r.LineID||lineOf(r.StationID);
+          if(su<=tNow+5e3&&tNow-su<OBS_OLD)srcAt=Math.max(srcAt,su);
           var dn=nm((r.DestinationStationName&&r.DestinationStationName.Zh_tw)||String(r.TripHeadSign||"").replace(/^往/,""));
           if(track[L]&&dn&&est>=0&&est<=30&&tNow-su<OBS_OLD&&su-tNow<60e3)addObs(L,r.StationID,dn,su,est);
         });
+        ls.forEach(function(L){if(opOf(L)===op)readAt[L]=tNow});
       }
       pruneObs();ok=true;
       var aops={};[p.lo,p.ld,p.two&&p.x.lt].forEach(function(L){if(L)aops[opOf(L)]=1});loadAlerts(Object.keys(aops)).then(render,function(){});
-      setStatus("live","官方即時倒數＋時刻表・"+clock(now())+" 更新");
+      var any=ls.some(function(L){return (R.obs[L]||[]).length});
+      setStatus("live",(any?"官方即時倒數＋時刻表・":"依時刻表・")+clock(now())+" 更新");if(upAt)upAt=at;tickAge();
     }catch(e){
       setStatus("err",(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:"進站訊號讀取失敗。")+" 倒數改用時刻表。");
     }
@@ -2536,10 +2543,12 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     var o0=c.o[0];[o0,o0&&o0.conn>=0&&c.c&&c.c[o0.conn]].forEach(function(x){if(x&&x.at>t-30e3)best=Math.min(best,x.at-t)});
     return best;
   }
+  // 官方每分鐘換一次內容，統計時間（srcAt）後約 31 秒放上 TDX，再 8 秒去讀（2026-12-24 錄下的資料）。
+  // 還沒換新的就晚一點再讀：快進站時 15 秒，其他時候 30 秒；三分鐘都沒換就一分鐘一次
   var srcAt=0;
   function liveDue(){
-    var due=lastLive+(nextNeeded()<=240e3?30e3:60e3);if(!srcAt||due-srcAt>300e3)return due;
-    return srcAt+6e3+Math.ceil((due-8e3-srcAt-6e3)/30e3)*30e3;
+    var old=now()-srcAt>180e3;
+    return Math.max(old?0:srcAt+99e3,lastLive+(old?60e3:nextNeeded()<=240e3?15e3:30e3));
   }
   function tickNext(){tickAge()}
   liveTimer=setInterval(function(){
