@@ -1458,7 +1458,10 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   var OBS_OLD=300e3,   // 官方時間超過五分鐘的不用（環狀線的來源會停在幾個月前）
       OBS_FIT=150e3,   // 同一站往回看多久的讀數
       LIVE_LEAD=15e3,  // 官方的 0 是停妥，現場看到車進來大約早這麼多（使用者現場比對兩次）
-      LIVE_STAY=35e3;  // 進站後還在月台的時間
+      LIVE_STAY=35e3,  // 進站後還在月台的時間
+      // 紅線月台實測五班車（2026-12-24）：車頭進站約等於官方的 0，再過約 23 秒停妥，45～64 秒後關門
+      LINE_LIVE={R:{lead:0,stay:50e3}};
+  function liveOf(line){return LINE_LIVE[line]||{lead:LIVE_LEAD,stay:LIVE_STAY}}
   function addObs(line,id,dest,su,est){
     var a=R.obs[line]||(R.obs[line]=[]);
     if(a.some(function(o){return o.id===id&&o.dest===dest&&o.su===su&&o.est===est}))return;
@@ -1516,8 +1519,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         var g=obsGap(line,o.id,target,o.dest);if(g)(by[o.dest]=by[o.dest]||[]).push({id:multi?o.id+o.est:o.id,su:o.su,est:o.est,d:g.d,h:g.h});
       });
       Object.keys(by).forEach(function(z){
-        var st=startsFor(line,target,z);
-        fitTrains(by[z]).forEach(function(x){var at=x.at-LIVE_LEAD,y={at:at,sched:at,dest:z,till:at+(st?LIVE_LEAD:LIVE_STAY)};y[x.own?"off":"proj"]=true;out.push(y)});
+        var st=startsFor(line,target,z),lv=st?{lead:LIVE_LEAD,stay:LIVE_LEAD}:liveOf(line);
+        fitTrains(by[z]).forEach(function(x){var at=x.at-lv.lead,y={at:at,sched:at,dest:z,till:at+lv.stay,fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
       c=fitMemo[k]={n:R.obsN,v:out.sort(function(x,y){return x.at-y.at})};
     }
@@ -1616,6 +1619,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     var ls=Object.keys(LINES).filter(function(L){return ids[L]});return ls[0]||Object.keys(R.perLine)[0];
   }
   var LINE_DEFAULT=PERSONAL.lines||{};
+  // 從哪條線的清單選站，就算選了那條線
+  function tookLine(which){var b=$(which+"Lines").querySelector('[aria-pressed="true"]');if(b)Object.keys(LINES).forEach(function(L){if(LINES[L].name===b.title)prefs[which+"Line"]=L})}
   function setPicker(which,line,name){
     var box=$(which+"Lines"),sel=$(which);
     box.textContent="";
@@ -1655,14 +1660,26 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // (official or estimate) and an average 3 min platform wait. Fewer transfers win near-ties (1 min each).
   var AVG_WAIT=180,XFER_BIAS=60;
   function xcost(name,Lf,idF,Lt,idT){return (Lf===Lt?0:xferBase(name,Lf,idF,Lt,idT))+avgWait(Lt)+XFER_BIAS}
-  // 這一頭選的是台鐵或高鐵嗎
-  function railPick(which,e){var L=prefs[which+"Line"];return isRail(L)&&e.ids[L]?L:null}
+  // 這一頭選了哪條線（選的線沒停這站就不算）
+  function endLine(which,e){var L=prefs[which+"Line"];return L&&e&&e.ids[L]?L:null}
+  // 選了哪條線就搭哪條線，要多花 15 分鐘以上才改走別條；台鐵、高鐵一定照選的
+  var LINE_KEEP=900;
   function plan(oN,dN){
     var o=R.byName[oN],d=R.byName[dN];if(!o||!d||oN===dN)return null;
-    var b0=null,b1=null,b2=null,ro=railPick("origin",o),rd=railPick("dest",d);
+    var po=endLine("origin",o),pd=endLine("dest",d),ro=isRail(po)?po:null,rd=isRail(pd)?pd:null,free=planVia(oN,dN,ro,rd);
+    if(free)[[po,pd],[po,rd],[ro,pd]].some(function(k){
+      if(k[0]===ro&&k[1]===rd)return false;
+      var v=planVia(oN,dN,k[0],k[1]);if(!v||v.cost>free.cost+LINE_KEEP)return false;
+      free=v;return true;
+    });
+    return free;
+  }
+  // ro、rd：起點、終點一定要搭的線，null 是都可以（台鐵、高鐵除外）
+  function planVia(oN,dN,ro,rd){
+    var o=R.byName[oN],d=R.byName[dN],b0=null,b1=null,b2=null;
     var okO=function(L){return ro?L===ro:!isRail(L)},okD=function(L){return rd?L===rd:!isRail(L)};
     Object.keys(o.ids).forEach(function(L){
-      if(!d.ids[L]||(ro&&rd?L!==ro||L!==rd:ro||rd?L!==(ro||rd):isRail(L)))return;var h=hops(L,o.ids[L],d.ids[L]);
+      if(!d.ids[L]||(ro&&L!==ro||rd&&L!==rd||!ro&&!rd&&isRail(L)))return;var h=hops(L,o.ids[L],d.ids[L]);
       var hs=h<Infinity?legSec(L,o.ids[L],d.ids[L],h).sec:0;if(h<Infinity&&(!b0||hs<b0.cost))b0={direct:true,cost:hs,lo:L,oId:o.ids[L],dId:d.ids[L],h1:h};
     });
     Object.keys(o.ids).filter(okO).forEach(function(Lo){Object.keys(d.ids).filter(okD).forEach(function(Ld){
@@ -2408,7 +2425,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     R.sel=k;render();if(!m.hidden){FX.reveal(m,true,function(){});FX.bar($("vGap"),m)}});
   // 起點／終點按鈕：顯示目前車站，點了展開選單
   var pnK="",pnV=null;
-  function planKey(o,d){return [o,d,isRail(prefs.originLine)?prefs.originLine:"",isRail(prefs.destLine)?prefs.destLine:""].join("|")}
+  function planKey(o,d){return [o,d,prefs.originLine||"",prefs.destLine||""].join("|")}
   function planNow(){ // 剛換站、班次還在算時，先用新的起點和終點找路線
     var o=$("origin").value,d=$("dest").value,k=planKey(o,d);
     if(R.ready&&R.planK===k)return R.plan;
@@ -2432,7 +2449,9 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     if(R.ready&&$("dest").value){var hp=planNow();var hl=hp?lastLeg(hp).line:null;HERO.show(hl);if(hl)try{localStorage.setItem("mrt-hero",hl)}catch(e){}}
     [["origin","O","originLines"],["dest","D","destLines"]].forEach(function(a){
       var n=$(a[0]).value,c=$(a[2]).querySelector('[aria-pressed="true"]'),q=planNow();
-      if(q)c={title:LINES[a[1]==="O"?q.lo:lastLeg(q).line].name}; // 實際會搭的線
+      if(q){var ql=LINES[a[1]==="O"?q.lo:lastLeg(q).line].name; // 實際會搭的線
+        if(c&&c.title!==ql&&!endLine(a[0],R.byName[n]))setPicker(a[0],a[1]==="O"?q.lo:lastLeg(q).line,n);
+        c={title:ql}}
       var ln=!c?"":a[1]==="O"?(q?q.lo:prefs.originLine):(q?lastLeg(q).line:prefs.destLine);
       FX.sign($("end"+a[1]+"Sign"),n||"選車站",c?c.title:"",LINES[ln]?LINES[ln].color:"",between(ln,n),a[1]==="O"?1:-1);
     });
@@ -2607,7 +2626,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     // 舊版只存一份在 mrt-lab：照原樣搬過來，原本那份也留著
     (function(){var o=lsGet("mrt-lab",null),h;if(o&&o.tap&&o.t0){h=lsGet(key(o),null);if(!h||!h.tap||h.tap.length<o.tap.length)lsSet(key(o),o)}})();
     // 某個方向的下一班（或正在月台的這班），回傳算出來的停妥時間
-    function trains(d,t){return projTrains(log.l,log.s,d.to,t).map(function(x){return {at:x.at+LIVE_LEAD,own:!!x.off,dest:x.dest}})}
+    function trains(d,t){return projTrains(log.l,log.s,d.to,t).map(function(x){return {at:x.fit,own:!!x.off,dest:x.dest}})}
     function near(d,t){return trains(d,t).sort(function(a,b){return Math.abs(a.at-t)-Math.abs(b.at-t)})[0]}
     function count(){
       var all=logs().filter(function(g){return g.tap.length}),box=$("labS"),by={},n=0;box.textContent="";
@@ -2627,7 +2646,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     }
     function open(){
       var p=R.plan;if(!p||!R.ready)return;var id=p.oId,L=p.lo,old=logs().filter(function(g){return g.s===id&&g.l===L&&now()-g.t0<4*3600e3}).pop();
-      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LIVE_LEAD,tap:[],rd:[],rows:[]};
+      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:liveOf(L).lead,tap:[],rd:[],rows:[]};
       var seen={};dirs=[];routesOf(L).forEach(function(r){var i=idx(r,id);if(i<0)return;[r.st[i-1],r.st[i+1]].forEach(function(z){if(z&&!seen[z.id]){seen[z.id]=1;dirs.push({to:z.id,name:termToward(L,id,z.id)})}})});
       txt($("labN"),prefs.origin);var box=$("labD");box.textContent="";
       dirs.forEach(function(d,i){
@@ -2666,7 +2685,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     };
   })();
   buildRouteRows();
-  $("origin").onchange=function(){R.sel=null;openPick();queueRoute()};
+  $("origin").onchange=function(){tookLine("origin");R.sel=null;openPick();queueRoute()};
   $("swap").onclick=function(){
     FX.spin(this.firstElementChild);if(!R.perLine)return;
     R.dir=1;R.sel=null;
@@ -2674,7 +2693,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     prefs.originLine=dl;prefs.destLine=ol;
     setPicker("origin",pickLine("origin",d),d);setPicker("dest",pickLine("dest",o),o);queueRoute();
   };
-  $("dest").onchange=function(){R.sel=null;openPick();queueRoute()};
+  $("dest").onchange=function(){tookLine("dest");R.sel=null;openPick();queueRoute()};
   $("rResync").onclick=function(){R.shift={};var t=refreshRouteLive();flashBtn(this,t);Promise.resolve(t).then(function(){FX.trains($("nextRows"))},function(){})};
   // refresh button feedback: spinner while loading, then ✓ (ok) or ✕ (fail)
   function flashBtn(b,pr){
