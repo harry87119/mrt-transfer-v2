@@ -205,31 +205,32 @@ RAIL_DAYS = 4  # a few days ahead, so one missed run does not leave a gap
 
 
 def rail_trains(rows, info_key):
-    """[train no, type, terminus, [[station, arrive, depart], ...]] for trains calling at 2+ of RAIL_STATIONS."""
-    out = []
+    """[train no, type, terminus, [[station, arrive, depart], ...]] for trains calling at 2+ of RAIL_STATIONS.
+
+    Returns (trains, early): a train that starts after midnight belongs to the previous service day, which runs until 04:00.
+    """
+    out, early = [], []
     for r in rows:
-        info, stops = r[info_key], []
-        for s in sorted(r["StopTimes"], key=lambda s: s["StopSequence"]):
+        info, stops, calls = r[info_key], [], sorted(r["StopTimes"], key=lambda s: s["StopSequence"])
+        for s in calls:
             name = s["StationName"]["Zh_tw"].replace("臺", "台")
             if name in RAIL_STATIONS:
                 dep = s.get("DepartureTime") or s.get("ArrivalTime")
                 stops.append([name, (s.get("ArrivalTime") or dep)[:5], dep[:5]])
         if len(stops) > 1:
             kind = re.sub(r"\(.*", "", (info.get("TrainTypeName") or {}).get("Zh_tw", ""))
-            out.append([info["TrainNo"], kind, info["EndingStationName"]["Zh_tw"].replace("臺", "台"), stops])
-    return sorted(out, key=lambda t: t[3][0][2])
+            starts = calls[0].get("DepartureTime") or calls[0].get("ArrivalTime")
+            (early if starts < "04:00" else out).append([info["TrainNo"].lstrip("0"), kind, info["EndingStationName"]["Zh_tw"].replace("臺", "台"), stops])
+    return out, early
 
 
 def update_rail():
     api = tdx_api()
-    for u in ["/v3/Rail/TRA/TrainLiveBoard?$top=3","/v3/Rail/TRA/StationLiveBoard?$top=2&$filter=StationID eq '1000'".replace(" ","%20"),"/v3/Rail/TRA/StationTransfer?$top=3","/v3/Rail/TRA/LineTransfer?$top=3","/v2/Rail/Metro/StationTransfer/TRTC?$top=3","/v2/Rail/THSR/StationTransfer?$top=3","/v2/Rail/THSR/AlertInfo","/v3/Rail/TRA/Alert"]:
-        try: print("PROBE", u, json.dumps(api(u), ensure_ascii=False)[:1500])
-        except Exception as e: print("PROBE", u, e)
     old = read("rail.json", {"days": {}}).get("days", {})
     today = datetime.now(TW).date()
     keep_from = (today - timedelta(days=1)).isoformat()
     days = {ds: day for ds, day in old.items() if ds >= keep_from}
-    fresh = 0
+    fresh, night = 0, {}
     for i in range(RAIL_DAYS):
         ds = (today + timedelta(days=i)).isoformat()
         day = days.setdefault(ds, {})
@@ -237,15 +238,20 @@ def update_rail():
                                  ("THSR", "/v2/Rail/THSR/DailyTimetable/TrainDate/", 50)):
             try:
                 d = api(path + ds)
-                trains = rail_trains(d["TrainTimetables"], "TrainInfo") if key == "TRA" else rail_trains(d, "DailyTrainInfo")
-                print(f"rail {key} {ds}: {len(trains)} trains")
+                trains, early = rail_trains(d["TrainTimetables"], "TrainInfo") if key == "TRA" else rail_trains(d, "DailyTrainInfo")
+                print(f"rail {key} {ds}: {len(trains)} trains, {len(early)} start after midnight")
                 if len(trains) >= least:
                     day[key] = trains
+                    night[ds, key] = early
                     fresh += 1
             except Exception as e:  # noqa: BLE001
                 print(f"rail {key} {ds}: {e}", file=sys.stderr)
     if not fresh:
         raise RuntimeError("rail: nothing refreshed")
+    for (ds, key), early in night.items():
+        before = days.get((datetime.fromisoformat(ds) - timedelta(days=1)).date().isoformat(), {}).get(key)
+        if before is not None:
+            before += [t for t in early if t not in before]
     write("rail.json", {"source": "交通部TDX平臺 台鐵、高鐵每日時刻表", "days": dict(sorted(days.items()))})
 
 
