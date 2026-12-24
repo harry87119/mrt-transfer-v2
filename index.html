@@ -312,21 +312,23 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
      跟著首圖的時間捲動。X 沿著我們的軌道（往右為正），l＝-X；lat 往遠處；Z 比地平線高多少；1 單位＝首圖寬 395 的一格 */
   function STACK(hero,night){
     var W=395,H0=-4,VH=214.2,HY=118,VX=165,D0=300,V=200,PY=147,dpr=Math.min(window.devicePixelRatio||1,3);
-    var L1=230,L0=-420,ST=10,N=330,ZB=40,ZT=54,U=36,ZW=ZT+U,DW=30,H=50,A0=L0-380,A1=L1+380;   // 上層直的一段到 L1 開始彎；下層的牆多跑 380 才結束
+    var L1=230,L0=-420,ST=10,N=330,PW=32,H=46,ZB=36,ZT=54,ZD=-29,DW=30,A0=PW*Math.round((L0-380)/PW),A1=PW*Math.round((L1+380)/PW);
+    // 上層直的一段到 L1 開始彎；下層的牆多跑 380 才結束。H 牆高、PW 一格寬，上下兩層同一種牆；ZT 上層橋面、ZD 下層橋面
     var mid=hero.querySelector(".ly.mid"),an=mid.getAnimations&&mid.getAnimations()[0];if(!an)return;
     var D=an.effect.getTiming().duration/1000;
     var cs=[0,1,2,3].map(function(){var c=document.createElement("canvas");c.className="stk";c.setAttribute("aria-hidden","true");return c});
     mid.before(cs[0]);hero.querySelector(".ly.nr").before(cs[1]);hero.querySelector(".ly.dk").before(cs[2]);hero.lastElementChild.after(cs[3]);
     var g=cs.map(function(c){return c.getContext("2d")});
     function size(){var w=hero.clientWidth;cs.forEach(function(c){c.width=Math.round(w*dpr);c.height=Math.round(w*VH/W*dpr)});var k=w*dpr/W;g.forEach(function(x){x.setTransform(k,0,0,k,0,-H0*k)})}
-    var col=night?{a:"#55595d",b:"#46494d",u:"#2c2f32",w:"#6a6c6f",w2:"#505255",w3:"#7b7d80",g:"#a88d52",y:"#8f7430",y2:"#6b5623",yl:"#a08338",l:"#33363a",p:"#4b4e52",gl:"rgba(150,165,178,.16)",gf:"rgba(190,160,90,.13)",sh:"rgba(230,238,245,.10)"}
-      :{a:"#cfd1d0",b:"#b9bcbc",u:"#8d9294",w:"#f6f5f1",w2:"#dcdedd",w3:"#fffefb",g:"#5d6b78",y:"#e8bd45",y2:"#c79a2c",yl:"#f3d982",l:"#a4a9ab",p:"#c4c7c7",gl:"rgba(188,208,220,.30)",gf:"rgba(170,190,202,.34)",sh:"rgba(255,255,255,.34)"};
+    // 顏色：a b 橋身、u 橋底、w 牆的白框、w2 遠側的框、yl 黃色飾板、gl gf 近側和遠側的玻璃、sh 反光
+    var col=night?{a:"#575b5e",b:"#3d4043",u:"#2c2f32",w:"#6f7274",w2:"#4d5052",e:"#5c5f61",y:"#8f7430",y2:"#6b5623",yl:"#9c8138",l:"#33363a",p:"#4b4e52",gl:"rgba(176,146,84,.26)",gf:"rgba(150,126,76,.22)",sh:"rgba(240,226,190,.08)"}
+      :{a:"#cfd1d0",b:"#a9adae",u:"#8d9294",w:"#f8f7f3",w2:"#dfe2e2",e:"#d3d6d6",y:"#e8bd45",y2:"#c79a2c",yl:"#f2d368",l:"#9a9fa2",p:"#c4c7c7",gl:"rgba(140,168,186,.42)",gf:"rgba(150,176,192,.34)",sh:"rgba(255,255,255,.30)"};
     function fade(c){var q=g[3].createLinearGradient(0,168,0,206);q.addColorStop(0,c);q.addColorStop(1,c+"00");return q}
     /* ---- 上層的路線：直的一段，兩頭各往遠處彎一次 ---- */
-    var TL=[],lim=[0,0],off=0,PW=27,PG=22;
+    var TL=[],lim=[0,0],off=0,flat=false;   // flat：下層一直是直的
     (function(){var x=0,y=0,h=0;for(var i=0;i<=N;i++){TL.push([x,y,h]);if(!lim[0]&&y>=271)lim[0]=i*ST;if(!lim[1]&&y>=811)lim[1]=i*ST;h=Math.min(1.2,h+Math.min(1,i*ST/170)/380*ST);x+=Math.cos(h)*ST;y+=Math.sin(h)*ST}})();
-    function cut(l){return Math.round(l/PW)*PW-2.5}   // 接縫落在窗框上
-    function at(l,lat){var s=l>L1?1:l<L0?-1:0;if(!s)return[-l,lat];
+    function cut(l){return Math.round(l/PW)*PW}   // 接縫落在窗框上
+    function at(l,lat){var s=flat?0:l>L1?1:l<L0?-1:0;if(!s)return[-l,lat];
       var q=(s>0?l-L1:L0-l)/ST,i=Math.min(N-1,Math.floor(q)),f=q-i,a=TL[i],b=TL[i+1],h=a[2]+(b[2]-a[2])*f,x=a[0]+(b[0]-a[0])*f-lat*Math.sin(h);
       return[s>0?-L1-x:-L0+x,a[1]+(b[1]-a[1])*f+lat*Math.cos(h)]}
     function pr(l,lat,Z){var p=at(l,lat),s=D0/Math.max(12,D0+p[1]);return[VX+(p[0]+off-VX)*s,HY-Z*s,s]}
@@ -335,51 +337,46 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function quad(c,f,q){c.fillStyle=f;c.beginPath();q.forEach(function(p,i){i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.fill()}
     function strip(c,a,b,f,la,za,lb,zb,side){ // 沿著橋的一條面；side 1＝朝我們這側才畫，-1＝另一側，0＝都畫
       var l=a,n,any=0;c.fillStyle=c.strokeStyle=f;c.lineWidth=.35;c.beginPath();
-      while(l<b-.01){n=l>=L0&&l<L1?Math.min(b,L1,l+400):Math.min(b,l+20);var q=[pr(l,la,za),pr(n,la,za),pr(n,lb,zb),pr(l,lb,zb)];if(!side||area(q)*side<0){path(c,q);any=1}l=n}
+      while(l<b-.01){n=flat?b:l>=L0&&l<L1?Math.min(b,L1,l+400):Math.min(b,l+20);var q=[pr(l,la,za),pr(n,la,za),pr(n,lb,zb),pr(l,lb,zb)];if(!side||area(q)*side<0){path(c,q);any=1}l=n}
       if(any){c.fill();c.stroke()}}
-    function cells(c,a,b,step,w,f,lat,z0,z1,side,pick){ // 一格一格的窗
-      c.fillStyle=f;c.beginPath();for(var i=Math.ceil(a/step);i*step<b;i++){if(pick&&!pick((i%6+6)%6))continue;var l=i*step,p=pr(l,lat,z0);if(p[2]<.2)continue;var q=[p,pr(l+w,lat,z0),pr(l+w,lat,z1),pr(l,lat,z1)];if(Math.max(q[0][0],q[1][0])<-4||Math.min(q[0][0],q[1][0])>W+4||side&&area(q)*side>=0)continue;path(c,q)}c.fill()}
-    
-    function deck(c,a,b){ // 上層：遠的那側、橋底、近的這側
-      strip(c,a,b,col.w2,DW,ZT,DW,ZW,1);strip(c,a,b,col.b,DW,ZB+4,DW,ZT,-1);
-      strip(c,a,b,col.u,0,ZB,DW,ZB,0);cells(c,a,b,22,9,col.l,4,ZB,ZB,0);
-      strip(c,a,b,col.a,0,ZB,0,ZT,-1);strip(c,a,b,col.b,0,ZB,0,ZB+4,-1);strip(c,a,b,col.w,0,ZT,0,ZW,-1);
-      cells(c,a,b,PW,PG,col.g,0,ZT+U*.3,ZW-U*.217,-1);
-      cells(c,a,b,PW,PG,col.yl,0,ZW-U*.157,ZW-U*.026,-1,function(i){return i<2});cells(c,a,b,PW,PG,col.yl,0,ZT+U*.07,ZT+U*.217,-1,function(i){return i===4})}
+    function cells(c,a,b,x0,x1,f,lat,z0,z1,side,pick,k0){ // 牆上一格一格的東西：x0 x1 是在一格裡的位置，k0 讓下緣往右斜（反光）
+      c.fillStyle=f;c.beginPath();for(var i=Math.round(a/PW),e=Math.round(b/PW);i<e;i++){if(pick&&!pick((i%12+12)%12))continue;var l=i*PW,k=k0||0,p=pr(l+x0,lat,z0);if(p[2]<.08)continue;
+        var q=[pr(l+x0-k,lat,z0),pr(l+x1-k,lat,z0),pr(l+x1,lat,z1),pr(l+x0,lat,z1)];if(Math.max(q[0][0],q[1][0])<-4||Math.min(q[0][0],q[1][0])>W+4||side&&area(q)*side>=0)continue;path(c,q)}c.fill()}
+    /* ---- 隔音牆：照照片，上面白樑、中間玻璃、下面白板，黃色飾板錯開；上下兩層、近側遠側都用這一個 ---- */
+    function two(i){return i===11}   // 每 12 格有一格是白板開兩個小窗
+    function wall(c,a,b,lat,Z,side){
+      var n=side<0,z1=Z+H*.3,z2=Z+H*.81,w=n?col.w:col.w2,g1=n?col.gl:col.gf,no=function(i){return!two(i)};
+      cells(c,a,b,0,PW,g1,lat,z1,z2,side,no);if(n)cells(c,a,b,17,24,col.sh,lat,z1,z2,side,no,-7);
+      strip(c,a,b,w,lat,z2,lat,Z+H,side);strip(c,a,b,w,lat,Z,lat,z1,side);
+      cells(c,a,b,-1,1,w,lat,z1-.2,z2+.2,side);cells(c,a,b,0,PW,w,lat,z1-.2,z2+.2,side,two);cells(c,a,b,6.5,13.5,g1,lat,z1+4,z2-3,side,two);cells(c,a,b,18.5,25.5,g1,lat,z1+4,z2-3,side,two);
+      if(!n)return;
+      cells(c,a,b,.8,PW-.8,col.yl,lat,z2+H*.03,Z+H*.97,side,function(i){return i%3===0});cells(c,a,b,.8,PW-.8,col.yl,lat,z1-H*.14,z1-.4,side,function(i){return i%4===2});
+      strip(c,a,b,col.e,lat,z2,lat,z2+.7,side);strip(c,a,b,col.e,lat,z1-.7,lat,z1,side);
+      strip(c,a,b,col.l,lat,Z-1.8,lat,Z,side);cells(c,a,b,-2.2,2.2,w,lat,Z-8.5,Z+.2,side);cells(c,a,b,-2.2,2.2,col.l,lat,Z-9.4,Z-8.5,side)}
+    function deck(c,a,b){ // 上層：遠側的牆、橋底、橋身、近側的牆
+      wall(c,a,b,DW,ZT,1);strip(c,a,b,col.b,DW,ZB,DW,ZT,-1);strip(c,a,b,col.u,0,ZB,DW,ZB,0);
+      strip(c,a,b,col.a,0,ZB,0,ZT,-1);strip(c,a,b,col.b,0,ZB,0,ZB+4.4,-1);strip(c,a,b,col.b,0,ZB+9.3,0,ZB+10.4,-1);wall(c,a,b,0,ZT,-1)}
     function pier(c,l){ // 黃柱：在下層的後面撐住上層；彎走之後變成一般的灰柱
       var p=pr(l,DW+6,ZB),s=p[2],w=8.5*s,y=p[1],base=s>.84?146.6:HY+34*s;if(p[0]<-40||p[0]>W+40||s<.12||y>base-3)return;
       var x=p[0],far=l>A1||l<A0,f=far?col.p:col.y,f2=far?col.l:col.y2;
       quad(c,f,[[x-w,y+9*s],[x+w,y+9*s],[x+w,base],[x-w,base]]);quad(c,f2,[[x+w*.35,y+9*s],[x+w,y+9*s],[x+w,base],[x+w*.35,base]]);
       quad(c,f,[[x-w*2,y-1.5*s],[x+w*2,y-1.5*s],[x+w*2,y+3*s],[x+w,y+10*s],[x-w,y+10*s],[x-w*2,y+3*s]]);quad(c,f2,[[x+w*.35,y+3*s],[x+w*2,y+3*s],[x+w,y+10*s],[x+w*.35,y+10*s]])}
-    /* ---- 下層的隔音牆：遠的一面畫在車後面，近的一面畫在車前面，窗是透明的 ---- */
-    function wall(c,s,near){
-      var q=36,m=3.2,X=function(l){return VX+(-l+off-VX)*s},Y=function(z){return HY+(PY-HY-z)*s},i,x,h;
-      var i0=Math.max(Math.ceil(A0/q),Math.floor((off-VX-(W+8-VX)/s)/q)-1),i1=Math.min(Math.floor(A1/q)-1,Math.ceil((off-VX+(VX+8)/s)/q)+1);
-      if(i1<i0)return;
-      var z1=H*.2,z2=H*.87,a=X((i1+1)*q),b=X(i0*q);
-      c.fillStyle=near?col.gl:col.gf;c.fillRect(a,Y(z2),b-a,Y(z1)-Y(z2));
-      if(near){c.fillStyle=col.sh;c.beginPath();for(i=i0;i<=i1;i++){x=X((i+1)*q);var w=q*s;path(c,[[x+w*.30,Y(z2)],[x+w*.52,Y(z2)],[x+w*.30,Y(z1)],[x+w*.08,Y(z1)]])}c.fill()}
-      c.fillStyle=near?col.w:col.w2;c.fillRect(a,Y(H),b-a,Y(z2)-Y(H));c.fillRect(a,Y(z1),b-a,Y(0)-Y(z1));
-      for(i=i0;i<=i1+1;i++)c.fillRect(X(i*q)-m*s,Y(z2)-.3,2*m*s,Y(z1)-Y(z2)+.6);
-      c.fillStyle=near?col.yl:col.y2;for(i=i0;i<=i1;i++){var k=(i%6+6)%6;x=X((i+1)*q)+m*s;w=(q-2*m)*s;if(k<2)c.fillRect(x,Y(H*.975),w,Y(H*.895)-Y(H*.975));if(near&&k===4)c.fillRect(x,Y(H*.33),w,Y(z1)-Y(H*.33))}
-      if(near){c.fillStyle=col.w2;c.fillRect(a,Y(.9),b-a,.9);c.fillRect(a,Y(z1),b-a,.7);c.fillRect(a,Y(z2)-.7,b-a,.7);
-        c.fillStyle=col.w3;for(i=i0;i<=i1+1;i++)c.fillRect(X(i*q)-2,PY-1,4,8.5);
-        c.fillStyle=col.l;for(i=i0;i<=i1+1;i++)c.fillRect(X(i*q)-2,PY+7.5,4,.9)}
-      // 牆的兩端各一根黃色端柱
-      [[i1+1,A1],[i0,A0]].forEach(function(e){if(Math.abs(e[0]*q-e[1])<=q){x=X(e[0]*q);c.fillStyle=near?col.y:col.y2;c.fillRect(x-2.6*s,Y(H+1.5),5.2*s,Y(0)-Y(H+1.5))}})}
+    function low(c,lat,side){ // 下層的牆：遠側畫在車後面，近側畫在車前面
+      flat=true;var a=Math.max(A0,PW*(Math.floor((off-W-60)/PW)-1)),b=Math.min(A1,PW*(Math.ceil((off+60)/PW)+1));
+      if(b>a){wall(c,a,b,lat,ZD,side);[A0,A1].forEach(function(l){if(l>=a&&l<=b)strip(c,l-1.6,l+1.6,side<0?col.w:col.w2,lat,ZD,lat,ZD+H,side)})}flat=false}
     function under(c,l){ // 下層橋面底下：這一段的橋墩也是黃的，往下淡出
       var x=-l+off,f=function(k){return fade(col[k])};if(x<-40||x>W+40)return;
       quad(c,f("y"),[[x-31,166],[x+31,166],[x+31,171.5],[x+12,181],[x-12,181],[x-31,171.5]]);quad(c,f("y2"),[[x+31,166],[x+31,171.5],[x+12,181],[x+3,181],[x+20,171],[x+20,166]]);
       c.fillStyle=f("y");c.fillRect(x-9.5,181,19,27);c.fillStyle=f("y2");c.fillRect(x+2.5,181,7,27)}
     /* ---- 一格畫面 ---- */
-    var LE=N*ST-20,on=true,c0=cut(L0-lim[1]),c1=cut(L0-lim[0]),c2=cut(L1+lim[0]),c3=cut(L1+lim[1]),seg=[[0,L0-LE,c0],[0,c3,L1+LE],[1,c0,c1],[1,c2,c3],[2,c1,c2]];
+    var LE=PW*98,on=true,c0=cut(L0-lim[1]),c1=cut(L0-lim[0]),c2=cut(L1+lim[0]),c3=cut(L1+lim[1]),seg=[[0,cut(L0-LE),c0],[0,c3,cut(L1+LE)],[1,c0,c1],[1,c2,c3],[2,c1,c2]];
     function draw(T){
       var tt=((T%D)+D)%D,any=false;if(on)g.forEach(function(c){c.clearRect(0,H0,W,VH)});
       [0,-1].forEach(function(n){off=V*(tt+n*D);if(n?off<-L1-3900:off>L1+W+3600)return;any=true;
         var ph=((65+V*T-off)%156+156)%156,k; // 柱子對齊下層的橋墩
-        seg.forEach(function(q){var c=g[q[0]];for(k=Math.ceil((-q[2]-ph)/156);k*156+ph<=-q[1];k++)pier(c,-(k*156+ph));if(q[0]===2)wall(c,D0/(D0+DW),0);deck(c,q[1],q[2])});
+        seg.forEach(function(q){var c=g[q[0]];for(k=Math.ceil((-q[2]-ph)/156);k*156+ph<=-q[1];k++)pier(c,-(k*156+ph));if(q[0]===2)low(c,DW,1);deck(c,q[1],q[2])});
         for(k=Math.ceil((-A1-ph)/156);k*156+ph<=-A0;k++)under(g[3],-(k*156+ph));
-        wall(g[3],1,1)});
+        low(g[3],0,-1)});
       on=any}
     var last=-1;
     function loop(){if(!hero.isConnected){removeEventListener("resize",fit);return}var T=(an.currentTime||0)/1000;if(T!==last){last=T;draw(T)}requestAnimationFrame(loop)}
