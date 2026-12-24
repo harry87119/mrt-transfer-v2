@@ -1452,20 +1452,21 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   function hwAvgMs(h){return (h.min+h.max)*15e3}
   // 即時倒數（TDX LiveBoard）。2026-12-24 拿現場和錄下來的資料對過：
   // 1. 讀到的時候已經是大約一分鐘前的狀態，要用 SrcUpdateTime 換算，不能把當時的「進站中」當成現在。
-  // 2. 分鐘數是無條件進位（剩 2:09 寫 3），0 是列車停妥；始發站的分鐘數是到開車。
-  // 3. 同一班車在前後每一站都有一筆，換算到同一站取交集，就能從「3 分」縮到十幾秒。
+  // 2. SrcUpdateTime 是「剛跳成 n 分」那一刻，所以大約再 n×60 秒變成 0（早上錄到的 700 多筆：1 分中位 50 秒、2 分 110、3 分 161、4 分 230）。
+  //    同一個數字有時候會重送，這時以第一次為準。始發站的分鐘數是到開車。
+  // 3. 現場車頭進站比算出來的 0 早 8～38 秒，中位 25 秒（紅線七班、綠線兩班）。
+  // 4. 同一班車在前後每一站都有一筆，換算到同一站一起算。
   R.obs={};R.obsN=0;
   var OBS_OLD=300e3,   // 官方時間超過五分鐘的不用（環狀線的來源會停在幾個月前）
       OBS_FIT=150e3,   // 同一站往回看多久的讀數
-      LIVE_LEAD=15e3,  // 官方的 0 是停妥，現場看到車進來大約早這麼多（使用者現場比對兩次）
-      LIVE_STAY=35e3,  // 進站後還在月台的時間
-      // 紅線月台實測（2026-12-24）：車頭進站約等於官方的 0，再過約 23 秒停妥。
-      // 離峰五班 45～64 秒後關門；尖峰四班 62～93 秒，那天是連假前一天，所以只取最短的
-      LINE_LIVE={R:{lead:0,stay:50e3,peak:60e3}};
-  // 尖峰看官方班距（紅線 6 分以內），國定假日沒有尖峰
-  function liveOf(line){
-    var v=LINE_LIVE[line],h;if(!v)return {lead:LIVE_LEAD,stay:LIVE_STAY};
-    h=headwayAt(line,now());return {lead:v.lead,stay:h&&h.max<=6?v.peak:v.stay};
+      LIVE_LEAD=24e3,  // 車頭進站比算出來的 0 早這麼多
+      LIVE_IN=24e3,    // 車頭進站到停妥（月台實測；文湖線的車短，14 秒）
+      LIVE_PEAK={R:10e3}, // 尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
+      HOP_MORE={R:5};  // 每一站實際比官方行駛加停站多幾秒
+  // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
+  function stayOf(line,id,toward){
+    var h=LIVE_PEAK[line]?headwayAt(line,now()):null;
+    return Math.max(35e3,(line==="BR"?14e3:LIVE_IN)+stopAt(line,id,toward)*1e3)+(h&&h.max<=6?LIVE_PEAK[line]:0);
   }
   function addObs(line,id,dest,su,est){
     var a=R.obs[line]||(R.obs[line]=[]);
@@ -1485,23 +1486,29 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     return {d:up?v:-v,h:h};
   }
   // [到站推算開始
-  // obs：[{id, su:官方時間（毫秒）, est:分鐘, d:從那站到這站要幾毫秒, h:隔幾站}]，都往同一個終點
-  function fitScore(obs,x){
-    var s=0;
-    obs.forEach(function(o){
-      var y=x-o.d,k=1/(1+o.h/3),miss;
-      if(o.est===0){miss=Math.max(0,Math.abs(y-o.su)-5e3);k*=3}
-      else{var hi=o.su+o.est*60e3;miss=Math.max(0,y-hi,hi-60e3-y);k/=1+Math.max(0,o.est-2)/4}
-      s+=(o.h?k:k*3)*Math.max(0,1-miss/(8e3+3e3*o.h));
+  // obs：[{id, su:官方時間（毫秒）, est:分鐘, d:從那站到這站要幾毫秒, h:隔幾站}]，都往同一個終點；more：每站多幾秒。
+  // 回傳每一班車的官方 0 大約在什麼時候
+  function fitTrains(obs,more){
+    var by={},use=[],last=[],out=[],m=[];
+    obs.forEach(function(o){(by[o.id]=by[o.id]||[]).push(o)});
+    Object.keys(by).forEach(function(id){
+      var k=[];
+      by[id].sort(function(a,b){return a.su-b.su||b.est-a.est}).forEach(function(o){var l=k[k.length-1];if(!l||!o.est||l.est!==o.est||o.su-l.su>1e5)k.push(o)});
+      k.forEach(function(o,i){use.push({c:o.su+o.est*60e3,zero:!o.est,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:(o.h?1/(1+o.h/3):2)*(i===k.length-1?1:.7)})});
+      if(k[0].d>=0)last.push(use[use.length-1]);
     });
-    return s;
-  }
-  function fitTrains(obs){
-    var last={},out=[],m=[];
-    obs.forEach(function(o){if(o.d>=0&&(!last[o.id]||o.su>last[o.id].su||o.su===last[o.id].su&&o.est>last[o.id].est))last[o.id]=o});
-    Object.keys(last).forEach(function(id){
-      var o=last[id],hi=o.d+o.su+(o.est?o.est*60e3:15e3),lo=hi-(o.est?60e3:30e3),best=-1,a=0,b=0;
-      for(var x=lo-20e3;x<=hi+20e3;x+=2500){var v=fitScore(obs,x);if(v>best+.02){best=v;a=b=x}else if(v>best-.02)b=x}
+    function score(x){
+      var s=0;
+      use.forEach(function(o){
+        var e=(o.c-(x-o.d))/1e3,t=Math.sqrt(o.h)*9; // e>0：比那筆說的早到。常常早一點，很少晚
+        if(o.zero)s+=o.w*2*Math.exp(-.5*Math.pow(Math.max(0,Math.abs(e)-6)/(8+t),2));
+        else s+=o.w*(e<0?Math.exp(-.5*Math.pow(e/(7+t),2)):Math.exp(-Math.max(0,e-20)/(22+t)));
+      });
+      return s;
+    }
+    last.forEach(function(o){
+      var c=o.c+o.d,best=-1,a=c,b=c;
+      for(var x=c-80e3;x<=c+30e3;x+=2500){var v=score(x);if(v>best+.01){best=v;a=b=x}else if(v>best-.01)b=x}
       out.push({at:(a+b)/2,s:best,own:!o.h});
     });
     // 同一班車會從好幾站算出來，這一站自己的優先，其次是最多站同意的
@@ -1517,19 +1524,27 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     var a=R.obs[line]||[];if(!a.length)return [];
     var k=line+target+toward,c=fitMemo[k];
     if(!c||c.n!==R.obsN){
-      var by={},out=[],top=0,multi=opOf(line)!=="TRTC"; // 機捷一站會列好幾班
+      var by={},out=[],top=0,ex={},multi=opOf(line)!=="TRTC"; // 機捷一站會列好幾班
       a.forEach(function(o){top=Math.max(top,o.su)});
       a.forEach(function(o){
         if(o.su<top-OBS_FIT||!validTerm(line,target,toward,o.dest))return;
         var g=obsGap(line,o.id,target,o.dest);if(g)(by[o.dest]=by[o.dest]||[]).push({id:multi?o.id+o.est:o.id,su:o.su,est:o.est,d:g.d,h:g.h});
       });
       Object.keys(by).forEach(function(z){
-        var st=startsFor(line,target,z),lv=st?{lead:LIVE_LEAD,stay:LIVE_LEAD}:liveOf(line);
-        fitTrains(by[z]).forEach(function(x){var at=x.at-lv.lead,y={at:at,sched:at,dest:z,till:at+lv.stay,fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
+        var st=startsFor(line,target,z);
+        fitTrains(by[z],HOP_MORE[line]).forEach(function(x){var at=x.at-LIVE_LEAD,y={at:at,sched:at,dest:z,till:at+(st?LIVE_LEAD:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
-      c=fitMemo[k]={n:R.obsN,v:out.sort(function(x,y){return x.at-y.at})};
+      if(!multi)Object.keys(by).forEach(function(z){ex[z]=gapsOf(line,target,by[z])});
+      c=fitMemo[k]={n:R.obsN,ex:ex,v:out.sort(function(x,y){return x.at-y.at})};
     }
     return c.v.map(function(x){return Object.assign({},x)});
+  }
+  // 確定沒有車會到 target 的時段：某一站的下一班還要 n 分，代表那之前沒有車會經過那站。
+  // 只用每一種車都會經過的站（北投發車的車不經過淡水，橘線兩條支線的車只走自己那條）
+  function gapsOf(line,target,obs){
+    var rs=routesOf(line).filter(function(q){return idx(q,target)>=0}),last={};
+    obs.forEach(function(o){if(!last[o.id]||o.su>last[o.id].su)last[o.id]=o});
+    return Object.keys(last).filter(function(id){return last[id].est>1&&rs.every(function(q){return idx(q,id)>=0})}).map(function(id){var o=last[id],a=o.su+o.d;return [a+(o.h?Math.min(75,20+10*o.h)*1e3:0),a+(o.est-1)*60e3]});
   }
   function still(x,t){return (x.till||x.at+20e3)>=t}
   // lines with a timetable: this station's own TDX countdown (official) takes over its timetable train; trains seen upstream are projected here with the official
@@ -1539,7 +1554,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   function corrected(list,line,target,toward,t){
     if(isRail(line))return railFix(list,line);
     var pj=projTrains(line,target,toward,t);if(!pj.length)return list;
-    var out=list.map(function(x){return Object.assign({},x)}),used={},drop={};
+    var out=list.map(function(x){return Object.assign({},x)}),used={},drop={},late=[],ex=(fitMemo[line+target+toward]||{}).ex||{};
+    function empty(d,m){return (ex[d]||[]).some(function(g){return m>g[0]&&m<g[1]})}
     // 官方倒數先配對，推算值只補官方沒有的班次
     pj.slice().sort(function(a,b){return (b.off?1:0)-(a.off?1:0)}).forEach(function(q){
       var bi=-1,bd=Infinity;
@@ -1551,7 +1567,17 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         if(bi<0){out.push({at:q.at,sched:q.at,dest:q.dest,till:q.till,off:true,adhoc:true});used[out.length-1]=1;return}
         used[bi]=1;out[bi].at=q.at;out[bi].till=q.till;out[bi].off=true;out[bi].corr=Math.round((q.at-out[bi].sched)/1000);return;
       }
-      if(bi<0)return;used[bi]=1;out[bi].at=q.at;out[bi].till=q.till;out[bi].corr=Math.round((q.at-out[bi].sched)/1000);
+      if(bi<0){late.push(q);return}
+      used[bi]=1;out[bi].at=q.at;out[bi].till=q.till;out[bi].corr=Math.round((q.at-out[bi].sched)/1000);
+    });
+    // 時刻表上有、但即時資料說那段時間沒有車會來的，拿掉
+    out.forEach(function(x,i){if(!used[i]&&x.sched>t-60e3&&empty(x.dest,x.sched))drop[i]=1});
+    // 晚太多、對不到時刻表的車也要列出來；前面有被拿掉的班次就當成那一班，末班車才認得出來
+    late.forEach(function(q){
+      if(empty(q.dest,q.at)||out.some(function(x,i){return !drop[i]&&x.dest===q.dest&&Math.abs(x.at-q.at)<90e3}))return;
+      var bi=-1;out.forEach(function(x,i){if(!used[i]&&x.dest===q.dest&&(drop[i]||x.sched<t-60e3)&&x.sched<q.at&&x.sched>q.at-1200e3&&(bi<0||x.sched>out[bi].sched))bi=i});
+      if(bi<0){out.push({at:q.at,sched:q.at,dest:q.dest,till:q.till,adhoc:true});used[out.length-1]=1;return}
+      delete drop[bi];used[bi]=1;out[bi].at=q.at;out[bi].till=q.till;out[bi].corr=Math.round((q.at-out[bi].sched)/1000);
     });
     return out.filter(function(x,i){return !drop[i]}).sort(function(a,b){return a.at-b.at});
   }
@@ -2651,7 +2677,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     }
     function open(){
       var p=R.plan;if(!p||!R.ready)return;var id=p.oId,L=p.lo,old=logs().filter(function(g){return g.s===id&&g.l===L&&now()-g.t0<4*3600e3}).pop();
-      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:liveOf(L).lead,tap:[],rd:[],rows:[]};
+      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LIVE_LEAD,tap:[],rd:[],rows:[]};
       var seen={};dirs=[];routesOf(L).forEach(function(r){var i=idx(r,id);if(i<0)return;[r.st[i-1],r.st[i+1]].forEach(function(z){if(z&&!seen[z.id]){seen[z.id]=1;dirs.push({to:z.id,name:termToward(L,id,z.id)})}})});
       txt($("labN"),prefs.origin);var box=$("labD");box.textContent="";
       dirs.forEach(function(d,i){
