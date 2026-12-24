@@ -1574,8 +1574,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       b.onclick=function(){
         // tapping another line jumps to that line's default station (user's picks); same line keeps the station
         var ot=$(which==="origin"?"dest":"origin").value;
-        // 台鐵、高鐵：現在這站有停就不換站，沒有就先跳台北車站
-        var keep=L===line||isRail(L)&&R.byName[sel.value].ids[L]?sel.value:isRail(L)?["台北車站","板橋"].filter(function(n){return n!==ot})[0]:(LINE_DEFAULT[L]&&R.byName[LINE_DEFAULT[L]]&&R.byName[LINE_DEFAULT[L]].ids[L]?LINE_DEFAULT[L]:(R.perLine[L].filter(function(s){return Object.keys(R.byName[s.name].ids).length===1})[0]||{}).name);
+        // 台鐵、高鐵：現在這站有停就不換站，沒有就先跳板橋（台北車站在中間，另一頭是捷運站時會繞路）
+        var keep=L===line||isRail(L)&&R.byName[sel.value].ids[L]&&(sel.value!=="台北車站"||R.byName[ot].ids[L])?sel.value:isRail(L)?["板橋","南港"].filter(function(n){return n!==ot})[0]:(LINE_DEFAULT[L]&&R.byName[LINE_DEFAULT[L]]&&R.byName[LINE_DEFAULT[L]].ids[L]?LINE_DEFAULT[L]:(R.perLine[L].filter(function(s){return Object.keys(R.byName[s.name].ids).length===1})[0]||{}).name);
         // 預設站剛好是另一頭那站時，兩頭對調，才不會變成同一站到同一站
         var other=which==="origin"?"dest":"origin",mine=sel.value;
         R.sel=null;prefs[which+"Line"]=L;setPicker(which,L,keep);
