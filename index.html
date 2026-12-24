@@ -1454,15 +1454,15 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 1. 讀到的時候已經是大約一分鐘前的狀態，要用 SrcUpdateTime 換算，不能把當時的「進站中」當成現在。
   // 2. SrcUpdateTime 是「剛跳成 n 分」那一刻，所以大約再 n×60 秒變成 0（早上錄到的 700 多筆：1 分中位 50 秒、2 分 110、3 分 161、4 分 230）。
   //    同一個數字有時候會重送，這時以第一次為準。始發站的分鐘數是到開車。
-  // 3. 現場車頭進站比算出來的 0 早 8～38 秒，中位 25 秒（紅線七班、綠線兩班）。
+  // 3. 現場車頭進站比算出來的 0 早，中位 14 秒，十三班裡九班差不到 15 秒（紅線十一班、綠線兩班）。
   // 4. 同一班車在前後每一站都有一筆，換算到同一站一起算。
   R.obs={};R.obsN=0;
   var OBS_OLD=300e3,   // 官方時間超過五分鐘的不用（環狀線的來源會停在幾個月前）
       OBS_FIT=150e3,   // 同一站往回看多久的讀數
-      LIVE_LEAD=24e3,  // 車頭進站比算出來的 0 早這麼多
+      LIVE_LEAD=15e3,  // 車頭進站比算出來的 0 早這麼多
       LIVE_IN=24e3,    // 車頭進站到停妥（月台實測；文湖線的車短，14 秒）
       LIVE_PEAK={R:10e3}, // 尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
-      HOP_MORE={R:5};  // 每一站實際比官方行駛加停站多幾秒
+      HOP_MORE={R:8};  // 每一站實際比官方行駛加停站多幾秒
   // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
   function stayOf(line,id,toward){
     var h=LIVE_PEAK[line]?headwayAt(line,now()):null;
@@ -1494,7 +1494,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     Object.keys(by).forEach(function(id){
       var k=[];
       by[id].sort(function(a,b){return a.su-b.su||b.est-a.est}).forEach(function(o){var l=k[k.length-1];if(!l||!o.est||l.est!==o.est||o.su-l.su>1e5)k.push(o)});
-      k.forEach(function(o,i){use.push({c:o.su+o.est*60e3,zero:!o.est,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:(o.h?1/(1+o.h/3):2)*(i===k.length-1?1:.7)})});
+      k.forEach(function(o,i){use.push({c:o.su+o.est*60e3,zero:!o.est,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:(o.h?1/(1+o.h/3):4)*(i===k.length-1?1:.7)})});
       if(k[0].d>=0)last.push(use[use.length-1]);
     });
     function score(x){
