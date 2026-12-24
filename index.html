@@ -1459,9 +1459,14 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       OBS_FIT=150e3,   // 同一站往回看多久的讀數
       LIVE_LEAD=15e3,  // 官方的 0 是停妥，現場看到車進來大約早這麼多（使用者現場比對兩次）
       LIVE_STAY=35e3,  // 進站後還在月台的時間
-      // 紅線月台實測五班車（2026-12-24）：車頭進站約等於官方的 0，再過約 23 秒停妥，45～64 秒後關門
-      LINE_LIVE={R:{lead:0,stay:50e3}};
-  function liveOf(line){return LINE_LIVE[line]||{lead:LIVE_LEAD,stay:LIVE_STAY}}
+      // 紅線月台實測（2026-12-24）：車頭進站約等於官方的 0，再過約 23 秒停妥。
+      // 離峰五班 45～64 秒後關門；尖峰四班 62～93 秒，那天是連假前一天，所以只取最短的
+      LINE_LIVE={R:{lead:0,stay:50e3,peak:60e3}};
+  // 尖峰看官方班距（紅線 6 分以內），國定假日沒有尖峰
+  function liveOf(line){
+    var v=LINE_LIVE[line],h;if(!v)return {lead:LIVE_LEAD,stay:LIVE_STAY};
+    h=headwayAt(line,now());return {lead:v.lead,stay:h&&h.max<=6?v.peak:v.stay};
+  }
   function addObs(line,id,dest,su,est){
     var a=R.obs[line]||(R.obs[line]=[]);
     if(a.some(function(o){return o.id===id&&o.dest===dest&&o.su===su&&o.est===est}))return;
