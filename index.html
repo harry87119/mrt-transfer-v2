@@ -253,6 +253,7 @@ details.panel{display:block}
 .lab .lh,.lab .lf{display:flex;align-items:center;gap:10px}.lab .lh b{flex:1;font-size:24px}.lab .lf span{flex:1;color:var(--muted);font-size:14px}.lab .lf{margin-top:auto}
 .lab .ld{background:var(--surface);border-radius:14px;padding:14px;margin-bottom:12px}.lab .ld p{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-weight:600}.lab .ld p b{font:600 26px "Barlow Condensed",sans-serif}
 .lab .lb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lab .lb .btn{height:84px;padding:0;font-size:17px}.lab .ld small{display:block;min-height:20px;margin-top:10px;color:var(--muted);font-size:14px}
+.lab .ls{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.lab .ls+.lf{margin-top:0}.lab .ls span{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:17px;background:var(--surface);font-size:15px}.lab .ls i{width:9px;height:9px;border-radius:50%}.lab .ls b{font:600 18px "Barlow Condensed",sans-serif;color:var(--muted)}
 .lab textarea{height:120px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font-size:12px}
 details.panel[open]>*+*{margin-top:12px}
 details summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:24px;line-height:1.2}
@@ -549,7 +550,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
 
   <section class="cars" id="carBox" aria-label="轉乘最近的車廂" hidden></section>
 
-  <section class="lab" id="lab" aria-label="月台實測" hidden><div class="lh"><b id="labN"></b><button type="button" class="btn ghost" id="labX">離開</button></div><div id="labD"></div>
+  <section class="lab" id="lab" aria-label="月台實測" hidden><div class="lh"><b id="labN"></b><button type="button" class="btn ghost" id="labX">離開</button></div><div id="labD"></div><div id="labS" class="ls" aria-label="已存的站"></div>
     <div class="lf"><span id="labC"></span><button type="button" class="btn ghost" id="labU">復原</button><button type="button" class="btn" id="labE">複製</button></div><textarea id="labT" readonly hidden aria-label="實測結果"></textarea></section>
   <div class="status" id="status" role="status"><span class="pip"></span><span id="statusText">尚未設定 TDX 金鑰。</span><span class="next" id="nextUp" aria-hidden="true" hidden></span><button type="button" id="rResync">重新整理</button></div>
 
@@ -2548,16 +2549,31 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
 
   function refreshView(){refreshRoute()}
 
-  // 月台記錄（校準用）：log 只存在這支手機，按「複製結果」才會離開
+  // 月台記錄（校準用）：只存在這支手機，按「複製」才會離開。每站每線各存一份（mrt-lab-開始時間-站號），不會自動清掉
   var LAB=(function(){
     var on=false,log=null,dirs=[],wl=null,K=["車頭進站","停好","關門"],lastS=0,n=0;
     function hms(t){return new Date(t+8*3600e3).toISOString().slice(11,19)}
     function num(t){return Math.round((t-log.t0)/100)/10}
-    function save(){lsSet("mrt-lab",log)}
+    function key(g){return "mrt-lab-"+g.t0+"-"+g.s}
+    function save(){lsSet(key(log),log)}
+    // 這支手機存過的每一份，照時間排
+    function logs(){
+      var a=[],i,k,g;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^mrt-lab-/.test(k)&&(g=lsGet(k,null))&&g.tap)a.push(g)}}catch(e){}
+      return a.sort(function(x,y){return x.t0-y.t0});
+    }
+    // 舊版只存一份在 mrt-lab：照原樣搬過來，原本那份也留著
+    (function(){var o=lsGet("mrt-lab",null),h;if(o&&o.tap&&o.t0){h=lsGet(key(o),null);if(!h||!h.tap||h.tap.length<o.tap.length)lsSet(key(o),o)}})();
     // 某個方向的下一班（或正在月台的這班），回傳算出來的停妥時間
     function trains(d,t){return projTrains(log.l,log.s,d.to,t).map(function(x){return {at:x.at+LIVE_LEAD,own:!!x.off,dest:x.dest}})}
     function near(d,t){return trains(d,t).sort(function(a,b){return Math.abs(a.at-t)-Math.abs(b.at-t)})[0]}
-    function count(){txt($("labC"),"已按 "+log.tap.length+" 次")}
+    function count(){
+      var all=logs().filter(function(g){return g.tap.length}),box=$("labS"),by={},n=0;box.textContent="";
+      all.forEach(function(g){var k=g.l+g.s;n+=g.tap.length;if(by[k]){by[k].n+=g.tap.length;return}by[k]={g:g,n:g.tap.length}});
+      Object.keys(by).forEach(function(k){
+        var g=by[k].g,e=document.createElement("span"),i=document.createElement("i"),b=document.createElement("b"),st=(R.perLine[g.l]||[]).filter(function(x){return x.id===g.s})[0];
+        i.style.background=(LINES[g.l]||{}).color||"";b.textContent=by[k].n;e.appendChild(i);e.appendChild(document.createTextNode(st?st.name:g.s));e.appendChild(b);box.appendChild(e)});
+      txt($("labC"),"全部 "+Object.keys(by).length+" 站 "+n+" 次");
+    }
     function draw(){
       var t=now();dirs.forEach(function(d){var x=trains(d,t).filter(function(x){return x.at>t-15e3})[0];txt(d.b,x?x.at>t?fmt(Math.ceil((x.at-t)/1000)):"停好":"")});
     }
@@ -2567,8 +2583,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       txt(d.m,K[k]+" "+hms(t)+(df==null?"":"・比算的"+(df>0?"晚 "+df+" 秒":df<0?"早 "+-df+" 秒":"剛好")));FX.pop(d.m);
     }
     function open(){
-      var p=R.plan;if(!p||!R.ready)return;var id=p.oId,L=p.lo,old=lsGet("mrt-lab",null);
-      log=old&&old.s===id&&old.l===L&&now()-old.t0<4*3600e3?old:{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LIVE_LEAD,tap:[],rd:[],rows:[]};
+      var p=R.plan;if(!p||!R.ready)return;var id=p.oId,L=p.lo,old=logs().filter(function(g){return g.s===id&&g.l===L&&now()-g.t0<4*3600e3}).pop();
+      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LIVE_LEAD,tap:[],rd:[],rows:[]};
       var seen={};dirs=[];routesOf(L).forEach(function(r){var i=idx(r,id);if(i<0)return;[r.st[i-1],r.st[i+1]].forEach(function(z){if(z&&!seen[z.id]){seen[z.id]=1;dirs.push({to:z.id,name:termToward(L,id,z.id)})}})});
       txt($("labN"),prefs.origin);var box=$("labD");box.textContent="";
       dirs.forEach(function(d,i){
@@ -2583,7 +2599,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     }
     function close(){on=false;if(wl)wl.release();wl=null;save();$("lab").hidden=true}
     function copy(){
-      var t=JSON.stringify(log),b=$("labE"),T=$("labT");T.value=t;T.hidden=false;
+      save();var t=JSON.stringify({v:2,logs:logs().filter(function(g){return g.tap.length||g===log||g.t0===log.t0})}),b=$("labE"),T=$("labT");T.value=t;T.hidden=false;
       function ok(){b.textContent="已複製";setTimeout(function(){b.textContent="複製"},2500)}
       function sel(){T.focus();T.setSelectionRange(0,t.length);try{if(document.execCommand("copy"))ok()}catch(e){}}
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,sel);else sel();
