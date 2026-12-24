@@ -1454,15 +1454,16 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 1. 讀到的時候已經是大約一分鐘前的狀態，要用 SrcUpdateTime 換算，不能把當時的「進站中」當成現在。
   // 2. SrcUpdateTime 是「剛跳成 n 分」那一刻，所以大約再 n×60 秒變成 0（早上錄到的 700 多筆：1 分中位 50 秒、2 分 110、3 分 161、4 分 230）。
   //    同一個數字有時候會重送，這時以第一次為準。始發站的分鐘數是到開車。
-  // 3. 現場車頭進站比算出來的 0 早，中位 14 秒，十三班裡九班差不到 15 秒（紅線十一班、綠線兩班）。
+  // 3. 現場車頭進站比算出來的 0 早：紅線取 15 秒（量過的十一班裡九班差不到 15 秒）；綠線兩班比較早，其他線先用 24 秒。
   // 4. 同一班車在前後每一站都有一筆，換算到同一站一起算。
   R.obs={};R.obsN=0;
   var OBS_OLD=300e3,   // 官方時間超過五分鐘的不用（環狀線的來源會停在幾個月前）
       OBS_FIT=150e3,   // 同一站往回看多久的讀數
-      LIVE_LEAD=15e3,  // 車頭進站比算出來的 0 早這麼多
+      LIVE_LEAD=24e3,  // 車頭進站比算出來的 0 早這麼多
+      LEAD_OF={R:15e3}, // 量過比較多班的線用自己的
       LIVE_IN=24e3,    // 車頭進站到停妥（月台實測；文湖線的車短，14 秒）
       LIVE_PEAK={R:10e3}, // 尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
-      HOP_MORE={R:8};  // 每一站實際比官方行駛加停站多幾秒
+      HOP_MORE={R:5};  // 每一站實際比官方行駛加停站多幾秒
   // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
   function stayOf(line,id,toward){
     var h=LIVE_PEAK[line]?headwayAt(line,now()):null;
@@ -1494,7 +1495,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     Object.keys(by).forEach(function(id){
       var k=[];
       by[id].sort(function(a,b){return a.su-b.su||b.est-a.est}).forEach(function(o){var l=k[k.length-1];if(!l||!o.est||l.est!==o.est||o.su-l.su>1e5)k.push(o)});
-      k.forEach(function(o,i){use.push({c:o.su+o.est*60e3,zero:!o.est,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:(o.h?1/(1+o.h/3):4)*(i===k.length-1?1:.7)})});
+      k.forEach(function(o,i){use.push({c:o.su+o.est*60e3,zero:!o.est,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:(o.h?1/(1+o.h/3):more?4:2)*(i===k.length-1?1:.7)})});
       if(k[0].d>=0)last.push(use[use.length-1]);
     });
     function score(x){
@@ -1532,7 +1533,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       });
       Object.keys(by).forEach(function(z){
         var st=startsFor(line,target,z);
-        fitTrains(by[z],HOP_MORE[line]).forEach(function(x){var at=x.at-LIVE_LEAD,y={at:at,sched:at,dest:z,till:at+(st?LIVE_LEAD:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
+        fitTrains(by[z],HOP_MORE[line]).forEach(function(x){var lead=LEAD_OF[line]||LIVE_LEAD,at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
       if(!multi)Object.keys(by).forEach(function(z){ex[z]=gapsOf(line,target,by[z])});
       c=fitMemo[k]={n:R.obsN,ex:ex,v:out.sort(function(x,y){return x.at-y.at})};
@@ -2677,7 +2678,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     }
     function open(){
       var p=R.plan;if(!p||!R.ready)return;var id=p.oId,L=p.lo,old=logs().filter(function(g){return g.s===id&&g.l===L&&now()-g.t0<4*3600e3}).pop();
-      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LIVE_LEAD,tap:[],rd:[],rows:[]};
+      log=old||{v:1,l:L,s:id,t0:now(),day:new Date(now()+8*3600e3).toISOString().slice(0,10),lead:LEAD_OF[L]||LIVE_LEAD,tap:[],rd:[],rows:[]};
       var seen={};dirs=[];routesOf(L).forEach(function(r){var i=idx(r,id);if(i<0)return;[r.st[i-1],r.st[i+1]].forEach(function(z){if(z&&!seen[z.id]){seen[z.id]=1;dirs.push({to:z.id,name:termToward(L,id,z.id)})}})});
       txt($("labN"),prefs.origin);var box=$("labD");box.textContent="";
       dirs.forEach(function(d,i){
