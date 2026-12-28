@@ -1,0 +1,32 @@
+name: 錄官方即時資料
+# 只能手動執行，不會自己重複跑。每分鐘呼叫 TDX 一次，額度跟手機共用。
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 錄幾分鐘（最多 60）
+        default: "40"
+      start:
+        description: 幾點開始（台灣時間 HH:MM，空白就馬上開始）
+        default: ""
+permissions:
+  contents: write
+concurrency: record-live
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: 錄
+        env:
+          TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
+          MINUTES: ${{ inputs.minutes }}
+          START: ${{ inputs.start }}
+        run: python3 scripts/record_live.py "$MINUTES" "$START"
+      - name: 存起來
+        run: |
+          git add data/live
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "錄官方即時資料"
+          git pull -q --rebase && git push
