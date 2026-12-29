@@ -1495,7 +1495,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       LEAD_OF={R:15e3,BR:0}, // 紅線是量過比較多班的；文湖線是從官方數字怎麼跳推出來的，沒有現場量過
       LIVE_IN=24e3,    // 車頭進站到停妥（月台實測；文湖線的車短，14 秒）
       LIVE_PEAK={R:10e3}, // 尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
-      HOP_MORE={R:5,BR:8};  // 每一站實際比官方行駛加停站多幾秒
+      HOP_MORE={R:5,G:2,BL:4,BR:8},  // 每一站實際比官方行駛加停站多幾秒
+      PEAK_HOP=3e3;    // 尖峰每過一站再多這麼多：2026-12-29 早上量到 2.5 秒、晚上 3.5 秒，離峰是 0
   // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
   function stay0(line,id,toward){
     return Math.max(35e3,inMs(line)+stopAt(line,id,toward)*1e3)+(LIVE_PEAK[line]&&peakNow(line)?LIVE_PEAK[line]:0);
@@ -1650,7 +1651,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       });
       Object.keys(by).forEach(function(z){
         var st=startsFor(line,target,z),lead=st?CAL.lead0(line)*1e3:CAL.lead(line,target,sideOf(line,target,toward));
-        (line==="BR"?fitSnap(by[z],CAL.hop(line)):fitTrains(by[z],CAL.hop(line),HOP_MORE[line]?4:2)).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
+        (line==="BR"?fitSnap(by[z],CAL.hop(line)):fitTrains(by[z],CAL.hop(line),line==="R"?4:2)).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
       if(!multi)Object.keys(by).forEach(function(z){ex[z]=gapsOf(line,target,by[z])});
       c=fitMemo[k]={n:R.obsN,ex:ex,v:out.sort(function(x,y){return x.at-y.at})};
@@ -2087,9 +2088,9 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 2026-12-29 早上、下午各錄 40 分鐘來比（所有站對）：30 秒內從 53%、61% 變成 63%、70%，六站以上從 39%、58% 變成 46%、62%
   function rideMs(x,lg){
     var g=lg.a!==lg.b?obsGap(lg.line,lg.a,lg.b,x.dest):null,o=PAIR[lg.id],m=o&&o.m[x.dest],n=0,v=0;if(!g||g.d<=0)return 0;
-    var d=g.d+g.h*CAL.hop(lg.line)*1e3;
+    var d=g.d+g.h*CAL.hop(lg.line)*1e3,w=headwayAt(lg.line,x.at),pk=w&&w.max<=6?g.h*PEAK_HOP:0; // 班距 6 分以內就是尖峰
     if(m)Object.keys(m).forEach(function(k){if(k!=="d"&&Math.abs(k-x.sched)<=2400e3){n++;v+=m[k]-k}});
-    return n<3?d:g.h>5?v/n:(v/n+d)/2;
+    return pk+(n<3?d:g.h>5?v/n:(v/n+d)/2);
   }
   function arriveAt(x,list,lg){
     if(x.to)return {at:x.to[lg.b]+(x.at-x.sched),est:""}; // 台鐵、高鐵：同一班車，到站時刻是確定的
