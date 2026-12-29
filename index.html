@@ -687,11 +687,11 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       </ul>
       <div class="label">月台回報</div>
       <ul>
-        <li><b>車頭進站</b>：量出倒數早了還是晚了幾秒，之後這條線的倒數會跟著調。這是唯一能讓進站倒數變準的回報。</li>
-        <li><b>關門</b>：按過進站以後，同一顆按鈕會變成關門，不按也可以。用來算車停多久，轉乘接不接得上要看下一班車什麼時候關門。</li>
+        <li><b>開門</b>：車門打開就按。往回推 24 秒（文湖線 14 秒）就是車頭進站，量得出倒數早了還是晚了幾秒，之後這條線的倒數會跟著調。24 秒是在紅線量的，每班差不到 5 秒。</li>
+        <li><b>關門</b>：按過開門以後，同一顆按鈕會變成關門，不按也可以。用來算車停多久，轉乘接不接得上要看下一班車什麼時候關門。</li>
         <li><b>上車</b>：每到一站按一下，一趟只算一班，因為同一班車晚了，每一站都會跟著晚。另外量得到每站之間實際要多久。漏按會用推算的時間往下走。官方即時資料沒有車次編號，所以不用填車號。</li>
-        <li><b>倒數不會往回跳</b>：官方每分鐘給一次新數字，有時比原本晚。這時倒數會走慢一點，等到追上。寫「約幾分」的是時刻表，官方還沒有即時數字。</li>
-        <li><b>轉乘走路計時</b>：下車按「下車了」（跟車時按下車就會開始算），走到下一條線的月台按「到月台了」，馬上用在接不接得上。量很多次就取中位數。</li>
+        <li><b>倒數會改</b>：官方大約每分鐘給一次新數字，有時比原本早或晚，倒數就直接改成新的。寫「約幾分」的是時刻表，官方還沒有即時數字。</li>
+        <li><b>轉乘走路計時</b>：下車按「下車了」（跟車時按下車就會開始算，有按開門就從開門算起），走到下一條線的月台按「到月台了」，馬上用在接不接得上。量很多次就取中位數。</li>
         <li>同一條線滿三班才開始校準，取中位數，所以一班特別早或晚不會拉歪。只改這條線，紀錄只存在這支手機。</li>
       </ul>
       <div class="label">轉乘接不接得上</div>
@@ -1492,14 +1492,15 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       HOP_MORE={R:5};  // 每一站實際比官方行駛加停站多幾秒
   // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
   function stay0(line,id,toward){
-    return Math.max(35e3,(line==="BR"?14e3:LIVE_IN)+stopAt(line,id,toward)*1e3)+(LIVE_PEAK[line]&&peakNow(line)?LIVE_PEAK[line]:0);
+    return Math.max(35e3,inMs(line)+stopAt(line,id,toward)*1e3)+(LIVE_PEAK[line]&&peakNow(line)?LIVE_PEAK[line]:0);
   }
   function peakNow(line){var h=headwayAt(line,now());return !!h&&h.max<=6}
   function stayOf(line,id,toward){return Math.max(30e3,stay0(line,id,toward)+CAL.stay(line,peakNow(line))*1e3)}
   // 照即時資料算的班次，時刻是車頭進站；只有時刻表的，官方給的本來就是開車時間（TDX 只給 DepartureTime），不用加減
   function seen(x,line){return opOf(line)==="TRTC"&&!x.hwv&&!!(x.off||x.proj||x.adhoc||x.corr!=null)}
   // 車頭進站到停好開門幾秒（現場量過九班，都在 20～24 秒）
-  function openSec(x,line){return seen(x,line)?(line==="BR"?14e3:LIVE_IN)/1e3:0}
+  function inMs(line){return line==="BR"?14e3:LIVE_IN}
+  function openSec(x,line){return seen(x,line)?inMs(line)/1e3:0}
   // 這班車最晚什麼時候還上得去：關門前 10 秒
   function boardBy(x,line,id,toward){
     if(!seen(x,line))return x.at;
@@ -1509,7 +1510,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   function goAt(x){return x.go!=null?x.go:x.at}
   // [校準開始
   // 月台回報，一班車一筆，只存在這支手機（mrt-cal）：
-  // v 是跟車的哪一趟、q 從上一站到這站比官方多幾秒；l 線、s 站、z 往哪邊的隔壁站、d 終點、h 車頭進站、cl 關門（毫秒）、
+  // v 是跟車的哪一趟、q 從上一站到這站比官方多幾秒；l 線、s 站、z 往哪邊的隔壁站、d 終點、h 車頭進站（m＝親眼看到的，沒有就是開門往回推）、st 開門、cl 關門（毫秒）、
   // r 官方的 0 比車頭進站晚幾秒（這就是要學的提前量）、e 倒數那時候差幾秒（正數＝車比較晚）、b 預設停幾秒、pk 尖峰。
   // 用中位數，滿三班才動；班數少的時候往預設值靠（紅線的預設已經有十一班，所以要更多班才拉得動）。
   var CAL=(function(){
@@ -1605,8 +1606,6 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 往 toward 方向、會停 target 的每一班車什麼時候進站。off＝這一站自己有官方倒數，proj＝從前面的站推算。
   // 剛開走的也會列出來（till 是離開月台的時間），時刻表才不會把它當成還沒來。
   var fitMemo={};
-  // 官方每分鐘給一次新數字，大約七次有一次會比原本晚 10 秒以上。倒數不往回跳，改成走慢一半，等到追上（用早上錄的 45 分鐘資料比過，準度一樣）
-  function shownAt(x,t){return x.was!=null&&x.at>x.was?Math.min(x.at,x.was+(t-x.wt)*.5):x.at}
   function projTrains(line,target,toward,t){
     var a=R.obs[line]||[];if(!a.length)return [];
     var k=line+target+toward,c=fitMemo[k];
@@ -1622,10 +1621,9 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         fitTrains(by[z],CAL.hop(line),HOP_MORE[line]?4:2).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
       if(!multi)Object.keys(by).forEach(function(z){ex[z]=gapsOf(line,target,by[z])});
-      if(c)out.forEach(function(y){var o=null,d=75e3;c.v.forEach(function(x){var e=x.dest===y.dest?Math.abs(shownAt(x,t)-y.at):d;if(e<d){d=e;o=x}});if(o){y.was=shownAt(o,t);y.wt=t}});
       c=fitMemo[k]={n:R.obsN,ex:ex,v:out.sort(function(x,y){return x.at-y.at})};
     }
-    return pinned(c.v.map(function(x){var a=shownAt(x,t);return Object.assign({},x,{base:a,at:a,till:x.till+a-x.at})}),line,target);
+    return pinned(c.v.map(function(x){return Object.assign({base:x.at},x)}),line,target);
   }
   // 確定沒有車會到 target 的時段：某一站的下一班還要 n 分，代表那之前沒有車會經過那站。
   // 只用每一種車都會經過的站（北投發車的車不經過淡水，橘線兩條支線的車只走自己那條）
@@ -2788,18 +2786,24 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function dot(L){var i=mk("i");i.style.background=LINES[L].color;return i}
     function sec(v,a,b){v=Math.round(v);return (v>0?a:b)+" "+Math.abs(v)+" 秒"}
     function hms(t){return clock(t)+":"+String(new Date(t).getSeconds()).padStart(2,"0")}
-    // 離 t 最近、往同一個終點的那班；差兩分半以上就當作對不到
-    function near(L,id,z,dest,t){return projTrains(L,id,z,now()).filter(function(x){return x.dest===dest&&Math.abs(x.at-t)<150e3}).sort(function(a,b){return Math.abs(a.at-t)-Math.abs(b.at-t)})[0]}
+    // 離 t 最近、往同一個終點的那班；差 100 秒以上就當作對不到。開門的時候官方常常已經換成下一班，所以剛才在進站的那班先記著（was）
+    var was={};
+    function mine(L,id,z,dest,t){return projTrains(L,id,z,t).filter(function(x){return x.dest===dest})}
+    function watch(L,id,z,dest,t){mine(L,id,z,dest,t).forEach(function(x){if(Math.abs(x.at-t)<45e3)was[L+id+z+dest]={x:x,t:t}})}
+    function near(L,id,z,dest,t){
+      var w=was[L+id+z+dest],a=mine(L,id,z,dest,now());if(w&&now()-w.t<120e3)a.push(Object.assign({},w.x,{gone:!a.some(function(x){return Math.abs(x.base-w.x.base)<45e3})}));
+      return a.filter(function(x){return Math.abs(x.at-t)<100e3}).sort(function(a,b){return Math.abs(a.at-t)-Math.abs(b.at-t)})[0];
+    }
     // 進站之後多久還可能在關門：超過就當作開走了
     function leaves(L,id,z){return stayOf(L,id,z)+25e3}
     function pin(c,x,at,till){PINS=PINS.filter(function(p){return !(p.l===c.l&&p.s===c.s&&p.d===x.dest&&Math.abs(p.ref-x.base)<100e3)});PINS.push({l:c.l,s:c.s,d:x.dest,ref:x.base,at:at,till:till})}
-    // 車頭進站：記一筆，回傳要顯示的話
-    function head(c,t){
-      var x=near(c.l,c.s,c.z,c.d,t),m="";c.h=c.u=t;c.m=1;c.pk=peakNow(c.l)?1:0;c.b=stay0(c.l,c.s,c.z)/1e3;CAL.data.tr.push(c);
+    // 開門：車頭進站的時間往回推，記一筆，回傳要顯示的話
+    function opened(c,o){
+      var t=o-inMs(c.l),x=near(c.l,c.s,c.z,c.d,t),m="";c.st=c.u=o;c.h=t;c.pk=peakNow(c.l)?1:0;c.b=stay0(c.l,c.s,c.z)/1e3;CAL.data.tr.push(c);
       if(!x)return "・沒有即時資料可以比";
       if(startsFor(c.l,c.s,c.d))return "・起點站，車會先停著等";
       c.r=Math.round((x.fit-t)/100)/10;c.e=Math.round((t-x.base)/100)/10;m=Math.round(c.e)?"・比倒數"+sec(c.e,"晚","早"):"・跟倒數一樣";
-      pin(c,x,t,t+stayOf(c.l,c.s,c.z));return m;
+      if(!x.gone)pin(c,x,t,Math.max(o+15e3,t+stayOf(c.l,c.s,c.z)));return m;
     }
     function snap(){undo.push({tr:JSON.stringify(CAL.data.tr),pins:PINS.slice(),n:log.tap.length,ride:ride&&JSON.stringify(ride),d:null});if(undo.length>20)undo.shift();return undo[undo.length-1]}
     function stored(){var ok=save()!==false;return CAL.save()!==false&&ok}
@@ -2809,10 +2813,10 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     // 正在這一站、還沒關門的那一班
     function cur(d){var a=CAL.data.tr.filter(function(x){return x.l===log.l&&x.s===log.s&&x.z===d.z&&x.d===d.d&&!x.v}),c=a[a.length-1];return c&&c.h&&!c.cl&&now()-c.h<leaves(log.l,log.s,d.z)?c:null}
     function press(d){
-      var t=now();if(t-last<600)return;last=t;snap().d=d;var c=cur(d),m,k=c?2:0;
+      var t=now();if(t-last<600)return;last=t;snap().d=d;var c=cur(d),m,k=c?2:1;
       log.tap.push([num(t),d.d,k].concat(projTrains(log.l,log.s,d.z,t).filter(function(x){return x.dest===d.d}).slice(0,2).map(function(y){return [num(y.fit),y.off?1:0]})));
-      if(c){c.cl=c.u=t;m="關門 "+hms(t)+"・停了 "+Math.round((t-c.h)/1e3)+" 秒";PINS.forEach(function(p){if(p.l===c.l&&p.s===c.s&&p.d===c.d&&p.at===c.h)p.till=t})}
-      else m="進站 "+hms(t)+head({l:log.l,s:log.s,z:d.z,d:d.d},t);
+      if(c){c.cl=c.u=t;m="關門 "+hms(t)+"・門開了 "+Math.round((t-(c.st||c.h))/1e3)+" 秒";PINS.forEach(function(p){if(p.l===c.l&&p.s===c.s&&p.d===c.d&&p.at===c.h)p.till=t})}
+      else m="開門 "+hms(t)+opened({l:log.l,s:log.s,z:d.z,d:d.d},t);
       said(d,stored()?m:FULL);if(!FX.holding())render();draw();count();
     }
     function said(d,m){rows.forEach(function(q){q.f.hidden=q!==d;q.u.hidden=!undo.length});txt(d.m,m);FX.pop(d.m)}
@@ -2842,11 +2846,12 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         o.d.forEach(function(n){if(!rows.some(function(d){return d.z===o.z&&d.d===n}))line(o.z,n)});
       });
       rows.forEach(function(d){
+        watch(log.l,log.s,d.z,d.d,t);
         var o=zs.filter(function(q){return q.z===d.z})[0],v=o?o.v.filter(function(x){return x.dest===d.d}):[],x=v[0],y=v[1],c=cur(d),h=!o||!o.v.length?headwayAt(log.l,t):null;
         function left(x){return x.off||x.proj||x.adhoc||x.corr!=null?fmt(Math.ceil((x.at-t)/1e3)):"約 "+Math.max(1,Math.round((x.at-t)/60e3))+" 分"}
         txt(d.b,!x?h?"每 "+hwText(h)+" 分":"—":x.at>t?left(x):"進站中");
         txt(d.n,x&&y&&y.at<t+2400e3?"下一班 "+Math.max(1,Math.round((y.at-t)/60e3))+" 分":"");
-        d.b.classList.toggle("zh",/[^\d:]/.test(d.b.textContent));face(d.go,c?"關門":"車頭進站",c?"可以不按":"",d.was);d.was=1;
+        d.b.classList.toggle("zh",/[^\d:]/.test(d.b.textContent));face(d.go,c?"關門":"開門",c?"可以不按":"",d.was);d.was=1;
       });
     }
     // 按鈕上寫什麼事發生時按
@@ -2956,7 +2961,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     }
     function board(d){
       var q=path(log.l,log.s,d.d),t=now();if(!q)return;
-      // 剛按過車頭進站就是那班；沒按就用倒數裡正在這一站的那班
+      // 剛按過開門就是那班；沒按就用倒數裡正在這一站的那班
       var c=cur(d)||CAL.data.tr.filter(function(x){return x.l===log.l&&x.s===log.s&&x.d===d.d&&!x.v&&x.h&&t-x.h<180e3}).pop(),x=coming(d.z,t).filter(function(y){return y.dest===d.d&&y.at<t+30e3}).pop();
       tidy();ride={n:2,v:t,l:log.l,q:q,d:d.d,i:1,got:{},est:{},u:t};
       if(c){c.v=ride.v;ride.got[q[0]]=c.h;if(c.cl)ride.shut=1;CAL.save()}else ride.est[q[0]]=x?Math.min(x.at,t):t-30e3;
@@ -2988,12 +2993,13 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       while(ride.i<q.length&&t>(a=eta(t))+halt(ride.i)&&!(ride.hold>t)){
         if(!n){snap();n=1}id=q[ride.i];ride.got[id]=0;ride.est[id]=a;ride.i++;ride.shut=0;txt(rv.m,stName(ride.l,id)+"沒按，用推算的時間");rv.u.hidden=false;keep();
       }
+      if(q[ride.i+1])watch(ride.l,q[ride.i],q[ride.i+1],ride.d,t);
       var i=ride.i,end=i>=q.length,A=atOf(i-1),b=end?0:eta(t),shut=open1(t),stop=t<A+Math.max(20e3,stayOf(ride.l,q[i-1],q[i]||q[i-2]||""))&&!ride.shut,arr=!end&&t>=b;
       if(end)stop=true;
       var N=function(k){return stName(ride.l,q[k])};
       txt(rv.n,arr?N(i):stop?N(i-1):N(i-1)+" → "+N(i));
-      txt(rv.s,end?"終點站":arr?"應該到了":stop?"停靠中・下一站 "+N(i):"約 "+fmt(Math.max(1,(b-t)/1e3))+" 後到");
-      rv.go.disabled=end;face(rv.go,shut?"關門":"車頭進站",shut?N(i-1)+"・可以不按":end?"":N(i),!!rv.key);
+      txt(rv.s,end?"終點站":arr?"進站中":stop?"停靠中・下一站 "+N(i):"約 "+fmt(Math.max(1,(b-t)/1e3))+" 後到");
+      rv.go.disabled=end;face(rv.go,shut?"關門":"開門",shut?N(i-1)+"・可以不按":end?"":N(i),!!rv.key);
       // 站名清單：剛離開的、現在的、接下來四站、終點
       var s=Math.max(0,Math.min(i-2,q.length-6)),e=Math.min(q.length,s+6),key=s+"/"+i+"/"+q.map(function(z){return ride.got[z]?1:0}).join("");
       if(rv.key!==key){
@@ -3017,22 +3023,22 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function ridePress(){
       var t=now(),q=ride.q,i=ride.i,m,c;if(t-last<600||i>=q.length&&!open1(t))return;last=t;var shut=open1(t);snap();
       if(shut){
-        var id=q[i-1];c=CAL.data.tr.filter(function(x){return x.v===ride.v&&x.s===id}).pop();if(c)c.cl=t;ride.shut=1;log.tap.push([num(t),id,2]);m=stName(ride.l,id)+"關門・停了 "+Math.round((t-ride.got[id])/1e3)+" 秒";
+        var id=q[i-1];c=CAL.data.tr.filter(function(x){return x.v===ride.v&&x.s===id}).pop();if(c)c.cl=t;ride.shut=1;log.tap.push([num(t),id,2]);m=stName(ride.l,id)+"關門・門開了 "+Math.round((t-(c&&c.st||ride.got[id]))/1e3)+" 秒";
       }else{
-        var z=q[i],pv=q[i-1],nx=q[i+1];log.tap.push([num(t),z,0].concat(nx?projTrains(ride.l,z,nx,t).filter(function(x){return x.dest===ride.d}).slice(0,2).map(function(y){return [num(y.fit),y.off?1:0]}):[]));
+        var z=q[i],pv=q[i-1],nx=q[i+1];log.tap.push([num(t),z,1].concat(nx?projTrains(ride.l,z,nx,t).filter(function(x){return x.dest===ride.d}).slice(0,2).map(function(y){return [num(y.fit),y.off?1:0]}):[]));
         c={v:ride.v,l:ride.l,s:z,z:nx||"",d:ride.d};
         // 終點站沒有下一站，即時資料也沒有進站倒數，只留兩站之間的時間
-        if(nx)m=head(c,t);else{c.h=c.u=t;c.m=1;CAL.data.tr.push(c);m=""}
-        if(ride.got[pv]){var w=(t-ride.got[pv])/1e3,df=w-legOf(pv,z);if(Math.abs(df)<=90)c.q=Math.round(df*10)/10}
-        ride.got[z]=t;ride.i++;ride.shut=0;ride.hold=0;m=stName(ride.l,z)+m;
+        if(nx)m=opened(c,t);else{c.st=c.u=t;c.h=t-inMs(ride.l);CAL.data.tr.push(c);m=""}
+        if(ride.got[pv]){var w=(c.h-ride.got[pv])/1e3,df=w-legOf(pv,z);if(Math.abs(df)<=90)c.q=Math.round(df*10)/10}
+        ride.got[z]=c.h;ride.op=t;ride.i++;ride.shut=0;ride.hold=0;m=stName(ride.l,z)+m;
       }
       ride.u=t;keep();var ok=stored();rv.u.hidden=false;txt(rv.m,ok?m:FULL);FX.pop(rv.m);rideDraw();
     }
-    // 下車：在轉乘站就直接開始算走路
+    // 下車：在轉乘站就直接開始算走路，有按開門就從開門算
     function off(){
-      var t=now(),i=ride.i<ride.q.length&&t>eta(t)-15e3?ride.i:ride.i-1,id=ride.q[i],n=Object.keys(ride.got).filter(function(k){return ride.got[k]}).length,L=ride.l,late=t-ride.u>1200e3;
+      var t=now(),i=ride.i<ride.q.length&&t>eta(t)-15e3?ride.i:ride.i-1,id=ride.q[i],n=Object.keys(ride.got).filter(function(k){return ride.got[k]}).length,L=ride.l,late=t-ride.u>1200e3,op=i===ride.i-1&&ride.op&&t-ride.op<90e3?ride.op:t;
       tidy();ride=null;lsSet("mrt-ride",null);document.querySelector("#lab .lt").hidden=false;$("labK").hidden=false;move({l:L,s:id});
-      var w=late?null:walks().filter(function(x){return x.a===L&&x.i===id})[0];if(w){wmsg[w.k]="";setRun({k:w.k,t:t});FX.pop($("labW"));$("lab").scrollTop=0}
+      var w=late?null:walks().filter(function(x){return x.a===L&&x.i===id})[0];if(w){wmsg[w.k]="";setRun({k:w.k,t:op});FX.pop($("labW"));$("lab").scrollTop=0}
       if(n&&rows[0]){undo=[];said(rows[0],"這趟記了 "+n+" 站")}
     }
     // 關掉頁面再回來，15 分鐘內接著同一趟
