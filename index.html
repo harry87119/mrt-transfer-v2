@@ -1492,10 +1492,10 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   var OBS_OLD=300e3,   // 官方時間超過五分鐘的不用（環狀線的來源會停在幾個月前）
       OBS_FIT=150e3,   // 同一站往回看多久的讀數
       LIVE_LEAD=24e3,  // 車頭進站比算出來的 0 早這麼多
-      LEAD_OF={R:15e3,BR:14e3}, // 紅線是量過比較多班的；文湖線沒量過，跟其他線一樣先當作官方的 0 就是開門
+      LEAD_OF={R:15e3,BR:0}, // 紅線是量過比較多班的；文湖線是從官方數字怎麼跳推出來的，沒有現場量過
       LIVE_IN=24e3,    // 車頭進站到停妥（月台實測；文湖線的車短，14 秒）
       LIVE_PEAK={R:10e3}, // 尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
-      HOP_MORE={R:5};  // 每一站實際比官方行駛加停站多幾秒
+      HOP_MORE={R:5,BR:8};  // 每一站實際比官方行駛加停站多幾秒
   // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
   function stay0(line,id,toward){
     return Math.max(35e3,inMs(line)+stopAt(line,id,toward)*1e3)+(LIVE_PEAK[line]&&peakNow(line)?LIVE_PEAK[line]:0);
@@ -1525,8 +1525,10 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 用中位數，滿三班才動；班數少的時候往預設值靠（紅線的預設已經有十一班，所以要更多班才拉得動）。
   var CAL=(function(){
     var D=lsGet("mrt-cal",null),MIN=3;if(!D||!D.tr)D={v:1,tr:[]};
+    // 文湖線 12/29 18:00 換了算法，之前的回報對不上，不用
+    D.tr=D.tr.filter(function(x){return x.l!=="BR"||(x.st||x.h||x.cl||0)>1798538400000});
     function med(a){a=a.slice().sort(function(x,y){return x-y});var n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:0}
-    function lead0(L){return (LEAD_OF[L]||LIVE_LEAD)/1e3}
+    function lead0(L){return (LEAD_OF[L]!=null?LEAD_OF[L]:LIVE_LEAD)/1e3}
     // 離預設超過 75 秒的多半是按錯班或對錯車，不拿來算
     function use(L){return D.tr.filter(function(x){return x.l===L&&x.r!=null&&Math.abs(x.r-lead0(L))<=75}).slice(-300)}
     // 一趟跟車會有好幾站，誤差會一起偏，所以整趟只算一班（取中位數）
@@ -1537,7 +1539,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function pull(a,k){return a.length<MIN?0:med(a)*a.length/(a.length+k)}
     function line(L){var d=lead0(L);return pull(runs(L).map(function(x){return x.r-d}),L==="R"?6:2)}
     return {
-      data:D,med:med,min:MIN,use:use,runs:runs,line:line,
+      data:D,med:med,min:MIN,lead0:lead0,use:use,runs:runs,line:line,
       // 每過一站實際比官方行駛加停站多幾秒：跟車連續兩站都有按才量得到，滿六段才動
       hop:function(L){var h=HOP_MORE[L]||0,a=D.tr.filter(function(x){return x.l===L&&x.q!=null}).slice(-60).map(function(x){return x.q-h});return a.length<6?h:Math.max(-10,Math.min(25,h+pull(a,8)))},
       save:function(){D.tr=D.tr.slice(-1500);for(var k in fitMemo)fitMemo[k].n=-1;return lsSet("mrt-cal",D)},
@@ -1591,7 +1593,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       var k=[];
       by[id].sort(function(a,b){return a.su-b.su||b.est-a.est}).forEach(function(o){var l=k[k.length-1];if(!l||!o.est||l.est!==o.est||o.su-l.su>1e5)k.push(o)});
       k.forEach(function(o,i){use.push({c:o.su+o.est*60e3,zero:!o.est,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:(o.h?1/(1+o.h/3):own||(more?4:2))*(i===k.length-1?1:.7)})});
-      if(k[0].d>=0)last.push(use[use.length-1]);
+      // 每一筆數字往上跳，就是前一班已經開走：那班車還在路上，這一站（只看得到再下一班）看不到它，也要算
+      if(k[0].d>=0)k.forEach(function(o,i){if(i===k.length-1||o.d>0&&k[i+1].est>o.est&&o.est<2)last.push(use[use.length-k.length+i])});
     });
     function score(x){
       var s=0;
@@ -1612,6 +1615,25 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     out.forEach(function(x){if(!m.some(function(y){return Math.abs(y.at-x.at)<75e3}))m.push(x)});
     return m.sort(function(p,q){return p.at-q.at});
   }
+  // 文湖線：官方每分鐘整條線一起記一次（其他線是數字跳的那一刻才記），所以 n 分是「再 n-1 到 n 分鐘變 0」，
+  // 0 分從快進站一直到開走，大約 44 秒（停站 25 秒的站），所以車頭進站差不多就是剛變 0 的時候，不用再提前。尖峰一分多鐘就一班，隔壁站前一筆說的車常常還在路上，每一筆都要看。
+  function fitSnap(obs,more){
+    var by={},use=[],last=[],out=[],m=[];
+    obs.forEach(function(o){(by[o.id]=by[o.id]||[]).push(o)});
+    Object.keys(by).forEach(function(id){
+      var k=by[id].sort(function(a,b){return a.su-b.su||b.est-a.est}).map(function(o){return {c:o.su+(o.est?o.est*60e3-22e3:-12e3),r:o.est?30:22,d:o.d+(o.d<0?-1:1)*o.h*(more||0)*1e3,h:o.h,w:1/(1+o.h/3)}});
+      k.forEach(function(o,i){if(i<k.length-1)o.w*=.7;use.push(o);if(o.d>=0&&(i===k.length-1||o.d>0&&k[i+1].c-o.c>45e3))last.push(o)});
+    });
+    function score(x){var s=0;use.forEach(function(o){var e=Math.max(0,Math.abs(o.c-(x-o.d))/1e3-o.r)/(8+Math.sqrt(o.h)*6);s+=o.w*Math.exp(-.5*e*e)});return s}
+    last.forEach(function(o){
+      var c=o.c+o.d,best=-1,a=c,b=c;
+      for(var x=c-45e3;x<=c+45e3;x+=2500){var v=score(x);if(v>best+.01){best=v;a=b=x}else if(v>best-.01)b=x}
+      out.push({at:(a+b)/2,s:best,own:!o.h});
+    });
+    out.sort(function(p,q){return (q.own?1:0)-(p.own?1:0)||q.s-p.s});
+    out.forEach(function(x){if(!m.some(function(y){return Math.abs(y.at-x.at)<50e3}))m.push(x)});
+    return m.sort(function(p,q){return p.at-q.at});
+  }
   // 到站推算結束]
   // 往 toward 方向、會停 target 的每一班車什麼時候進站。off＝這一站自己有官方倒數，proj＝從前面的站推算。
   // 剛開走的也會列出來（till 是離開月台的時間），時刻表才不會把它當成還沒來。
@@ -1627,8 +1649,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         var g=obsGap(line,o.id,target,o.dest);if(g)(by[o.dest]=by[o.dest]||[]).push({id:multi?o.id+o.est:o.id,su:o.su,est:o.est,d:g.d,h:g.h});
       });
       Object.keys(by).forEach(function(z){
-        var st=startsFor(line,target,z),lead=st?LEAD_OF[line]||LIVE_LEAD:CAL.lead(line,target,sideOf(line,target,toward));
-        fitTrains(by[z],CAL.hop(line),HOP_MORE[line]?4:2).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
+        var st=startsFor(line,target,z),lead=st?CAL.lead0(line)*1e3:CAL.lead(line,target,sideOf(line,target,toward));
+        (line==="BR"?fitSnap(by[z],CAL.hop(line)):fitTrains(by[z],CAL.hop(line),HOP_MORE[line]?4:2)).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
       if(!multi)Object.keys(by).forEach(function(z){ex[z]=gapsOf(line,target,by[z])});
       c=fitMemo[k]={n:R.obsN,ex:ex,v:out.sort(function(x,y){return x.at-y.at})};
