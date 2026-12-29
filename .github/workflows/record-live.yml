@@ -25,8 +25,17 @@ jobs:
           MINUTES: ${{ inputs.minutes }}
           START: ${{ inputs.start }}
         run: python3 scripts/record_live.py "$MINUTES" "$START"
+      # 先另外留一份：萬一下面存不進去，錄好的還拿得回來
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live
+          path: data/live
       - name: 存起來
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           git add data/live
-          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "錄官方即時資料"
-          git pull -q --rebase && git push
+          git commit -q -m "錄官方即時資料"
+          # 錄的時候 main 可能有新的改動，接在它後面再存，撞到就再試
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
