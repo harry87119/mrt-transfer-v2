@@ -255,7 +255,7 @@ details.panel{display:block}
 .lab .lt{background:var(--surface);border-radius:14px;padding:6px 8px}.lab .lt .end{width:100%;text-align:center}.lab .lt .sign{margin-top:0}.lab .lt .picker{padding:10px 8px}
 .lab .ld{background:var(--surface);border-radius:14px;padding:0 14px}.lab .ld+.ld{margin-top:12px}.lab .ld p{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-weight:600;font-size:17px}.lab .ld p small{font-weight:400;font-size:13px;color:var(--muted)}.lab .ld p b{margin-left:auto;font:600 30px/1 "Barlow Condensed","Noto Serif TC",sans-serif}.lab .ld p b.zh{font-size:20px}.lab .ld p .evt{margin-left:auto;font-size:15px}.lab .ld p .evt+b{margin-left:0}
 .lab .lr{padding:14px 0}.lab .lr+.lr{border-top:1px solid var(--line)}
-.lab .lb{display:flex;gap:8px}.lab .lb .btn{height:60px;padding:0;font-size:16px}.lab .go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25;transition:background-color .25s,color .25s}.lab .go small{font-size:14px;font-weight:400;opacity:.75}.lab .go small:empty{display:none}.lab .lb .go{flex:1;font-size:20px;font-weight:600}.lab .lb .ghost{width:76px}
+.lab .lb{display:flex;gap:8px}.lab .lb .btn{height:60px;padding:0;font-size:16px}.lab .go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.25}.lab .go small{font-size:14px;font-weight:400;opacity:.75}.lab .go small:empty{display:none}.lab .lb .go{flex:1;font-size:20px;font-weight:600}.lab .lb .ghost{width:76px}
 .lab .lm{margin-top:4px;display:flex;align-items:center;gap:10px;min-height:44px;color:var(--muted);font-size:14px}.lab .lm span{flex:1}.lab .lm .btn{height:44px}
 .lab .lk{background:var(--surface);border-radius:14px;padding:4px 14px}.lab .lk>div{display:flex;align-items:center;gap:8px;min-height:48px;font-size:15px}.lab .lk>div+div{border-top:1px solid var(--line)}.lab .lk span{flex:1;white-space:nowrap}.lab .lk em b{display:block;color:var(--fg);font-size:15px;font-weight:600}.lab .lk em{line-height:1.3;padding:6px 0;font-style:normal;color:var(--muted);font-size:14px;text-align:right}.lab .lk .btn{height:44px;font-size:14px;padding:0 10px}.lab .lk u{display:inline-flex;gap:4px;text-decoration:none}.lab .lk u i{background:var(--line)}
 .lab .rd{padding:12px 14px}.lab .rd p{align-items:center;margin:0}.lab .rd p span{flex:1}.lab .rd p .btn{height:44px;font-size:15px}
@@ -266,12 +266,16 @@ details.panel{display:block}
 .lab .st>i{width:16px;height:16px;background:var(--c);z-index:1}.lab .st>span{font-size:16px;line-height:1.25;margin-top:7px;padding:0 3px}.lab .st.now>span{font-weight:600}.lab .st>small{font:500 16px/1.4 "Barlow Condensed","Noto Serif TC",sans-serif;color:var(--muted)}.lab .st.ok>small{color:var(--fg)}.lab .st.ok>small::after{content:" ✓"}
 .lab .st em{display:inline-flex;gap:3px;margin-left:4px;vertical-align:2px}.lab .st em i{width:7px;height:7px}.lab .st.go1>i{transform:scale(1.4)}
 .lab .tr{position:absolute;left:0;top:0;width:100%;height:56px;transform:translateX(calc(var(--p)*33.333%));transition:transform .6s linear;pointer-events:none;z-index:2}.lab .tr svg{position:absolute;left:16.667%;bottom:18px;width:46px;height:auto;transform:translateX(-50%);overflow:visible}
-.lab .rd .lb .go{height:88px;font-size:23px}.lab .rd .fc{display:flex;align-items:center;gap:8px;margin-top:12px}.lab .rd .fc[hidden]{display:none}.lab .rd .fc span{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lab .rd .fc .btn{height:48px;padding:0 18px;font-size:16px}.lab .rd .no{width:100%;height:48px;margin-top:8px;font-size:16px}.lab .rd .go:disabled{background:var(--surface-2);color:var(--faint)}
+.lab .rd .lb .go{height:88px;font-size:23px}.lab .rd .fc{display:flex;align-items:center;gap:8px;margin-top:12px}.lab .rd .fc[hidden]{display:none}.lab .rd .fc span{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lab .rd .fc .btn{height:48px;padding:0 18px;font-size:16px}.lab .rd .no{width:100%;height:48px;margin-top:8px;font-size:16px}
+.lab .rec{position:relative;overflow:hidden;isolation:isolate;background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--fg);transition:color .25s,background-color .25s,box-shadow .25s}.lab .rec::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fg);transform:scaleX(0);transform-origin:0 50%}
+.lab .rec.done{background:var(--surface-2);color:var(--faint);box-shadow:none}.lab .rec.done:not(.still){animation:recTone .85s both}.lab .rec.done:not(.still)::before{animation:recFill .85s cubic-bezier(.25,.8,.3,1) both}.lab .rec[hidden]{display:none}
+@keyframes recFill{0%{transform:scaleX(0);opacity:1}45%,65%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}@keyframes recTone{0%{color:var(--fg);background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg)}22%,65%{color:var(--surface);background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg)}100%{color:var(--faint);background:var(--surface-2);box-shadow:inset 0 0 0 1.5px transparent}}
+.lab .ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--muted)}
 .lab:has(.rd) .lf,.lab:has(.rd) textarea{display:none}
 .lab .wk{background:var(--surface);border-radius:14px;padding:4px 14px}.lab .wk>div{display:flex;align-items:center;gap:8px;min-height:56px}.lab .wk>div+div{border-top:1px solid var(--line)}.lab .wk span{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.35}.lab .wk small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.lab .wk b{font:600 26px "Barlow Condensed",sans-serif}.lab .wk .btn{height:44px;padding:0 14px}.lab .wk .btn.sm{padding:0 10px;font-size:14px}
 .lab .lf{display:flex;align-items:center;gap:10px}.lab .lf span{flex:1;color:var(--muted);font-size:14px}.lab .lf .btn{height:44px}
 .lab textarea{height:120px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font-size:12px}
-@media(prefers-reduced-motion:reduce){.lab .tr,.lab .rl::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.lab .tr,.lab .rl::after,.lab .rec{transition:none}.lab .rec.done,.lab .rec.done::before{animation:none!important}}
 details.panel[open]>*+*{margin-top:12px}
 details summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--muted);list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:24px;line-height:1.2}
 details summary::-webkit-details-marker{display:none}
@@ -870,7 +874,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function hit(t){var b=t&&t.closest?t.closest("button,summary,select,a,input"):null;return b&&!b.disabled?b:null}
     // 漣漪：從手指的位置散開
     function ripple(b,x,y){
-      var q=b.getBoundingClientRect();if(!q.width||!b.animate)return;
+      var q=b.getBoundingClientRect();if(!q.width||!b.animate||b.matches(".rec"))return; // 記錄用的按鈕自己會填滿
       if(!x&&!y){x=q.left+q.width/2;y=q.top+q.height/2}
       var w=document.createElement("span"),c=document.createElement("i"),d=2*Math.hypot(Math.max(x-q.left,q.right-x),Math.max(y-q.top,q.bottom-y));
       var solid=b.matches(".btn:not(.ghost),[aria-pressed=true],html.lite .dn")&&!b.closest(".chips"),col=solid?"rgba(19,20,22,.3)":b.closest(".chips")?"rgba(255,255,255,.6)":"rgba(255,255,255,.2)";
@@ -2861,7 +2865,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     // 正在這一站、還沒關門的那一班
     function cur(d){var a=CAL.data.tr.filter(function(x){return x.l===log.l&&x.s===log.s&&x.z===d.z&&x.d===d.d&&!x.v}),c=a[a.length-1];return c&&c.h&&!c.cl&&now()-c.h<leaves(log.l,log.s,d.z)?c:null}
     function press(d,shut){
-      var t=now(),c=cur(d),m,k=shut?2:1;if(t-last<600)return;last=t;snap().d=d;
+      var t=now(),c=cur(d),m,k=shut?2:1;if(t-last<600)return;last=t;snap().d=d;if(shut){d.hd=t+STAY;d.op=!!c;setTimeout(function(){if(on&&!ride)draw()},STAY+20)}
       if(!shut&&c)CAL.data.tr.splice(CAL.data.tr.indexOf(c),1); // 重按開門：以這次為準
       log.tap.push([num(t),d.d,k].concat(projTrains(log.l,log.s,d.z,t).filter(function(x){return x.dest===d.d}).slice(0,2).map(function(y){return [num(y.fit),y.off?1:0]})));
       if(shut&&!c)m="關門 "+hms(t)+closed({l:log.l,s:log.s,z:d.z,d:d.d},t);
@@ -2872,8 +2876,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function said(d,m){rows.forEach(function(q){q.f.hidden=q!==d;q.u.hidden=!undo.length});txt(d.m,m);FX.pop(d.m)}
     function back(){
       var u=undo.pop();if(!u)return;CAL.data.tr=JSON.parse(u.tr);PINS=u.pins;log.tap.length=u.n;
-      if(ride){ride=JSON.parse(u.ride);if(!u.face)ride.hold=now()+60e3;keep();stored();rv.key="";txt(rv.m,"已復原");rv.u.hidden=!undo.length;FX.pop(rv.m);rideDraw();return}
-      stored();said(u.d,"已復原");render();draw();count();
+      if(ride){ride=JSON.parse(u.ride);rv.hd=rv.fh=0;if(!u.face)ride.hold=now()+60e3;keep();stored();rv.key="";txt(rv.m,"已復原");rv.u.hidden=!undo.length;FX.pop(rv.m);rideDraw();return}
+      u.d.hd=0;stored();said(u.d,"已復原");render();draw();count();
     }
     // 這一站往 z 的車：官方即時的先，沒有就用時刻表，跟首頁同一種算法
     function coming(z,t){var a=tt[z]||[];return (a.length?corrected(a,log.l,log.s,z,t):projTrains(log.l,log.s,z,t)).filter(function(x){return still(x,t)})}
@@ -2907,12 +2911,17 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         var sn=!!x&&seen(x,log.l),dr=x?doorAt(x,log.l,log.s):0,op=sn&&t>=dr;
         txt(d.n,!sn?"":op?"關門":doorWord(x,log.l,log.s));
         txt(d.b,!x?h?"每 "+hwText(h)+" 分":"—":sn?fmt(Math.max(0,Math.ceil(((op?x.till:dr)-t)/1e3))):x.at>t?"約 "+Math.max(1,Math.round((x.at-t)/60e3))+" 分":"要開了");
-        d.b.classList.toggle("zh",/[^\d:]/.test(d.b.textContent));
+        d.b.classList.toggle("zh",/[^\d:]/.test(d.b.textContent));full(d.go.o,cur(d)||t<d.hd&&d.op);full(d.go.c,t<d.hd);
       });
     }
-    // 開門、關門兩顆一直都在，只按其中一顆也可以
+    // 開門、關門兩顆一直都在，只按其中一顆也可以。空心＝可以按，灰色＝按完了；關門按完停一下才換下一站
+    var STAY=1100;
+    function full(b,v){
+      if(!!v===b.classList.contains("done"))return;
+      b.classList.toggle("still",!!v&&now()-last>1500);b.classList.toggle("done",!!v);b.disabled=!!v;b.setAttribute("aria-pressed",String(!!v)); // 不是剛按的（例如重開頁面）就直接是灰色，沒有動畫
+    }
     function pair(open,shut){
-      var g=mk("div","lb"),o={g:g,o:btn("go","開門",open),c:btn("go","關門",shut)};g.appendChild(o.o);g.appendChild(o.c);
+      var g=mk("div","lb"),o={g:g,o:btn("rec go","開門",open),c:btn("rec go","關門",shut)};g.appendChild(o.o);g.appendChild(o.c);
       return o;
     }
     // 一列：往哪裡、倒數、一顆按鈕、上車
@@ -2979,7 +2988,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function feet(){
       var box=$("labW"),l=ride?[]:walks();box.hidden=!l.length;box.textContent="";
       l.forEach(function(x){
-        var e=mk("div"),t=mk("span","",x.n),s=mk("small"),on=run&&run.k===x.k,b=btn(on?"":"ghost",on?"到月台了":"下車了");
+        var e=mk("div"),t=mk("span","",x.n),s=mk("small"),on=run&&run.k===x.k,b=btn("rec",on?"到月台了":"下車了");
         e.appendChild(dot(x.a));e.appendChild(dot(x.b));e.appendChild(t);t.appendChild(s);
         s.textContent=wmsg[x.k]||"轉乘走路 "+fmt(xferBase(x.n,x.a,x.i,x.b,x.j))+"・"+SRC_LABEL[xferSrc(x.n,x.a,x.i,x.b,x.j)];
         if(on){
@@ -3054,13 +3063,13 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       a.forEach(function(x){if(!b||g(x)<g(b))b=x});return b&&g(b)<100e3?b.dest:termToward(ride.l,o.s,o.z);
     }
     function facePress(shut){
-      var t=now(),o=shut&&ride.fo&&t-ride.fo.t<120e3?ride.fo:facing(t),m,c;if(t-last<600||!o.z)return;last=t;snap().face=1;ride.fo=shut?null:{s:o.s,z:o.z,t:t};
+      var t=now(),o=shut&&ride.fo&&t-ride.fo.t<120e3?ride.fo:facing(t),m,c;if(t-last<600||!o.z)return;last=t;snap().face=1;if(shut){rv.fh=t+STAY;rv.fw=!!ride.fo;setTimeout(function(){if(on&&ride)rideDraw()},STAY+20)}ride.fo=shut?null:{s:o.s,z:o.z,t:t};
       var d=faceDest(o,t,shut);
       if(shut)c=CAL.data.tr.filter(function(x){return x.l===ride.l&&x.s===o.s&&x.z===o.z&&!x.v&&x.h&&!x.cl&&t-x.h<leaves(ride.l,o.s,o.z)}).pop();
       log.tap.push([num(t),o.s,shut?4:3,c?c.d:d].concat(projTrains(ride.l,o.s,o.z,t).slice(0,2).map(function(y){return [num(y.fit),y.off?1:0]})));
       if(c){c.cl=c.u=t;m="・門開了 "+Math.round((t-c.st)/1e3)+" 秒";PINS.forEach(function(p){if(p.l===c.l&&p.s===c.s&&p.d===c.d&&p.at===c.h)p.till=t})}
       else{c={l:ride.l,s:o.s,z:o.z,d:d};m=shut?closed(c,t):opened(c,t)}
-      ride.u=t;keep();var ok=stored();rv.u.hidden=false;txt(rv.m,ok?stName(ride.l,o.s)+"對向"+(shut?"關門":"開門")+m:FULL);FX.pop(rv.m);
+      ride.u=t;keep();var ok=stored();rv.u.hidden=false;txt(rv.m,ok?stName(ride.l,o.s)+"對向"+(shut?"關門":"開門")+m:FULL);FX.pop(rv.m);rideDraw();
     }
     // 按鈕上的小字：哪一站
     function sub(b,x){var e=b.querySelector("small");if(!e){e=mk("small");b.insertBefore(e,b.firstChild)}txt(e,x)}
@@ -3071,7 +3080,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       rv.n=mk("h2");rv.s=mk("small");rv.k=mk("div","rl");rv.k.style.setProperty("--c",LINES[ride.l].color);rv.c=mk("div","tr");rv.c.innerHTML=CAR;rv.k.appendChild(rv.c);rv.w=mk("div","tw");rv.w.appendChild(rv.k);rv.go=pair(function(){ridePress(0)},function(){ridePress(1)});
       rv.m=mk("span");rv.m.setAttribute("role","status");rv.u=btn("ghost","復原",back);rv.u.hidden=true;f.appendChild(rv.m);f.appendChild(rv.u);
       rv.no=btn("ghost no","我沒上車，回"+stName(ride.l,ride.q[0])+"月台",notOn);
-      rv.f=mk("div","fc");rv.fn=mk("span");[rv.fn,btn("ghost","開門",function(){facePress(0)}),btn("ghost","關門",function(){facePress(1)})].forEach(function(y,k){if(k)y.setAttribute("aria-label","對向車"+y.textContent);rv.f.appendChild(y)});
+      rv.f=mk("div","fc");rv.fn=mk("span");rv.fo=btn("rec","開門",function(){facePress(0)});rv.fc=btn("rec","關門",function(){facePress(1)});[rv.fn,rv.fo,rv.fc].forEach(function(y,k){if(k)y.setAttribute("aria-label","對向車"+y.textContent);rv.f.appendChild(y)});
       [h,rv.n,rv.s,rv.w,rv.go.g,rv.f,rv.no,f].forEach(function(y){e.appendChild(y)});box.appendChild(e);rideDraw();
     }
     function rideDraw(){
@@ -3089,8 +3098,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       txt(rv.s,end?"終點站":arr?"應該開門了":stop?"停靠中・下一站 "+N(i):"約 "+fmt(Math.max(1,Math.ceil((b+io-t)/1e3)))+" 後開門");
       // 沒真的上車的話隨時可以回月台；跟車按過兩站以上就是真的在車上，不用再問
       rv.no.hidden=Object.keys(ride.got).filter(function(k){return k!==q[0]&&ride.got[k]}).length>1;
-      var sp=spot(t);rv.go.o.disabled=end||sp<i;rv.go.c.disabled=end||shutAt(t)<0;sub(rv.go.o,N(sp));sub(rv.go.c,N(sp));
-      var fa=facing(t);rv.f.hidden=!fa.z;txt(rv.fn,"對向");
+      var hd=t<rv.hd,sp=hd?rv.hk:spot(t);rv.go.o.disabled=end||hd||sp<i;rv.go.c.disabled=hd;rv.go.c.hidden=!q[sp+1];sub(rv.go.o,N(sp));sub(rv.go.c,N(sp));full(rv.go.o,sp<i);full(rv.go.c,hd);
+      var fa=facing(t);rv.f.hidden=!fa.z;txt(rv.fn,"對向");full(rv.fo,ride.fo&&t-ride.fo.t<120e3||t<rv.fh&&rv.fw);full(rv.fc,t<rv.fh);
       if(fa.z)projTrains(ride.l,fa.s,fa.z,t).forEach(function(x){if(Math.abs(x.at-t)<45e3)was[ride.l+fa.s+fa.z+x.dest]={x:x,t:t}});
       // 三站由左往右：剛離開的（或停著的）、下一站、再下一站；快到終點就停在最後三站
       var s=Math.max(0,Math.min(i-1,q.length-3)),key=s+"/"+i+"/"+q.map(function(z){return ride.got[z]?1:0}).join("");
@@ -3126,9 +3135,10 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     var CAR='<svg viewBox="0 0 78 41" role="img" aria-label="你在這班車上"><path d="M11 0H47Q78 0 78 29V32Q78 41 69 41H11Q0 41 0 30V11Q0 0 11 0z" fill="var(--c)"/></svg>';
     function keep(){lsSet("mrt-ride",ride)}
     function ridePress(shut){
-      var t=now(),q=ride.q,i=ride.i,m,c;var k=shut?shutAt(t):0;if(t-last<600||k<0||i>=q.length&&!shut)return;last=t;snap();
+      var t=now(),q=ride.q,i=ride.i,m,c;var k=shut?shutAt(t):0;if(shut&&k<0&&q[i+1]&&t-(ride.sc||0)>15e3)k=i; // 比推算的早到，也照按的算
+      if(t-last<600||k<0||i>=q.length&&!shut)return;last=t;snap();if(shut){rv.hd=t+STAY;rv.hk=k;setTimeout(function(){if(on&&ride)rideDraw()},STAY+20)}
       if(shut&&(k===i||!ride.got[q[k]])){ // 沒按開門，只有關門
-        if(k===i){ride.est[q[i]]=eta(t);ride.got[q[i]]=0;ride.i++}
+        if(k===i){ride.est[q[i]]=Math.min(eta(t),t-30e3);ride.got[q[i]]=0;ride.i++}
         c={v:ride.v,l:ride.l,s:q[k],z:q[k+1],d:ride.d};m=stName(ride.l,q[k])+"關門"+closed(c,t);ride.shut=1;ride.sc=t;log.tap.push([num(t),q[k],2]);
       }else if(shut){
         var id=q[i-1];c=CAL.data.tr.filter(function(x){return x.v===ride.v&&x.s===id}).pop();if(c)c.cl=t;ride.shut=1;ride.sc=t;log.tap.push([num(t),id,2]);m=stName(ride.l,id)+"關門・門開了 "+Math.round((t-(c&&c.st||ride.got[id]))/1e3)+" 秒";
