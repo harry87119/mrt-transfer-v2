@@ -1001,7 +1001,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       sign:function(el,name,line,col,mid,dir){
         var pn=el.lastElementChild,b=pn.querySelector("b"),t=pn.querySelector("span"),was=b.textContent,wl=t.textContent,wc=el.style.getPropertyValue("--c");
         if(was===name&&wl===line&&el._c===col)return;
-        var fit=function(v){return v.length>5?(115/v.length).toFixed(1)+"px":""},H=60;
+        var W=el.clientWidth>220?el.clientWidth-30:115,fit=function(v){return v.length>5&&W/v.length<21?(W/v.length).toFixed(1)+"px":""},H=60;
         b.textContent=name;t.textContent=line;b.style.fontSize=fit(name);el._c=col;el.style.setProperty("--c",col||"transparent");
         if(el._fx){el._fx.cancel();el._fx=null}
         if(el._cl){el._cl.remove();el._cl=null}
@@ -1468,6 +1468,20 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     rows.forEach(function(r){if(r.L&&r.h.length)(R.freq[r.L]=R.freq[r.L]||[]).push(r)});
   }
   // headway range {min,max} in minutes for `line` right now, or null
+  // 早上尖峰每一站比官方的停站加行駛多幾秒，「起>迄」，* 是從起點站開出來。拿 2026-12-29 和 12-30（平日 07:50～08:35）整條線的
+  // 官方紀錄追同一班車算的：一天學、另一天驗，30 秒內 2～5 站 66→74%、6 站以上 47→58%；套到下午、晚上沒有比較準，所以只有早上用
+  var RUN_AM={"R":{"02>03":-4,"03>02":-5,"03>04":4,"04>03":-2,"04>05":-8,"05>04":0,"05>06":16,"05>06*":28,"06>05":-6,"06>07":-10,"07>06":15,"07>08":-4,"08>07":9,"08>09":11,"09>08":0,"09>10":0,"10>09":14,"10>11":21,"11>10":23,"11>12":7,"12>11":7,"12>13":-3,"13>12":21,"13>14":8,"14>13":21,"14>15":6,"15>14":12,"15>16":4,"16>15":24,"16>17":-3,"17>16":17,"17>18":4,"18>17":-6,"18>19":4,"19>18":18,"19>20":8,"20>19":0,"20>21":-5,"21>20":13,"21>22":-2,"22>21":21,"22>23":7,"23>22":20,"23>24":-2,"24>23":4,"24>25":5,"25>24":11,"25>26":9,"26>25":5,"26>27":10,"27>26":13,"28>27*":-3},"G":{"01>02*":-31,"02>03":8,"03>02":13,"03>04":16,"04>03":6,"04>05":2,"05>04":4,"05>06":2,"06>05":-8,"06>07":-13,"07>06":-7,"07>08":9,"08>07":1,"08>09*":26,"09>08":0,"09>10":5,"10>09":-3,"10>11":14,"11>10":5,"11>12":6,"12>11":3,"12>13":13,"13>12":4,"13>14":-5,"14>13":-2,"14>15":19,"15>14":-4,"15>16":6,"16>15":-7,"16>17":11,"17>16":-5,"17>18":-3,"18>17":3,"19>18*":-3},"O":{"01>02*":13,"02>03":5,"03>02":-2,"03>04":18,"04>03":-10,"04>05":8,"05>04":-25,"05>06":-30,"06>05":-32,"06>07":-7,"07>06":-11,"07>08":-1,"08>07":17,"08>09":11,"09>08":10,"09>10":-4,"10>09":-2,"10>11":5,"11>10":13,"11>12":-19,"12>11":20,"12>13":7,"12>50":-1,"13>12":10,"13>14":-5,"14>13":10,"14>15":-1,"15>14":10,"15>16":-4,"16>15":-2,"16>17":-13,"17>16":2,"17>18":-2,"18>17":0,"18>19":-16,"19>18":5,"19>20":-2,"20>19":-9,"21>20*":-20,"50>12":5,"50>51":-6,"51>50":-5,"51>52":7,"52>51":9,"52>53":5,"53>52":3,"54>53*":5},"BL":{"01>02*":-11,"02>03":-1,"03>02":3,"03>04":11,"04>03":-1,"04>05":16,"05>04":11,"05>06*":22,"06>05":12,"06>07":15,"07>06":-11,"07>08":7,"08>07":-2,"08>09":16,"09>08":-5,"09>10":17,"10>09":2,"10>11":13,"11>10":-14,"11>12":-3,"12>11":2,"12>13":20,"13>12":3,"13>14":2,"14>13":1,"14>15":1,"15>14":-5,"15>16":19,"16>15":-3,"16>17":4,"17>16":-7,"17>18":4,"18>17":4,"18>19":9,"19>18":2,"19>20":5,"20>19":-5,"20>21":-6,"21>20":1,"21>22":2,"22>21":-4,"23>22*":4}};
+  function runTab(line,ms){var h=RUN_AM[line]&&((ms+8*3600e3)%86400e3)<12*3600e3?headwayAt(line,ms):null;return h&&h.max<=6?RUN_AM[line]:null}
+  // 往 dest 的車從 a 到 b，照上面的表總共多幾秒；不是早上尖峰就是 null
+  function runMore(line,a,b,dest,ms){
+    var T=runTab(line,ms),v=null;if(!T)return null;
+    routesOf(line).some(function(r){
+      var i=idx(r,a),j=idx(r,b),k=idxName(r,dest),d=i<j?1:-1,x,y;if(i<0||j<0||k<0||i===j||(d>0?k<j:k>j))return false;
+      for(v=0;i!==j;i+=d){x=r.st[i].id.slice(line.length)+">"+r.st[i+d].id.slice(line.length);y=v===0&&r.st[i].id===a&&startsFor(line,a,dest)?T[x+"*"]:T[x];if(y==null)y=T[x];v+=y==null?CAL.hop(line):y}
+      return true;
+    });
+    return v;
+  }
   function headway(line){return headwayAt(line,now())}
   function headwayAt(line,ms){
     var sec=Math.floor(((ms+8*3600e3)%86400e3)/1000);if(sec<4*3600)sec+=86400;var out=null;
@@ -1581,7 +1595,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     if(a===b)return {d:0,h:0};
     var up=validTerm(line,a,b,dest);if(!up&&!validTerm(line,b,a,dest))return null;
     var f=up?a:b,g=up?b:a,h=hops(line,f,g),v=((startsFor(line,f,dest)?0:stopAt(line,f,g))+legSec(line,f,g,h).sec)*1000;
-    return {d:up?v:-v,h:h};
+    return {d:up?v:-v,h:h,f:f,g:g};
   }
   // [到站推算開始
   // obs：[{id, su:官方時間（毫秒）, est:分鐘, d:從那站到這站要幾毫秒, h:隔幾站}]，都往同一個終點；more：每站多幾秒。
@@ -1642,15 +1656,17 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     var a=R.obs[line]||[];if(!a.length)return [];
     var k=line+target+toward,c=fitMemo[k];
     if(!c||c.n!==R.obsN){
-      var by={},out=[],top=0,ex={},multi=opOf(line)!=="TRTC"; // 機捷一站會列好幾班
+      var by={},out=[],top=0,ex={},multi=opOf(line)!=="TRTC",tab=runTab(line,t),ms={}; // 機捷一站會列好幾班
       a.forEach(function(o){top=Math.max(top,o.su)});
       a.forEach(function(o){
         if(o.su<top-OBS_FIT||!validTerm(line,target,toward,o.dest))return;
-        var g=obsGap(line,o.id,target,o.dest);if(g)(by[o.dest]=by[o.dest]||[]).push({id:multi?o.id+o.est:o.id,su:o.su,est:o.est,d:g.d,h:g.h});
+        var g=obsGap(line,o.id,target,o.dest);if(!g)return;
+        if(tab&&g.h){var q=o.id+o.dest;if(ms[q]==null)ms[q]=runMore(line,g.f,g.g,o.dest,t)*1e3;g.d+=g.d<0?-ms[q]:ms[q]}
+        (by[o.dest]=by[o.dest]||[]).push({id:multi?o.id+o.est:o.id,su:o.su,est:o.est,d:g.d,h:g.h});
       });
       Object.keys(by).forEach(function(z){
         var st=startsFor(line,target,z),lead=st?CAL.lead0(line)*1e3:CAL.lead(line,target,sideOf(line,target,toward));
-        (line==="BR"?fitSnap(by[z],CAL.hop(line)):fitTrains(by[z],CAL.hop(line),line==="R"?4:2)).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
+        (line==="BR"?fitSnap(by[z],CAL.hop(line)):fitTrains(by[z],tab?0:CAL.hop(line),line==="R"?4:2)).forEach(function(x){var at=x.at-lead,y={at:at,sched:at,dest:z,till:at+(st?lead:stayOf(line,target,toward)),fit:x.at};y[x.own?"off":"proj"]=true;out.push(y)});
       });
       if(!multi)Object.keys(by).forEach(function(z){ex[z]=gapsOf(line,target,by[z])});
       c=fitMemo[k]={n:R.obsN,ex:ex,v:out.sort(function(x,y){return x.at-y.at})};
@@ -2087,6 +2103,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
   // 2026-12-29 早上、下午各錄 40 分鐘來比（所有站對）：30 秒內從 53%、61% 變成 63%、70%，六站以上從 39%、58% 變成 46%、62%
   function rideMs(x,lg){
     var g=lg.a!==lg.b?obsGap(lg.line,lg.a,lg.b,x.dest):null,o=PAIR[lg.id],m=o&&o.m[x.dest],n=0,v=0;if(!g||g.d<=0)return 0;
+    var am=runMore(lg.line,lg.a,lg.b,x.dest,x.at);if(am!=null)return g.d+am*1e3;
     var d=g.d+g.h*CAL.hop(lg.line)*1e3,w=headwayAt(lg.line,x.at),pk=w&&w.max<=6?g.h*PEAK_HOP:0; // 班距 6 分以內就是尖峰
     if(m)Object.keys(m).forEach(function(k){if(k!=="d"&&Math.abs(k-x.sched)<=2400e3){n++;v+=m[k]-k}});
     return pk+(n<3?d:g.h>5?v/n:(v/n+d)/2);
@@ -2860,7 +2877,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     // 只有關門：找應該在這時候離開的那班
     function closed(c,t){
       var w=gone(c.l,c.s,c.z,c.d,t),a=mine(c.l,c.s,c.z,c.d,t),x,m="";if(w)a.push(Object.assign({},w.x,{gone:!a.some(function(y){return Math.abs(y.base-w.x.base)<45e3})}));
-      x=a.filter(function(y){return y.at<t+20e3&&Math.abs(y.till-t)<75e3}).sort(function(m,n){return Math.abs(m.till-t)-Math.abs(n.till-t)})[0];
+      x=a.filter(function(y){return y.at<t+20e3&&Math.abs(y.till-t)<(startsFor(c.l,c.s,c.d)?120e3:75e3)}).sort(function(m,n){return Math.abs(m.till-t)-Math.abs(n.till-t)})[0];
       c.cl=c.u=t;c.pk=peakNow(c.l)?1:0;CAL.data.tr.push(c);if(!x)return "・對不到班次";
       if(startsFor(c.l,c.s,c.d)){c.sd=m=Math.round((t-x.till)/1e3);return m?"・比倒數"+sec(m,"晚","早"):"・跟倒數一樣"} // 起點站數的是開車
       c.b=stay0(c.l,c.s,c.z)/1e3;c.f=x.fit;var v=Math.round((t-x.till)/1e3);m=v?"・比預估"+sec(v,"晚","早"):"・跟預估一樣";if(!x.gone)pin(c,x,Math.min(x.base,t-15e3),t);return m;
@@ -2980,7 +2997,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         box.appendChild(b);
       });
       var g=mk("optgroup");g.label=LINES[L].name;R.perLine[L].forEach(function(x){var o=mk("option","",x.name);o.value=x.id;g.appendChild(o)});sel.appendChild(g);sel.value=log.s;
-      FX.sign($("labI"),n,LINES[L].name+"月台",LINES[L].color,between(L,n),1);
+      FX.sign($("labI"),n+"月台",LINES[L].name,LINES[L].color,between(L,n).map(function(v){return v+"月台"}),1);
     }
     // 走路計時：這趟會轉乘的地方。下車開始算，到下一條線的月台再按一次
     var run=lsGet("mrt-walk-run",null),wmsg={};if(run&&now()-run.t>1800e3)run=null;
@@ -3045,11 +3062,11 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     function legOf(a,b){return stopAt(ride.l,a,b)+legSec(ride.l,a,b,1).sec}
     function atOf(i){var id=ride.q[i];return ride.got[id]||ride.est[id]}
     // 每站比官方多幾秒，尖峰再多一點
-    function hopOf(){return CAL.hop(ride.l)+(peakNow(ride.l)?PEAK_HOP/1e3:0)}
+    function hopOf(a,b){var v=runMore(ride.l,a,b,ride.d,now());return v!=null?v:CAL.hop(ride.l)+(peakNow(ride.l)?PEAK_HOP/1e3:0)}
     // 下一站什麼時候到：上一站沒按就看即時資料。有按就用行駛時間，官方只能往前後拉三成、最多十五秒：
     // 四段紀錄裡，官方說晚 30 秒以上時，實際中位只晚 4 到 11 秒。時間過了官方還說要 45 秒以上，才當作車被擋住
     function eta(t){
-      var q=ride.q,i=ride.i,b=atOf(i-1)+(legOf(q[i-1],q[i])+hopOf())*1e3,x=q[i+1]?projTrains(ride.l,q[i],q[i+1],t).filter(function(y){return y.dest===ride.d&&Math.abs(y.at-b)<90e3}).sort(function(m,n){return Math.abs(m.at-b)-Math.abs(n.at-b)})[0]:null;
+      var q=ride.q,i=ride.i,b=atOf(i-1)+(legOf(q[i-1],q[i])+hopOf(q[i-1],q[i]))*1e3,x=q[i+1]?projTrains(ride.l,q[i],q[i+1],t).filter(function(y){return y.dest===ride.d&&Math.abs(y.at-b)<90e3}).sort(function(m,n){return Math.abs(m.at-b)-Math.abs(n.at-b)})[0]:null;
       if(!x||!ride.got[q[i-1]])return x?x.at:b;
       b+=Math.max(-15e3,Math.min(15e3,(x.at-b)*.3));return t>b&&x.at-b>45e3?x.at:b;
     }
@@ -3130,7 +3147,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         rv.s0=s;
       }
       var T=b;rv.t.forEach(function(o){if(o.j<i)txt(o.b,clock(atOf(o.j)+io))});
-      for(var g=i;g<Math.min(q.length,s+4);g++){if(g>i)T+=(legOf(q[g-1],q[g])+hopOf())*1e3;rv.t.forEach(function(o){if(o.j===g)txt(o.b,"約 "+clock(T+io))})}
+      for(var g=i;g<Math.min(q.length,s+4);g++){if(g>i)T+=(legOf(q[g-1],q[g])+hopOf(q[g-1],q[g]))*1e3;rv.t.forEach(function(o){if(o.j===g)txt(o.b,"約 "+clock(T+io))})}
       // 車的位置：停站時在站上，開了以後照時間往下一站移
       var go=A+Math.min((b-A)*.5,stayOf(ride.l,q[i-1],q[i]||q[i-2]||"")),pos=end?0:arr?1:stop?0:Math.max(.1,Math.min(.94,(t-go)/Math.max(1,b+io-go)));
       rv.k.style.setProperty("--p",(i-1-s+pos).toFixed(3));
