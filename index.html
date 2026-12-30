@@ -263,13 +263,13 @@ details.panel{display:block}
 .lab .tw{overflow:hidden;margin:8px -14px 14px}.lab .rl{position:relative;height:158px}
 .lab .rl::before,.lab .rl::after{content:"";position:absolute;top:75px;height:6px;border-radius:3px;left:calc(var(--a)*33.333%);background:var(--c);opacity:.28;right:calc((3 - var(--z))*33.333%)}.lab .rl::after{opacity:1;right:auto;width:calc((var(--p) + .5 - var(--a))*33.333%);transition:width .6s linear}
 .lab .st{position:absolute;top:0;width:33.333%;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:70px}
-.lab .st>i{width:16px;height:16px;box-sizing:border-box;background:var(--surface);border:4px solid var(--c);z-index:1}.lab .st>span{font-size:16px;line-height:1.25;margin-top:7px;padding:0 3px}.lab .st.now>span{font-weight:600}.lab .st>small{font:500 16px/1.4 "Barlow Condensed","Noto Serif TC",sans-serif;color:var(--muted)}.lab .st.ok>small{color:var(--fg)}.lab .st.ok>small::after{content:" ✓"}
+.lab .st>i{width:16px;height:16px;background:var(--c);z-index:1}.lab .st>span{font-size:16px;line-height:1.25;margin-top:7px;padding:0 3px}.lab .st.now>span{font-weight:600}.lab .st>small{font:500 16px/1.4 "Barlow Condensed","Noto Serif TC",sans-serif;color:var(--muted)}.lab .st.ok>small{color:var(--fg)}.lab .st.ok>small::after{content:" ✓"}
 .lab .st em{display:inline-flex;gap:3px;margin-left:4px;vertical-align:2px}.lab .st em i{width:7px;height:7px}.lab .st>u{position:absolute;top:45px;left:calc(50% - 3px);text-decoration:none;line-height:0}
 .lab .tr{position:absolute;left:0;top:0;width:100%;height:80px;transform:translateX(calc(var(--p)*33.333%));transition:transform .6s linear;pointer-events:none;z-index:2}.lab .tr svg{position:absolute;left:16.667%;bottom:12px;width:min(28vw,112px);height:auto;transform:translateX(-50%);overflow:visible}
-.lab .dl,.lab .dr{transition:transform .45s cubic-bezier(.3,.7,.2,1)}.lab .dk{opacity:0;transition:opacity .45s}.lab .door .dk{opacity:.45}.lab .door .dl{transform:translateX(-5.500px)}.lab .door .dr{transform:translateX(5.500px)}.lab .puff{opacity:0}
+.lab .dl,.lab .dr{transition:transform .45s cubic-bezier(.3,.7,.2,1)}.lab .win{fill:#000;opacity:.34}.lab .dk{fill:#000;opacity:0;transition:opacity .45s}.lab .door .dk{opacity:.62}@supports(color:color-mix(in srgb,red,blue)){.lab .win{fill:color-mix(in srgb,var(--c) 66%,#000);opacity:1}.lab .dk{fill:color-mix(in srgb,var(--c) 34%,#000)}.lab .door .dk{opacity:1}}.lab .door .dl{transform:translateX(-5.500px)}.lab .door .dr{transform:translateX(5.500px)}.lab .puff{opacity:0}
 .lab .run .bob{animation:labBob .5s ease-in-out infinite alternate}.lab .in .bob{animation:labBob 1s ease-in-out infinite alternate}
 .lab .run .puff{opacity:1}.lab .run .puff rect{animation:labPuff 1s ease-out infinite}.lab .run .puff rect:nth-child(2){animation-delay:.35s}
-@keyframes labBob{to{transform:translateY(-2px)}}@keyframes labPuff{from{transform:translateX(8px);opacity:.6}to{transform:translateX(-8px);opacity:0}}
+@keyframes labBob{to{transform:translateY(-2px)}}@keyframes labPuff{from{transform:translateX(8px);opacity:1}to{transform:translateX(-8px);opacity:0}}
 .lab .rd .lb .go{height:88px;font-size:23px}.lab .rd .no{width:100%;height:48px;margin-top:8px;font-size:16px}.lab .rd .go:disabled{background:var(--surface-2);color:var(--faint)}
 .lab:has(.rd) .lf,.lab:has(.rd) textarea{display:none}
 .lab .wk{background:var(--surface);border-radius:14px;padding:4px 14px}.lab .wk>div{display:flex;align-items:center;gap:8px;min-height:56px}.lab .wk>div+div{border-top:1px solid var(--line)}.lab .wk span{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.35}.lab .wk small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.lab .wk b{font:600 26px "Barlow Condensed",sans-serif}.lab .wk .btn{height:44px;padding:0 14px}.lab .wk .btn.sm{padding:0 10px;font-size:14px}
@@ -3103,10 +3103,10 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       e.appendChild(mk("i"));e.appendChild(h);Object.keys(ids).forEach(function(k){if(k!==ride.l&&LINES[k]&&!isRail(k))d.appendChild(dot(k))});if(d.firstChild)h.appendChild(d);e.appendChild(b);
       box.insertBefore(e,rv.c);rv.t.push({j:j,b:b});
     }
-    // 小電車圖示：整塊填滿，只用深淺色塊分窗戶和車門，沒有臉、沒有輪子。停站的時候門打開
+    // 小電車圖示：整塊填滿，窗戶和車門是同一個顏色加深的實心色塊，不留白，沒有臉、沒有輪子。停站的時候門打開
     var CAR='<svg viewBox="0 0 92 46" role="img" aria-label="你在這班車上"><g class="puff" fill="var(--c)"><rect x="-6" y="18" width="12" height="3.500" rx="1.750"/><rect x="-10" y="28" width="16" height="3.500" rx="1.750"/></g><g class="bob"><path d="M21 4H63Q88 4 88 30V35Q88 45 78 45H21Q10 45 10 34V15Q10 4 21 4z" fill="var(--c)"/>'
-      +'<g fill="#fff" opacity=".42"><rect x="16" y="13" width="13" height="14" rx="4"/><path d="M62 13H64Q77 13 79.500 23Q80.500 27 76.500 27H62Q58 27 58 23V17Q58 13 62 13z"/></g>'
-      +'<rect class="dk" x="35.500" y="13" width="16" height="32" rx="3" fill="#000"/><g fill="#fff" opacity=".7"><rect class="dl" x="35.500" y="13" width="7.600" height="32" rx="2.500"/><rect class="dr" x="43.900" y="13" width="7.600" height="32" rx="2.500"/></g></g></svg>';
+      +'<g class="win"><rect x="16" y="13" width="13" height="14" rx="4"/><path d="M62 13H64Q77 13 79.500 23Q80.500 27 76.500 27H62Q58 27 58 23V17Q58 13 62 13z"/></g>'
+      +'<rect class="dk" x="35.500" y="13" width="16" height="32" rx="3"/><g class="win"><rect class="dl" x="35.500" y="13" width="7.300" height="32" rx="2.500"/><rect class="dr" x="44.200" y="13" width="7.300" height="32" rx="2.500"/></g></g></svg>';
     function keep(){lsSet("mrt-ride",ride)}
     function ridePress(shut){
       var t=now(),q=ride.q,i=ride.i,m,c;var k=shut?shutAt(t):0;if(t-last<600||k<0||i>=q.length&&!shut)return;last=t;snap();
