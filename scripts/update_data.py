@@ -5,6 +5,7 @@ Writes into data/:
   tymc.json      Taoyuan Metro official timetable (www.tymetro.com.tw), train type of every departure
   holidays.json  Government office calendar (行政院人事行政總處, via data.gov.tw dataset 14718)
   tdx/*.json, tt/*.json, fl/*.json   TDX static data, only when TDX_CLIENT_ID / TDX_CLIENT_SECRET are set
+  notice.json    special operation (all-night trains, extended hours, suspensions) picked from the operators' news (TDX, same secrets)
   rail.json      TRA and THSR trains that call at two or more of the transfer stations (TDX, same secrets)
   meta.json      when each part was refreshed
 Each part is independent: a failure keeps the previous file.
@@ -255,12 +256,28 @@ def update_rail():
     write("rail.json", {"source": "交通部TDX平臺 台鐵、高鐵每日時刻表", "days": dict(sorted(days.items()))})
 
 
+# ---------- special operation notices ----------
+def update_news():
+    import notice
+    api, feeds = tdx_api(), {}
+    for op in notice.OPS:
+        try:
+            feeds[op] = api(f"/v2/Rail/Metro/News/{op}")["Newses"]
+        except Exception as e:  # noqa: BLE001
+            print(f"  News/{op}: {e}", file=sys.stderr)
+    if not feeds:
+        raise RuntimeError("news: nothing fetched")
+    out = notice.pick(feeds, datetime.now(TW).date(), read("notice.json", None))
+    print("notice: " + (", ".join(f"{i['op']} {i['what']} {i['days'][0]}" for i in out["items"]) or "none"))
+    write("notice.json", out)
+
+
 def main():
     meta = read("meta.json", {})
     now = datetime.now(TW).isoformat(timespec="seconds")
     jobs = [("tymc", update_tymc), ("holidays", update_holidays)]
     if os.environ.get("TDX_CLIENT_ID") and os.environ.get("TDX_CLIENT_SECRET"):
-        jobs += [("tdx", update_tdx), ("rail", update_rail)]
+        jobs += [("tdx", update_tdx), ("rail", update_rail), ("news", update_news)]
     else:
         print("TDX secrets not set; skipping TDX part")
     only = os.environ.get("ONLY")
@@ -269,7 +286,8 @@ def main():
             continue
         try:
             fn()
-            meta[key] = now
+            if key != "news":  # runs several times a day; no time stamp, so nothing is committed when nothing changed
+                meta[key] = now
         except Exception as e:  # noqa: BLE001
             print(f"{key} FAILED: {e}", file=sys.stderr)
     write("meta.json", meta)
