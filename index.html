@@ -296,6 +296,7 @@ a{color:var(--focus)}
 /* 點擊動畫：漣漪畫在獨立的一層，列表重畫也不會中斷 */
 button,summary,select,a,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fx{position:absolute;overflow:hidden;pointer-events:none;z-index:60}.fx i{position:absolute;border-radius:50%}
+.src{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-radius:14px;background:rgba(19,20,22,.85)}.src p{margin:0;font-size:12px;line-height:1.6;color:var(--muted)}.src a{color:inherit}.src img{height:18px;vertical-align:middle;margin-right:6px;background:#fff;border-radius:4px;padding:2px 4px}
 details.panel>summary{margin:-16px;padding:16px;min-height:0;border-radius:14px}
 details.closing summary::after{transform:translateY(-2px) rotate(45deg)}
 .verdict,.nexts{transition:opacity .18s}.verdict.wait,.nexts.wait{opacity:.4}
@@ -303,8 +304,8 @@ details.closing summary::after{transform:translateY(-2px) rotate(45deg)}
 .end b,.end span{display:block}
 /* station names sit on a roller blind, like the destination signs on older Japanese trains */
 .sign{position:relative;height:60px;margin-top:3px;border-radius:7px;overflow:hidden;background:var(--cloth);text-align:center;--c:transparent}
-.sign::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(rgba(0,0,0,var(--sh)),transparent 24%,transparent 78%,rgba(0,0,0,var(--sh)));box-shadow:inset 0 0 0 1px var(--line)}
-.sign .pn{position:relative;height:60px;padding:6px 6px 0;box-sizing:border-box;border-bottom:4px solid var(--c)}.sign .pn b{white-space:nowrap;line-height:28px}.sign .pn span{line-height:17px;white-space:nowrap}
+.sign::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(rgba(0,0,0,var(--sh)),transparent 24%,transparent 78%,rgba(0,0,0,var(--sh)));box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 1px var(--line);transition:box-shadow .3s}
+.sign .pn{position:relative;height:60px;padding:7px 6px 0;box-sizing:border-box}.sign .pn b{white-space:nowrap;line-height:28px}.sign .pn span{line-height:17px;white-space:nowrap}
 .sign .cloth{position:absolute;left:0;right:0;top:0;background:var(--cloth);will-change:transform}
 .end small{padding:0 4px}.end,.nx{-webkit-user-select:none;user-select:none}
 input[type=text],input[type=password]{transition:border-color .2s,box-shadow .2s}input[type=text]:focus,input[type=password]:focus{border-color:var(--fg);box-shadow:0 0 0 3px rgba(240,239,236,.16);outline:0}
@@ -333,7 +334,7 @@ html.lite .dn{color:#5b6472}
 html.lite{--bg:#f1f1ef;--surface:#fff;--surface-2:#e8e8e5;--fg:#1a1c1f;--muted:#565a60;--faint:#7b7f86;--line:#d9d9d5;--glass:rgba(255,255,255,.95);--chip:#dededa;--cloth:#f4f4f1;--sh:.13}
 html.lite{--ok:#2b8250;--warn:#8f6400;--bad:#c23f38} /* 白底上的字用深一點的紅黃綠；色塊維持原本的亮度 */
 html.lite .bk.ok{background-color:#6cc08a}html.lite .bk.warn{background-color:#edc94c}html.lite .bk.bad{background-color:#e8605a}
-html.lite .status{background:rgba(241,241,239,.9)}
+html.lite .status,html.lite .src{background:rgba(241,241,239,.9)}
 html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color .4s,color .4s}
 </style>
 </head>
@@ -709,19 +710,26 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       <div class="label">轉乘最近的車廂</div>
       <ul>
         <li>亮的車廂離轉乘最近，箭頭是行駛方向。亮兩節以上，表示月台上有好幾處手扶梯可以轉乘，走路距離差不多。整列都亮表示同一個月台轉乘，哪一節都可以。</li>
-        <li>位置是從北捷和桃園捷運的官方車站圖量出來推算的，不是官方公布的建議，所以都是預估。機捷只有立體示意圖可以量，比較粗。民權西路、台北車站、忠孝新生有一部分跟 2012 年國小科展的實地調查相符。虛線車廂加問號，表示這個轉乘還沒有資料。高鐵台北站的 9、10 車來自網友整理，不是官方圖；台鐵每班車節數不同，下車的位置還沒有資料。</li>
-        <li>月台門的號碼有三碼：月台、第幾節、第幾門。後兩碼從車頭算起，這是台灣媒體和部落格的說法，沒有找到北捷的官方說明。</li>
+        <li>位置大多是從北捷和桃園捷運的官方車站圖量出來推算的，不是官方公布的建議，所以都是預估；少數照北捷官網寫的車廂。機捷只有立體示意圖可以量，比較粗。民權西路、台北車站、忠孝新生有一部分跟 2012 年國小科展的實地調查相符。虛線車廂加問號，表示這個轉乘還沒有資料。高鐵台北站的 9、10 車來自網友整理，不是官方圖；台鐵每班車節數不同，下車的位置還沒有資料。</li>
+        <li>月台門的號碼有三碼：月台、第幾節、第幾門。中間那一碼跟圖上的數字一樣，這是台灣媒體和部落格的說法，沒有找到北捷的官方說明。</li>
       </ul>
       <div class="label">行駛時間與路線</div>
       <ul>
         <li>行駛時間：下一站時刻表 → TDX 站間行駛時間 → 每站 2 分（預估）。</li>
         <li>選路線時，候車時間用 TDX 班距的一半，沒有班距時用 3 分（預估）。</li>
       </ul>
-      <div class="label">資料來源</div>
-      <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX" style="height:20px;vertical-align:middle;margin-right:6px;background:#fff;border-radius:4px;padding:2px 4px">資料介接「交通部TDX平臺」，依政府資料開放授權條款第 1 版使用。國定假日來自行政院人事行政總處辦公日曆表；機捷車種來自桃園大眾捷運公司官網時刻表。固定資料每天凌晨由 GitHub 自動更新。</p>
-      <p>本網頁為個人製作的非官方工具，與各捷運公司、台鐵、高鐵及交通部無關。時間皆為推算，僅供參考，請以現場與官方公告為準。不是官方資料的數字都會標「預估」、「約」或「你實測」。</p>
     </div>
   </details>
+
+  <footer class="src">
+    <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX">資料介接「交通部TDX平臺」（路線、時刻表、進站訊號、轉乘時間、台鐵、高鐵），依政府資料開放授權條款第 1 版使用。</p>
+    <p>國定假日：行政院人事行政總處辦公日曆表，依政府資料開放授權條款第 1 版使用。</p>
+    <p>機捷發車時間和車種：桃園大眾捷運股份有限公司官網時刻表，著作權屬於該公司。</p>
+    <p>轉乘最近的車廂：看臺北大眾捷運股份有限公司和桃園大眾捷運股份有限公司官網的車站圖推算，原圖著作權屬於各公司，本網頁不放原圖。高鐵台北站的車廂來自網友整理。</p>
+    <p>字體：Noto Serif TC、Barlow Condensed，依 SIL Open Font License 1.1 使用（<a href="fonts/OFL.txt">授權</a>、<a href="fonts/OFL-Barlow.txt">授權</a>）。</p>
+    <p>頁首的圖和後面的路線都是自己畫的示意圖，不是官方路線圖，也沒有用各公司的圖案；列車和車站的外觀參考 Wikimedia Commons 的照片。</p>
+    <p>本網頁為個人製作的非官方工具，與台北、新北、桃園的捷運公司、台鐵、高鐵及交通部無關。時間皆為推算，僅供參考，請以現場與官方公告為準。不是官方資料的數字都會標「預估」、「約」或「你實測」。</p>
+  </footer>
 </div>
 
 <script>
@@ -733,7 +741,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     R:{name:"淡水信義線",color:"#c9737a",dirs:["淡水","象山"],op:"TRTC"},
     BL:{name:"板南線",color:"#6f97c2",dirs:["南港展覽館","頂埔"],op:"TRTC"},
     G:{name:"松山新店線",color:"#6fa58b",dirs:["松山","新店"],op:"TRTC"},
-    O:{name:"中和新蘆線",color:"#d2ab66",dirs:["迴龍","蘆洲","南勢角"],y:true,op:"TRTC"},
+    O:{name:"中和新蘆線",color:"#e6a33a",dirs:["迴龍","蘆洲","南勢角"],y:true,op:"TRTC"},
     BR:{name:"文湖線",color:"#b0916a",dirs:["動物園","南港展覽館"],op:"TRTC"},
     Y:{name:"環狀線",color:"#d3c57a",dirs:["新北產業園區","大坪林"],y:true,op:"NTMC"},
     A:{name:"機場捷運",color:"#9a86b8",dirs:["老街溪","環北","台北車站"],op:"TYMC"}
@@ -1000,7 +1008,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
       text:function(el,v,x){if(el.textContent===v)return;el.textContent=v;an(el,[{transform:x?"translateX("+x+")":"translateY(12px)",opacity:0},{transform:"none",opacity:1}],x?420:300)},
       // 方向幕：布幕往同一個方向捲過幾站，慢下來停在新的站名，不會捲過頭
       sign:function(el,name,line,col,mid,dir){
-        var pn=el.lastElementChild,b=pn.querySelector("b"),t=pn.querySelector("span"),was=b.textContent,wl=t.textContent,wc=el.style.getPropertyValue("--c");
+        var pn=el.lastElementChild,b=pn.querySelector("b"),t=pn.querySelector("span"),was=b.textContent,wl=t.textContent;
         if(was===name&&wl===line&&el._c===col)return;
         var W=el.clientWidth>220?el.clientWidth-30:115,fit=function(v){return v.length>5&&W/v.length<21?(W/v.length).toFixed(1)+"px":""},H=60;
         b.textContent=name;t.textContent=line;b.style.fontSize=fit(name);el._c=col;el.style.setProperty("--c",col||"transparent");
@@ -1008,9 +1016,9 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
         if(el._cl){el._cl.remove();el._cl=null}
         if(calm||!el.animate){an(pn);return}
         if(was===name||was==="選車站"&&!wl){an(pn,[{opacity:.2},{opacity:1}],260);return}
-        var d=document.createElement("span"),list=[[was,wl,wc]].concat((mid||[]).filter(function(v){return v!==was&&v!==name}).map(function(v){return [v,line,col]}),[[name,line,col]]);
+        var d=document.createElement("span"),list=[[was,wl]].concat((mid||[]).filter(function(v){return v!==was&&v!==name}).map(function(v){return [v,line]}),[[name,line]]);
         if(dir<0)list.reverse();d.className="cloth";d.setAttribute("aria-hidden","true");
-        list.forEach(function(v){var q=document.createElement("span"),x=document.createElement("b"),y=document.createElement("span");q.className="pn";q.style.borderBottomColor=v[2]||"transparent";x.textContent=v[0];x.style.fontSize=fit(v[0]);y.textContent=v[1];q.appendChild(x);q.appendChild(y);d.appendChild(q)});
+        list.forEach(function(v){var q=document.createElement("span"),x=document.createElement("b"),y=document.createElement("span");q.className="pn";x.textContent=v[0];x.style.fontSize=fit(v[0]);y.textContent=v[1];q.appendChild(x);q.appendChild(y);d.appendChild(q)});
         el.insertBefore(d,pn);var far="translateY(-"+(list.length-1)*H+"px)";el._cl=d;
         pn.style.visibility="hidden";
         el._fx=d.animate(dir<0?[{transform:far},{transform:"none"}]:[{transform:"none"},{transform:far}],{duration:360+list.length*150,easing:"cubic-bezier(.35,.12,.3,1)",fill:"forwards"});
@@ -2548,8 +2556,8 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     setHtml($("vGap"),'<svg viewBox="0 0 '+W+" "+(pv?128:92)+'" role="img" aria-label="'+esc(al)+'">'+gh+o+"</svg>");$("vGap").hidden=false;
   }
   // ---------- 轉乘最近的車廂 ----------
-  // [轉乘站, 搭來的線, 往哪個終點, 要轉的線, 轉乘車往哪個終點（0＝都可以）, 全列幾節, 從車頭數第幾節（可以有好幾節一樣近；0＝同月台，哪一節都可以）]
-  var CARS=[["民權西路","R",["淡水"],"O",0,6,[2]],["民權西路","R",["奉天宮","廣慈","廣慈奉天宮"],"O",0,6,[6]],["民權西路","O",["南勢角"],"R",0,6,[3]],["民權西路","O",["蘆洲","迴龍","迴龍蘆洲"],"R",0,6,[4]],["台北車站","R",["淡水"],"BL",0,6,[6]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"BL",0,6,[1]],["台北車站","BL",["南港展覽館"],"R",0,6,[3]],["台北車站","BL",["頂埔"],"R",0,6,[4]],["忠孝新生","O",["南勢角"],"BL",0,6,[6]],["忠孝新生","O",["蘆洲","迴龍","迴龍蘆洲"],"BL",0,6,[1]],["忠孝新生","BL",["頂埔"],"O",0,6,[3,4]],["忠孝新生","BL",["南港展覽館"],"O",0,6,[3,4]],["中正紀念堂","R",["淡水"],"G",["新店"],6,[2,3,4,5]],["中正紀念堂","G",["松山"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["松山"],6,[2,3,4,5]],["中正紀念堂","G",["新店"],"R",["淡水"],6,[2,3,4,5]],["中正紀念堂","R",["淡水"],"G",["松山"],6,0],["中正紀念堂","G",["松山"],"R",["淡水"],6,0],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["新店"],6,0],["中正紀念堂","G",["新店"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["古亭","G",["松山"],"O",["南勢角"],6,[1,3,4,6]],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[1,3,4,6]],["古亭","G",["新店"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[2,5]],["古亭","O",["南勢角"],"G",["松山"],6,[2,5]],["古亭","G",["松山"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,0],["古亭","G",["新店"],"O",["南勢角"],6,0],["古亭","O",["南勢角"],"G",["新店"],6,0],["東門","R",["淡水"],"O",["南勢角"],6,[2,3,4,5]],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["東門","O",["南勢角"],"R",["淡水"],6,[1,2,5,6]],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[1,2,5,6]],["東門","R",["淡水"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["淡水"],6,0],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["南勢角"],6,0],["東門","O",["南勢角"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["西門","BL",["南港展覽館"],"G",["新店"],6,[2,3,4,5]],["西門","G",["松山"],"BL",["頂埔"],6,[2,3,4,5]],["西門","BL",["頂埔"],"G",["松山"],6,[1,2,5,6]],["西門","G",["新店"],"BL",["南港展覽館"],6,[1,2,5,6]],["西門","BL",["南港展覽館"],"G",["松山"],6,0],["西門","G",["松山"],"BL",["南港展覽館"],6,0],["西門","BL",["頂埔"],"G",["新店"],6,0],["西門","G",["新店"],"BL",["頂埔"],6,0],["松江南京","G",["松山"],"O",0,6,[2]],["松江南京","G",["新店"],"O",0,6,[5]],["松江南京","O",["南勢角"],"G",["新店"],6,[4]],["松江南京","O",["南勢角"],"G",["松山"],6,[3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,[4]],["中山","R",["淡水"],"G",0,6,[2,5]],["中山","R",["奉天宮","廣慈","廣慈奉天宮"],"G",0,6,[2,5]],["中山","G",["新店"],"R",0,6,[4,6]],["中山","G",["松山"],"R",0,6,[1,3]],["忠孝復興","BL",["頂埔"],"BR",0,6,[2]],["忠孝復興","BL",["南港展覽館"],"BR",0,6,[5]],["忠孝復興","BR",["動物園"],"BL",0,4,[3]],["忠孝復興","BR",["南港展覽館"],"BL",0,4,[1,3]],["大安","R",["奉天宮","廣慈","廣慈奉天宮"],"BR",0,6,[1]],["大安","R",["淡水"],"BR",0,6,[6]],["大安","BR",["南港展覽館"],"R",0,4,[2]],["大安","BR",["動物園"],"R",0,4,[2]],["南京復興","G",["松山"],"BR",0,6,[1]],["南京復興","G",["新店"],"BR",0,6,[6]],["南京復興","BR",["南港展覽館"],"G",0,4,[3]],["南京復興","BR",["動物園"],"G",0,4,[2]],["南港展覽館","BL",["南港展覽館"],"BR",0,6,[3]],["大坪林","G",["松山"],"Y",0,6,[3]],["大坪林","G",["新店"],"Y",0,6,[3]],["景安","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[6]],["景安","O",["南勢角"],"Y",0,6,[2]],["頭前庄","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[2]],["頭前庄","O",["南勢角"],"Y",0,6,[5]],["三重","O",["迴龍"],"A",0,6,[2]],["三重","O",["南勢角"],"A",0,6,[5]],["北門","G",["松山"],"A",0,6,[2]],["北門","G",["新店"],"A",0,6,[5]],["頂埔","BL",["頂埔"],"LB",0,6,[4,6]],["頂埔","LB",["頂埔"],"BL",0,2,[1]],["板橋","BL",["頂埔"],"Y",0,6,[6]],["板橋","BL",["南港展覽館"],"Y",0,6,[1]],["台北車站","R",["淡水"],"A",0,6,[2]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"A",0,6,[5]],["台北車站","BL",["南港展覽館"],"A",0,6,[3]],["台北車站","BL",["頂埔"],"A",0,6,[4]],["大坪林","Y",["大坪林"],"G",0,4,[4]],["景安","Y",["新北產業園區"],"O",0,4,[1]],["景安","Y",["大坪林"],"O",0,4,[3]],["頭前庄","Y",["新北產業園區"],"O",0,4,[2]],["頭前庄","Y",["大坪林"],"O",0,4,[2]],["南港展覽館","BR",["南港展覽館"],"BL",0,4,[1]],["板橋","Y",["新北產業園區"],"BL",0,4,[3]],["板橋","Y",["大坪林"],"BL",0,4,[3]],["新北產業園區","Y",["新北產業園區"],"A",0,4,[3]],["台北車站","A",["台北車站"],"R",0,4,[2]],["台北車站","A",["台北車站"],"BL",0,4,[2]],["台北車站","A",["台北車站"],"G",0,4,[3]],["三重","A",["台北車站"],"O",0,4,[4]],["三重","A",["老街溪"],"O",0,4,[1]],["新北產業園區","A",["台北車站"],"Y",0,4,[3]],["新北產業園區","A",["老街溪"],"Y",0,4,[3]],["大橋頭","O",["南勢角"],"O",["蘆洲","蘆洲迴龍","迴龍"],6,0],["七張","G",["新店"],"G",["小碧潭"],6,0]];
+  // [轉乘站, 搭來的線, 往哪個終點, 要轉的線, 轉乘車往哪個終點（0＝都可以）, 全列幾節, 第幾節（可以有好幾節一樣近；0＝同月台，哪一節都可以）]
+  var CARS=[["民權西路","R",["淡水"],"O",0,6,[2]],["民權西路","R",["奉天宮","廣慈","廣慈奉天宮"],"O",0,6,[6]],["民權西路","O",["南勢角"],"R",0,6,[3]],["民權西路","O",["蘆洲","迴龍","迴龍蘆洲"],"R",0,6,[4]],["台北車站","R",["淡水"],"BL",0,6,[6]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"BL",0,6,[1]],["台北車站","BL",["南港展覽館"],"R",0,6,[3]],["台北車站","BL",["頂埔"],"R",0,6,[4]],["忠孝新生","O",["南勢角"],"BL",0,6,[6]],["忠孝新生","O",["蘆洲","迴龍","迴龍蘆洲"],"BL",0,6,[1]],["忠孝新生","BL",["頂埔"],"O",0,6,[3,4]],["忠孝新生","BL",["南港展覽館"],"O",0,6,[3,4]],["中正紀念堂","R",["淡水"],"G",["新店"],6,[2,3,4,5]],["中正紀念堂","G",["松山"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["松山"],6,[2,3,4,5]],["中正紀念堂","G",["新店"],"R",["淡水"],6,[2,3,4,5]],["中正紀念堂","R",["淡水"],"G",["松山"],6,0],["中正紀念堂","G",["松山"],"R",["淡水"],6,0],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["新店"],6,0],["中正紀念堂","G",["新店"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["古亭","G",["松山"],"O",["南勢角"],6,[1,3,4,6]],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[1,3,4,6]],["古亭","G",["新店"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[2,5]],["古亭","O",["南勢角"],"G",["松山"],6,[2,5]],["古亭","G",["松山"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,0],["古亭","G",["新店"],"O",["南勢角"],6,0],["古亭","O",["南勢角"],"G",["新店"],6,0],["東門","R",["淡水"],"O",["南勢角"],6,[2,3,4,5]],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["東門","O",["南勢角"],"R",["淡水"],6,[1,2,5,6]],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[1,2,5,6]],["東門","R",["淡水"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["淡水"],6,0],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["南勢角"],6,0],["東門","O",["南勢角"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["西門","BL",["南港展覽館"],"G",["新店"],6,[2,3,4,5]],["西門","G",["松山"],"BL",["頂埔"],6,[2,3,4,5]],["西門","BL",["頂埔"],"G",["松山"],6,[1,2,5,6]],["西門","G",["新店"],"BL",["南港展覽館"],6,[1,2,5,6]],["西門","BL",["南港展覽館"],"G",["松山"],6,0],["西門","G",["松山"],"BL",["南港展覽館"],6,0],["西門","BL",["頂埔"],"G",["新店"],6,0],["西門","G",["新店"],"BL",["頂埔"],6,0],["松江南京","G",["松山"],"O",0,6,[3,4]],["松江南京","G",["新店"],"O",0,6,[4,5]],["松江南京","O",["南勢角"],"G",["新店"],6,[4,5]],["松江南京","O",["南勢角"],"G",["松山"],6,[2,3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[2,3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,[4,5]],["中山","R",["淡水"],"G",0,6,[2,5]],["中山","R",["奉天宮","廣慈","廣慈奉天宮"],"G",0,6,[2,5]],["中山","G",["新店"],"R",0,6,[4,6]],["中山","G",["松山"],"R",0,6,[1,3]],["忠孝復興","BL",["頂埔"],"BR",0,6,[2]],["忠孝復興","BL",["南港展覽館"],"BR",0,6,[5]],["忠孝復興","BR",["動物園"],"BL",0,4,[3]],["忠孝復興","BR",["南港展覽館"],"BL",0,4,[1,3]],["大安","R",["奉天宮","廣慈","廣慈奉天宮"],"BR",0,6,[1]],["大安","R",["淡水"],"BR",0,6,[6]],["大安","BR",["南港展覽館"],"R",0,4,[2]],["大安","BR",["動物園"],"R",0,4,[2]],["南京復興","G",["松山"],"BR",0,6,[1]],["南京復興","G",["新店"],"BR",0,6,[6]],["南京復興","BR",["南港展覽館"],"G",0,4,[3]],["南京復興","BR",["動物園"],"G",0,4,[2]],["南港展覽館","BL",["南港展覽館"],"BR",0,6,[3]],["大坪林","G",["松山"],"Y",0,6,[3]],["大坪林","G",["新店"],"Y",0,6,[3]],["景安","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[6]],["景安","O",["南勢角"],"Y",0,6,[2]],["頭前庄","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[2]],["頭前庄","O",["南勢角"],"Y",0,6,[5]],["三重","O",["迴龍"],"A",0,6,[2]],["三重","O",["南勢角"],"A",0,6,[5]],["北門","G",["松山"],"A",0,6,[2]],["北門","G",["新店"],"A",0,6,[5]],["頂埔","BL",["頂埔"],"LB",0,6,[4,6]],["頂埔","LB",["頂埔"],"BL",0,2,[1]],["板橋","BL",["頂埔"],"Y",0,6,[6]],["板橋","BL",["南港展覽館"],"Y",0,6,[1]],["台北車站","R",["淡水"],"A",0,6,[2]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"A",0,6,[5]],["台北車站","BL",["南港展覽館"],"A",0,6,[3]],["台北車站","BL",["頂埔"],"A",0,6,[4]],["大坪林","Y",["大坪林"],"G",0,4,[4]],["景安","Y",["新北產業園區"],"O",0,4,[1]],["景安","Y",["大坪林"],"O",0,4,[3]],["頭前庄","Y",["新北產業園區"],"O",0,4,[2]],["頭前庄","Y",["大坪林"],"O",0,4,[2]],["南港展覽館","BR",["南港展覽館"],"BL",0,4,[1]],["板橋","Y",["新北產業園區"],"BL",0,4,[3]],["板橋","Y",["大坪林"],"BL",0,4,[3]],["新北產業園區","Y",["新北產業園區"],"A",0,4,[3]],["台北車站","A",["台北車站"],"R",0,4,[2]],["台北車站","A",["台北車站"],"BL",0,4,[2]],["台北車站","A",["台北車站"],"G",0,4,[3]],["三重","A",["台北車站"],"O",0,4,[4]],["三重","A",["老街溪"],"O",0,4,[1]],["新北產業園區","A",["台北車站"],"Y",0,4,[3]],["新北產業園區","A",["老街溪"],"Y",0,4,[3]],["大橋頭","O",["南勢角"],"O",["蘆洲","蘆洲迴龍","迴龍"],6,0],["七張","G",["新店"],"G",["小碧潭"],6,0]];
   function lineEnds(L,from,to){
     var o={};routesOf(L).forEach(function(q){var i=idx(q,from),j=idx(q,to);if(i>=0&&j>=0&&i!==j)o[(i<j?q.st[q.st.length-1]:q.st[0]).name.replace(/[/／]/g,"")]=1});return o;
   }
@@ -2573,14 +2581,14 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     for(var i=0;i<n;i++)o+='<rect x="'+(i*(w+g)+.8)+'" y="4.8" width="'+(w-1.6)+'" height="32.4" rx="5" fill="none" stroke="#565a61" stroke-width="1.4" stroke-dasharray="4 4"/>';
     return '<svg viewBox="0 0 '+W+' 42" aria-hidden="true">'+o+'<text x="'+(n*(w+g)-g)/2+'" y="29" text-anchor="middle" font-size="23" fill="#a9acb1" stroke="#1e2023" stroke-width="7" paint-order="stroke">?</text></svg>';
   }
-  // 只用圖說明：亮的車廂離轉乘最近，用搭來那條線的顏色，一樣近的都亮；同月台轉乘整列都亮。車頭在左邊，數字從車頭算起，跟月台門號碼一樣
-  function carSvg(c,color){ // c[7]：車廂號碼從車尾算起（高鐵北上，12 車在前面）
+  // 只用圖說明：亮的車廂離轉乘最近，用搭來那條線的顏色，一樣近的都亮；同月台轉乘整列都亮。一律由左往右開，只看數字和箭頭
+  function carSvg(c,color){ // c[7]：號碼由左往右變大（高鐵北上，12 車在前面）
     var n=c[5],W=326,g=4,w=Math.min(78.5,(W-g*(n-1))/n),e=n*(w+g)-g,o="";
     for(var i=1;i<=n;i++){
-      var v=c[7]?n+1-i:i,hit=!c[6]||c[6].indexOf(v)>=0,x=(i-1)*(w+g),y=hit?0:4,h=hit?42:34,q=hit?7:5,a=i===1?Math.min(20,w*.7):q;
-      o+='<path d="M'+(x+a)+" "+y+"H"+(x+w-q)+"Q"+(x+w)+" "+y+" "+(x+w)+" "+(y+q)+"V"+(y+h-q)+"Q"+(x+w)+" "+(y+h)+" "+(x+w-q)+" "+(y+h)+"H"+(x+q)+"Q"+x+" "+(y+h)+" "+x+" "+(y+h-q)+"V"+(y+a)+"Q"+x+" "+y+" "+(x+a)+" "+y+'z" fill="'+(hit?color:"var(--chip)")+'"/><text x="'+(x+w/2)+'" y="'+(hit?30:28)+'" text-anchor="middle" font-size="'+(n>9?hit?20:14:hit?27:20)+'" fill="'+(hit?"#131416":"var(--muted)")+'">'+v+"</text>";
+      var v=c[7]?i:n+1-i,hit=!c[6]||c[6].indexOf(v)>=0,x=(i-1)*(w+g),y=hit?0:4,h=hit?42:34,q=hit?7:5;
+      o+='<path d="M'+(x+q)+" "+y+"H"+(x+w-q)+"Q"+(x+w)+" "+y+" "+(x+w)+" "+(y+q)+"V"+(y+h-q)+"Q"+(x+w)+" "+(y+h)+" "+(x+w-q)+" "+(y+h)+"H"+(x+q)+"Q"+x+" "+(y+h)+" "+x+" "+(y+h-q)+"V"+(y+q)+"Q"+x+" "+y+" "+(x+q)+" "+y+'z" fill="'+(hit?color:"var(--chip)")+'"/><text x="'+(x+w/2)+'" y="'+(hit?30:28)+'" text-anchor="middle" font-size="'+(n>9?hit?20:14:hit?27:20)+'" fill="'+(hit?"#131416":"var(--muted)")+'">'+v+"</text>";
     }
-    o+='<path d="M3 54H'+(e-1)+'M9 48.5L2 54L9 59.5" fill="none" stroke="#83868c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+    o+='<path d="M1 54H'+(e-3)+'M'+(e-9)+' 48.5L'+(e-2)+' 54L'+(e-9)+' 59.5" fill="none" stroke="#83868c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
     return '<svg viewBox="0 0 '+W+' 61" aria-hidden="true">'+o+"</svg>";
   }
   function renderCars(p,any){
@@ -2593,7 +2601,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
     // 起站就是轉乘站（例如從北門走去機捷）沒有先搭車，不用畫車廂
     var h=l.filter(function(g){return g.from!==g.to}).map(function(g){
       var c=carHint(g);if(!c)return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+LINES[g.L2].name+'最近的車廂還沒有資料">'+carBlank(/^(新北投|小碧潭)$/.test(g.on)?3:NCARS[g.L]||6)+"</div>";
-      return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+LINES[g.L2].name+(c[6]?"最近的是"+(g.L==="H"?"第":"從車頭數第")+c[6].join("、")+"節（預估）":"哪一節都可以")+'">'+carSvg(c,LINES[g.L].color)+"</div>";
+      return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+LINES[g.L2].name+(c[6]?"最近的是第"+c[6].join("、")+"節（預估）":"哪一節都可以")+'">'+carSvg(c,LINES[g.L].color)+"</div>";
     }).join("");
     setHtml($("carBox"),h);$("carBox").hidden=!h;
   }
