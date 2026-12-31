@@ -33,7 +33,9 @@ const OFF=globalThis.OFF0||[.17,.27];   // 同一條線沒有要搭的方向：�
 function scene(st,n){const v=st.views[n],f=k=>st[k].filter(x=>v.show[k].includes(x.id)),o={...st,plates:f('plates'),banks:f('banks'),lifts:f('lifts'),camera:v.camera,ride:v.ride};
   if(v.dim)o.plates=o.plates.map(p=>v.dim.includes(p.id)?{...p,dim:1}:p);if(v.off)o.plates=o.plates.map(p=>v.off.includes(p.id)?{...p,dim:1,off:1}:p);if(v.hot)o.banks=o.banks.map(b=>v.hot.ids.includes(b.id)?{...b,hot:v.hot.line}:b);if(v.hot&&v.hot.plates)o.plates=o.plates.map(p=>v.hot.plates.includes(p.id)?{...p,hot:v.hot.line}:p);
   if(v.path)for(const k of['banks','plates','walks'])if(o[k])o[k]=o[k].map(x=>v.path[x.id]?{...x,hot:v.path[x.id]}:x);   // path＝最近的那條路：每一段手扶梯、樓梯、中間平台用哪條線的顏色
-  const on=new Set(o.plates.map(p=>p.floor));o.floors=Object.fromEntries(Object.entries(st.floors).filter(([k])=>on.has(k)));return o}
+  const on=new Set(o.plates.map(p=>p.floor));o.floors=Object.fromEntries(Object.entries(st.floors).filter(([k])=>on.has(k)));
+  for(const k of['gates','boxes','desks'])if(st[k])o[k]=st[k].filter(q=>on.has(q.floor)&&(!q.on||v.show.plates.includes(q.on)));   // on＝這一排只跟著哪一塊地板出現
+  return o}
 
 /* 開口跨過接縫時：只留在這一半月台裡的那塊，直接接進外框，變成接縫邊上的缺口 */
 function notch(p,hs){const e=Math.sign(p.poly.reduce((a,q)=>a+q[0]-p.seam,0)),on=q=>Math.abs(q[0]-p.seam)<.01,n=p.poly.length,k=p.poly.findIndex((q,j)=>on(q)&&on(p.poly[(j+1)%n])),a=p.poly[k],b=p.poly[(k+1)%n],d=Math.sign(b[1]-a[1]);
