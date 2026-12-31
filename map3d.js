@@ -434,7 +434,7 @@ function fit(){W=box.clientWidth;H=box.clientHeight;if(!W||!H||!o)return;k=W/VW;
 const clamp=()=>{const q=Math.max(lo,Math.min(hi,u)),c=q!=u;u=q;return c};
 function floors(){const C=T.column(S,o,u);
   C.labs.forEach((l,i)=>{const e=LAB[i],s=e.style;s.opacity=l.a.toFixed(3);s.visibility=l.a>.01?'visible':'hidden';s.transform=`translateY(${(l.y*k-(l.thin?6:8.2)).toFixed(2)}px)`;if(l.w)e.firstChild.style.opacity=l.c.toFixed(3)});
-  C.bands.forEach((b,i)=>{for(const t of TINT){const s=t[i].style;s.opacity=b.odd?b.a.toFixed(3):0;s.transform=`translateY(${(b.top*k).toFixed(2)}px) scaleY(${((b.y-b.top)*k/100).toFixed(4)})`}})}
+  C.bands.forEach((b,i)=>{const e=C.bands[i+1],y=!e||e.top<b.top?Math.max(b.y,o.H):b.y;for(const t of TINT){const s=t[i].style;s.opacity=b.odd?b.a.toFixed(3):0;s.transform=`translateY(${(b.top*k).toFixed(2)}px) scaleY(${((y-b.top)*k/100).toFixed(4)})`}})}
 function draw(sharp){if(!o||!W)return;shown=u;floors();const d=Math.min(devicePixelRatio||1,3),t0=performance.now(),V=T.view({...o,u});
   if(G)try{const q=(slow&&!sharp?2:Math.max(2,d))*kG,w=Math.round(W*q),h=Math.round(H*q);if(gv.width!=w||gv.height!=h){gv.width=w;gv.height=h}G.draw(V,T.spots(S,V,P,RIDE),w,h,VW,o.H,2.6);
     if(!sharp&&!slow){cost.push(performance.now()-t0);if(cost.length>40){cost.sort((a,b)=>a-b);slow=cost[20]>14;cost=[]}}return}catch(e){useCPU()}
