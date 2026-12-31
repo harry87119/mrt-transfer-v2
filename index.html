@@ -2634,7 +2634,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     // 起站就是轉乘站（例如從北門走去機捷）沒有先搭車，不用畫車廂
     var h=l.filter(function(g){return g.from!==g.to}).map(function(g){
       var c=carHint(g);if(!c)return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+(g.L===g.L2?"車":LINES[g.L2].name)+'最近的車廂還沒有資料">'+carBlank(/^(新北投|小碧潭)$/.test(g.on)?3:NCARS[g.L]||6)+"</div>";
-      return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+(g.L===g.L2?"車":LINES[g.L2].name)+(c[6]?"最近的是第"+c[6].join("、")+"節（預估）":"哪一節都可以")+'">'+carSvg(c,LINES[g.L].color)+"</div>";
+      return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+(g.L===g.L2?"車":LINES[g.L2].name)+(c[6]?"最近的是第"+c[6].join("、")+(c[0]==="七張"&&c[4]&&c[4][0]==="小碧潭"?"節（官方）":"節（預估）"):"哪一節都可以")+'">'+carSvg(c,LINES[g.L].color)+"</div>";
     }).join("");
     setHtml($("carBox"),h);$("carBox").hidden=!h;
   }
