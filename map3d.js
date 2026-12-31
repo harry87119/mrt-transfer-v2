@@ -463,5 +463,6 @@ return{
       fl.innerHTML=cols.map(({n,w,thin},i)=>{if(!w&&!thin&&(i=/^([A-Z]\d+)([^ -~]+)$/.exec(n)))[,n,w]=i;return thin?`<b class="t">${n}</b>`:w?`<b class="n"><small>${w}</small>${n}</b>`:`<b${/[^ -~]/.test(n)?` class="k${n.length>2?' s':''}"`:''}>${n}</b>`}).join('');LAB=[...fl.children];
       box.setAttribute('aria-label',st.name+n+'的樓層立體圖，左右滑動可以換位置看');u=S.camera.start;vel=0;drag=null;setup();return true}catch(e){key='';o=null;return false}},
   size(){if(o&&(box.clientWidth!=W||box.clientHeight!=H))fit()},
+  low(st,n){const e=st.views[n].fit.e[1];return Math.ceil((Math.max(...e[0].map((a,i)=>e[1][i]-a))*ZMIN+TOP+PB)*innerWidth/VW)},   // 這個方向最少要多高，再矮就會疊到站名那行
   light(){if(o){setup()}}
 }})();
