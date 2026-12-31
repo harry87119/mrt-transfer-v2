@@ -334,7 +334,7 @@ const levels0=(S,o,u)=>{const V=view({...o,u}),[zz,zy]=V.zoom,l=o.cut||38,Q=orde
 /* 樓層欄：頁面照這個寫字和鋪淡底。一般的站一欄；兩家公司共用的站（sides）或滑到另一家那頭（alt）有兩欄，看畫面上是哪一側就淡入哪一欄。
    字擠在一起時，公司名（中文）先淡掉，只留 B 幾，回到那層的正中間；扁樓層帶太窄時它的小字也淡掉。每樣都只看現在滑到哪，不會閃 */
 const lin=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),soft=x=>x*x*(3-2*x);
-const colRows=S=>S.sides?S.sides.flatMap((D,d)=>D.rows.map((r,i)=>({...r,col:d,i}))):[...rows(S).map((r,i)=>({n:r.f,thin:r.thin,col:0,i})),...(S.camera.alt?S.camera.alt.names.map(([w,n],i)=>({w,n,col:1,i})):[])];
+const colRows=S=>S.sides?S.sides.flatMap((D,d)=>D.rows.map((r,i)=>({...r,col:d,i}))):[...rows(S).map((r,i)=>({n:r.f,...(S.names||{})[r.f],thin:r.thin,col:0,i})),...(S.camera.alt?S.camera.alt.names.map(([w,n],i)=>({w,n,col:1,i})):[])];
 function sideAt(S,o){   // 哪一側的月台在畫面上露得比較多，整段滑動只換一次，換的地方避開第一眼；[換到第二欄前後各 10 px]，倒過來就是從第二欄換到第一欄
   const N=48,U=i=>o.min+(o.max-o.min)*i/N,f=u=>{const V=view({...o,u}),w=S.sides.map(D=>{let t=0;for(const p of S.plates)if(D.home.includes(p.id)){let a=1e9,b=-1e9;for(const q of p.poly){const x=V([...q,S.floors[p.floor]*V.gap])[0];a=Math.min(a,x);b=Math.max(b,x)}t=Math.max(t,Math.min(o.vw,b)-Math.max(o.cut||38,a))}return D.rows.some(r=>r.cars&&r.cars.includes(S.ride.from))?t*1.6:t});return w[1]>w[0]?1:-1};
   const F=[...Array(N+1)].map((_,i)=>f(U(i))),tot=F.reduce((a,b)=>a+b,0);let best=-1e9,at=null,l=0;
@@ -384,8 +384,8 @@ function ends(S,o,R0,L,Rr){const top=Math.max(...Object.values(S.floors)),need=[
   for(let w=0;;w+=6){const R=[R0[0]-w*G[0],R0[1]+w*G[1]];if(pin)o.pin=[pin[0]+w*G[0]*.5,pin[1]+w*G[1]*.5];out=R.slice();
     for(const c of need){let hit=ok(c,R[1]);for(let u=R[0];u<=R[1]&&!hit;u+=3)hit=ok(c,u);for(let k=1;k<700&&!hit;k++){if(hit=ok(c,R[0]-k))out[0]=Math.min(out[0],R[0]-k);else if(hit=ok(c,R[1]+k))out[1]=Math.max(out[1],R[1]+k)}}
     if(!pin||w>=(o.wmax==null?120:o.wmax)||(out[1]-out[0])*o.s/gain>=410)break}
-  /* 字剛好在最邊邊才出現的：再多滑一小段，讓它停得住 */
-  for(const c of FR)for(const[i,d]of[[0,-1],[1,1]])if(ok(c,out[i])){let n=0;while(n<60&&ok(c,out[i]-d*n))n++;while(n<60&&ok(c,out[i]+d)){out[i]+=d;n++}}
+  /* 字剛好在最邊邊才出現的：再多滑一小段，讓它停得住（tail＝最多多少） */
+  for(const c of FR)for(const[i,d]of[[0,-1],[1,1]])if(ok(c,out[i])){const TA=o.tail==null?60:o.tail;let n=0;while(n<TA&&ok(c,out[i]-d*n))n++;while(n<TA&&ok(c,out[i]+d)){out[i]+=d;n++}}
   return out}
 function base(S,o,L2,L,Rr){if(o.fix)return o.lim;const W=o.vw,find=(f,a,b)=>{const d=b>a?4:-4;let k=a;while(f(k)&&(b-k)*d>0)k+=d;b=k;a=k-d;for(let i=0;i<30;i++){const m=(a+b)/2;f(m)?a=m:b=m}return(a+b)/2},u0=o.u0||0,P=S.plates.filter(p=>!p.dim||(o.reach||[]).includes(p.id)).flatMap(p=>p.poly.map(q=>[...q,p.floor]));
   const xs=u=>{const V=view({...o,u});return P.map(q=>V([q[0],q[1],S.floors[q[2]]*V.gap])[0])};   // L2：給 u 回傳方向字
