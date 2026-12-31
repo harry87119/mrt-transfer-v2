@@ -156,12 +156,14 @@
   }
   function sync(){
     cancelAnimationFrame(raf);raf=0;
+    if(document.documentElement.classList.contains("m3"))return;   // 立體圖風格沒有這張背景，不用畫
     if(still.matches||document.hidden){if(fade(1e3))drawMap();drawTrains(clock);return}
     last=performance.now();raf=requestAnimationFrame(tick);
   }
   // 頁面告訴背景現在選到哪幾條線
   function light(ids){on={};(ids||[]).forEach(function(k){on[k]=1});if(!raf)sync()}
   window.MAP_BG_LIGHT=light;
+  window.MAP_BG_SYNC=function(){if(box.clientWidth!==W||box.clientHeight!==H)layout();sync()};   // 切換風格時叫一次
   light(window.MAP_BG_ON);fade(1e3);layout();sync();
   if(still.addEventListener)still.addEventListener("change",sync);
   document.addEventListener("visibilitychange",sync);
