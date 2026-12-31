@@ -421,7 +421,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var SA=PW*18,SB=PW*37,off=0,flat=false;   // SA 到 SB 是車站；flat：下層一直是直的
     function ss(u){return u<=0?0:u>=1?1:u*u*(3-2*u)}
     function trace(f){var T=[],x=0,y=0;for(var i=0;i<=N;i++){var h=f(i*ST);T.push([x,y,h]);x+=Math.cos(h)*ST;y+=Math.sin(h)*ST}return T}
-    // 左邊：彎出去，轉正一點接進車站，一出站就往遠處彎走（使用者 2026-12-24 15:12：出站後的轉彎離太遠了）；右邊（繞一圈回來的那頭）：從遠處彎過來。兩頭都只畫近的一段，遠的淡掉，才不會插進前後的景點
+    // 左邊：彎出去，轉正一點接進車站，一出站就往遠處彎走；右邊（繞一圈回來的那頭）：從遠處彎過來。兩頭都只畫近的一段，遠的淡掉，才不會插進前後的景點
     var TL=trace(function(l){return ss(l/260)-.82*ss((l-230)/210)+.8*ss((l-(SB-L1))/150)}),TR=trace(function(l){return 1.4*ss(l/380)}),EL=SB+260,ER=L0-700;
     function cut(l){return Math.round(l/PW)*PW}   // 接縫落在窗框上
     function at(l,lat){var s=flat?0:l>L1?1:l<L0?-1:0;if(!s)return[-l,lat];
@@ -449,11 +449,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       cells(c,a,b,.8,PW-.8,col.yl,lat,z2+H*.03,Z+H*.97,side,function(i){return i%3===0});cells(c,a,b,.8,PW-.8,col.yl,lat,z1-H*.14,z1-.4,side,function(i){return i%4===2});
       strip(c,a,b,col.e,lat,z2,lat,z2+.7,side);strip(c,a,b,col.e,lat,z1-.7,lat,z1,side);
       strip(c,a,b,col.l,lat,Z-1.8,lat,Z,side);cells(c,a,b,-2.2,2.2,w,lat,Z-8.5,Z+.2,side);cells(c,a,b,-2.2,2.2,col.l,lat,Z-9.4,Z-8.5,side)}
-    /* ---- 對向列車：四節，跟我們同一款。先有一班從車站開出來、往右從我們頭上過去，等它走了，下一班才從左邊開進站、慢慢停準（使用者 2026-12-24 13:37、15:12） ---- */
+    /* ---- 對向列車：四節，跟我們同一款。先有一班從車站開出來、往右從我們頭上過去，等它走了，下一班才從左邊開進站、慢慢停準 ---- */
     var OF=0,OG=0,OL=157,GO=.7;   // OF 進站那班的車頭在哪裡、OG 出站那班、OL 一節多長、GO 出站那班幾秒開動
     function coming(t){var a=3.7,b=5.6,d=392;return SA+216+(t>=b?0:t>a?d*Math.pow((b-t)/(b-a),2):d+2*d/(b-a)*(a-t))}
     function going(t){var u=t-GO,b=1.9,d=392;return SA+216-(u<=0?0:u<b?d*Math.pow(u/b,2):d+2*d/b*(u-b))}   // 進站那班倒過來跑
-    /* 每節車是一個直直的箱子（使用者 2026-12-24 16:18：原本整列車順著彎道彎，「很像一片紙」）：有側面、朝著我們的端面、車跟車之間的風擋。u 沿著車、v 往車寬 23、h 高 */
+    /* 每節車是一個直直的箱子：有側面、朝著我們的端面、車跟車之間的風擋。u 沿著車、v 往車寬 23、h 高 */
     function opp(c,a,b){one(c,a,b,OG);one(c,a,b,OF)}
     function one(c,a,b,F){
       if(F>b||F+4*OL<a)return;var z=ZT-1,t=z+42,CX=VX-off,car=[],i;
@@ -503,7 +503,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       function box(u0,l0,l1,z0,z1,f,g_,h){quad(c,h,[q(u0,l0,z0),q(u0,l1,z0),q(0,l1,z0),q(0,l0,z0)]);if(see)quad(c,g_,[q(u0,l0,z0),q(u0,l1,z0),q(u0,l1,z1),q(u0,l0,z1)]);quad(c,f,[q(u0,l0,z0),q(0,l0,z0),q(0,l0,z1),q(u0,l0,z1)])}
       if(join){box(-58,-7,38,99,130,K[1],K[3],K[4]);line([q(-58,-7,99),q(0,-7,99)],1.6,K[2]);line([q(-29,-7,99),q(-29,-7,130)],.9,K[2]);
         box(-40,-52,-8,30,42,K[3],K[3],K[4]);box(-40,-52,-8,42,76,col.sb,K[2],K[4]);line([q(-20,-52,42),q(-20,-52,76)],.9,K[4]);return}
-      // 柱子：灰柱貼紫色、深灰的板。月台底部和柱子都不用黃色，黃色留給列車（使用者 2026-12-24 15:12）
+      // 柱子：灰柱貼紫色、深灰的板。月台底部和柱子都不用黃色，黃色留給列車
       for(i=0,u=70;u<L;u+=150,i++){var p=q(u,-6,30),w=13*p[2],y1=HY+36*p[2];quad(c,K[2],[[p[0]-w,p[1]-2],[p[0]+w,p[1]-2],[p[0]+w,y1],[p[0]-w,y1]]);quad(c,i%2?col.sb:col.sp,[[p[0]-w,p[1]+5*p[2]],[p[0]+w*.5,p[1]+5*p[2]],[p[0]+w*.5,y1],[p[0]-w,y1]])}
       quad(c,K[4],[q(50,-44,30),q(L,-44,30),q(L,74,30),q(50,74,30)]);
       for(u=70;u<L;u+=75)quad(c,K[2],[q(u,-44,30),q(u+16,-44,30),q(u+16,-40,22),q(u,-40,22)]);
@@ -775,7 +775,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       <div class="label">轉乘最近的車廂</div>
       <ul>
         <li>亮的車廂離轉乘最近，箭頭是行駛方向。亮兩節以上，表示月台上有好幾處手扶梯可以轉乘，走路距離差不多。整列都亮表示同一個月台轉乘，哪一節都可以。</li>
-        <li>位置大多是從北捷和桃園捷運的官方車站圖量出來推算的，不是官方公布的建議，所以都是預估；少數照北捷官網寫的車廂。機捷只有立體示意圖可以量，比較粗。民權西路、台北車站、忠孝新生有一部分跟 2012 年國小科展的實地調查相符。虛線車廂加問號，表示這個轉乘還沒有資料。高鐵台北站的 9、10 車來自網友整理，不是官方圖；台鐵每班車節數不同，下車的位置還沒有資料。</li>
+        <li>位置大多是從北捷和桃園捷運的官方車站圖量出來推算的，不是官方公布的建議，所以都是預估；少數照北捷官網寫的車廂。機捷只有立體示意圖可以量，比較粗；台北車站的藍線轉機捷是照走法推的。民權西路、台北車站、忠孝新生有一部分跟 2012 年國小科展的實地調查相符。虛線車廂加問號，表示這個轉乘還沒有資料。高鐵台北站的 9、10 車來自網友整理，不是官方圖；台鐵每班車節數不同，下車的位置還沒有資料。</li>
         <li>月台門的號碼有三碼：月台、第幾節、第幾門。中間那一碼跟圖上的數字一樣，這是台灣媒體和部落格的說法，沒有找到北捷的官方說明。</li>
       </ul>
       <div class="label">行駛時間與路線</div>
@@ -1917,8 +1917,30 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(b!==pd){v.post=walkTo(dN,l.line,l.to,pd,d.ids[pd]);c+=v.post.base+WALK_KEEP}
       if(c<bc){bc=c;best=v}
     })});
-    return best;
+    return best&&walkEnds(best);
   }
+  // 頭尾是出站走過去的（從北門走去搭機捷、搭機捷到台北車站再走到北門）：那一段沒有搭車，改成先走、或下車後再走。
+  // 走路的 name 是從哪一站走，at 是走到哪一站，link 是兩站各是哪條線
+  function walkEnds(p){
+    var x=p.x,w;
+    function side(n,Lf,idF,Lt,idT){var w=walkTo(n,Lf,idF,Lt,idT),b=R.byName[n].base;w.name=b[Lf];w.at=b[Lt];w.link=[Lf,Lt];return w}
+    if(!p.direct&&!p.h1){
+      w=side(p.tName,p.lo,p.tIdLo,p.ld,p.tIdLd);
+      if(p.pre){w.base+=p.pre.base;w.from=p.pre.from;w.name=p.pre.name;w.src=SRC_LABEL.est} // 台鐵、高鐵先走到機捷，再走到北門
+      p.pre=w;p.lo=p.ld;p.oId=p.tIdLd;p.h1=p.h2;p.saved=0;
+      if(p.two){p.tName=x.name;p.tIdLo=x.idF;p.ld=x.lt;p.tIdLd=x.idT;p.dId=x.dId;p.h2=x.h3;p.two=false;delete p.x}
+      else p.direct=true;
+    }
+    if(!p.direct&&!(p.two?x.h3:p.h2)){
+      if(p.two){p.post=side(x.name,x.lf,x.idF,x.lt,x.idT);p.two=false;delete p.x}
+      else{p.post=side(p.tName,p.lo,p.tIdLo,p.ld,p.tIdLd);p.direct=true;p.dId=p.tIdLo}
+      p.saved=0;
+    }
+    return p;
+  }
+  // 真的上車、下車的站：頭尾要走路時，跟選的起點、終點不同站
+  function boardAt(p){return p.pre&&p.pre.at||$("origin").value}
+  function alightAt(p){return p.post&&p.post.at?p.post.name:$("dest").value}
   function walkTo(name,Lf,idF,Lt,idT){return {name:name,from:Lf,to:Lt,base:xferBase(name,Lf,idF,Lt,idT),src:SRC_LABEL[xferSrc(name,Lf,idF,Lt,idT)]}}
   function sideSec(w){return w?Math.max(15,w.base+(PACE[st.pace]||0)):0}
   // 下車後走到台鐵、高鐵還要多久（毫秒）
@@ -1933,7 +1955,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     return b&&(!a||b.cost<=a.cost-60)?b:a;
   }
   function planLine(oN,dN,po,pd){
-    var ro=isRail(po)?po:null,rd=isRail(pd)?pd:null,free=planVia(oN,dN,ro,rd);
+    var ro=isRail(po)?po:null,rd=isRail(pd)?pd:null,free=planVia(oN,dN,ro,rd)||planVia(oN,dN,ro,rd,1);
     if(free)[[po,pd],[po,rd],[ro,pd]].some(function(k){
       if(k[0]===ro&&k[1]===rd)return false;
       var v=planVia(oN,dN,k[0],k[1]);if(!v||v.cost>free.cost+LINE_KEEP)return false;
@@ -1942,7 +1964,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     return free;
   }
   // ro、rd：起點、終點一定要搭的線，null 是都可以（台鐵、高鐵除外）
-  function planVia(oN,dN,ro,rd){
+  function planVia(oN,dN,ro,rd,fork){
     var o=R.byName[oN],d=R.byName[dN],b0=null,b1=null,b2=null;
     var okO=function(L){return ro?L===ro:!isRail(L)},okD=function(L){return rd?L===rd:!isRail(L)};
     Object.keys(o.ids).forEach(function(L){
@@ -1953,23 +1975,25 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       Object.keys(R.byName).forEach(function(tn){
         var t=R.byName[tn];if(!t.ids[Lo]||!t.ids[Ld]||tn===oN||tn===dN||t.ride&&!RIDE)return;
         var h1=hops(Lo,o.ids[Lo],t.ids[Lo]),h2=hops(Ld,t.ids[Ld],d.ids[Ld]);
-        if(!legOk(h1,t,Lo,oN)||!legOk(h2,t,Ld,dN))return;
+        if(!legOk(h1,t,Lo,oN)||!legOk(h2,t,Ld,dN)||!h1&&!h2)return;
         var c=legSec(Lo,o.ids[Lo],t.ids[Lo],h1).sec+legSec(Ld,t.ids[Ld],d.ids[Ld],h2).sec+xcost(tn,Lo,t.ids[Lo],Ld,t.ids[Ld]);
         if(!b1||c<b1.cost)b1={direct:false,cost:c,lo:Lo,ld:Ld,oId:o.ids[Lo],tName:tn,tIdLo:t.ids[Lo],tIdLd:t.ids[Ld],dId:d.ids[Ld],h1:h1,h2:h2};
       });
     })});
     // two transfers: Lo → (t1) → Lm → (t2) → Ld
-    var hubs={};Object.keys(R.byName).forEach(function(n){var ls=Object.keys(R.byName[n].ids);if(ls.length>1&&(RIDE||!R.byName[n].ride))hubs[n]=ls});
+    // fork：新北投、小碧潭的支線跟本線是同一條線，頭尾要在北投、七張多換一次車。別的走法都沒有時才找
+    var hubs={};Object.keys(R.byName).forEach(function(n){var ls=Object.keys(R.byName[n].ids);if((fork||ls.length>1)&&(RIDE||!R.byName[n].ride))hubs[n]=ls});
     Object.keys(o.ids).filter(okO).forEach(function(Lo){Object.keys(d.ids).filter(okD).forEach(function(Ld){
       Object.keys(hubs).forEach(function(n1){
         var t1=R.byName[n1];if(!t1.ids[Lo]||n1===oN||n1===dN)return;
         var h1=hops(Lo,o.ids[Lo],t1.ids[Lo]);if(!legOk(h1,t1,Lo,oN))return;
         hubs[n1].forEach(function(Lm){
-          if(Lm===Lo||Lm===Ld||isRail(Lm))return;
+          if(isRail(Lm)||(Lm===Lo||Lm===Ld)!==!!fork)return;
           Object.keys(hubs).forEach(function(n2){
             var t2=R.byName[n2];if(n2===n1||n2===oN||n2===dN||!t2.ids[Lm]||!t2.ids[Ld])return;
             var h2=hops(Lm,t1.ids[Lm],t2.ids[Lm]),h3=hops(Ld,t2.ids[Ld],d.ids[Ld]);
             if(!h2||h2===Infinity||!legOk(h3,t2,Ld,dN))return;
+            if(fork&&(Lm===Lo&&hops(Lo,o.ids[Lo],t2.ids[Lm])<Infinity||Lm===Ld&&hops(Ld,t1.ids[Lm],d.ids[Ld])<Infinity))return;
             var c=legSec(Lo,o.ids[Lo],t1.ids[Lo],h1).sec+legSec(Lm,t1.ids[Lm],t2.ids[Lm],h2).sec+legSec(Ld,t2.ids[Ld],d.ids[Ld],h3).sec+xcost(n1,Lo,t1.ids[Lo],Lm,t1.ids[Lm])+xcost(n2,Lm,t2.ids[Lm],Ld,t2.ids[Ld]);
             if(!b2||c<b2.cost)b2={direct:false,two:true,cost:c,lo:Lo,ld:Lm,oId:o.ids[Lo],tName:n1,tIdLo:t1.ids[Lo],tIdLd:t1.ids[Lm],dId:t2.ids[Lm],h1:h1,h2:h2,
               x:{name:n2,lf:Lm,idF:t2.ids[Lm],lt:Ld,idT:t2.ids[Ld],dId:d.ids[Ld],h3:h3}};
@@ -2480,8 +2504,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var est=function(y){return !!(y.proj||cx(y)||y.hwv)},T={x:x,rides:[],gaps:[],ok:true,pre:p.pre,post:p.post,more:postMs(p)};
     function ride(L,from,to,y,arr,ae){T.rides.push({L:L,from:from,to:to,a:LG[T.rides.length][0],b:LG[T.rides.length][1],dep:y.at,arr:arr,de:est(y),ae:!!ae||est(y),dest:y.dest,tn:railName(y),late:y.lt,ex:exOf(L,y,LG[T.rides.length][0],LG[T.rides.length][1])})}
     var LG=p.direct?[[p.oId,p.dId]]:p.two?[[p.oId,p.tIdLo],[p.tIdLd,p.x.idF],[p.x.idT,p.x.dId]]:[[p.oId,p.tIdLo],[p.tIdLd,p.dId]];
-    if(p.direct){ride(p.lo,$("origin").value,$("dest").value,x,x.arr,x.arrEst);return T}
-    ride(p.lo,$("origin").value,inN(p.tName,p.lo),x,x.arr,x.arrEst);
+    if(p.direct){ride(p.lo,boardAt(p),alightAt(p),x,x.arr,x.arrEst);return T}
+    ride(p.lo,boardAt(p),inN(p.tName,p.lo),x,x.arr,x.arrEst);
     // miss：剛好早一步開走的那班，只差 2 分以內才記
     function gap(L,w,src,ready,y,hw,miss){
       var wi=y&&!hw?waitInfo((goAt(y)-ready)/1000):null;
@@ -2497,7 +2521,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     fin(X.lt,X.idT,X.dId,X.h3,y2,outN(X.name,X.lt));return T;
     function fin(L,a,b,h,y,from){var A=arriveAt(y,c.dList,legSec(L,a,b,h)),G=T.gaps[T.gaps.length-1],B=G&&G.miss?arriveAt(G.miss,c.dList,legSec(L,a,b,h)):null;
       if(B&&B.at<A.at-30e3)G.prev={dep:G.miss.at,arr:B.at,ae:!!(B.est||est(G.miss)||est(x)),t:Math.max(0,Math.floor((goAt(G.miss)-G.from)/60e3)),ride:Math.max(1,Math.round((B.at-G.miss.at)/60e3))};
-      ride(L,from,$("dest").value,y,A.at,A.est||y.hwv||est(x)||T.gaps.some(function(g){return g.hw}));}
+      ride(L,from,alightAt(p),y,A.at,A.est||y.hwv||est(x)||T.gaps.some(function(g){return g.hw}));}
   }
   function before(list,i){return i===-2?null:list[(i<0?list.length:i)-1]}
   // 最剛好＝最早到的那班；同時到的，選晚一點出發又不用趕的
@@ -2536,12 +2560,12 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // 走路的人：腳底壓在線上
   function walker(x,y,h){var k=h/88;return '<g class="wk" transform="translate('+(x-31*k).toFixed(2)+" "+(y-87.75*k).toFixed(2)+") scale("+k.toFixed(4)+')"><circle cx="36" cy="9.5" r="9.5"/><path d="M32.5 31L29.5 50" stroke-width="16"/><path d="M29 27.5L15.5 35L10.5 49M36 28L43 39.5L54 44.5" stroke-width="7"/><path d="M32 51L41.5 64L48.5 83M27.5 51L23.5 67L11.5 82.5" stroke-width="9.5"/></g>'}
   function renderGap(T,dName){
-    var n=T.rides.length,min=function(s){return Math.round(s/60)},pl=function(L){return LINES[L].name+"月台"};
+    var n=T.rides.length,min=function(s){return Math.round(s/60)},pl=function(L){return LINES[L].name+"月台"},wp=function(w){return (w.at||"")+pl(w.to)};
     var to=function(r){var q=[r.ex==null?"":r.ex?"直達車":"普通車",r.tn,r.late?"誤點 "+r.late+" 分":""].filter(Boolean).join("，");return "往"+r.dest+(q?"（"+q+"）":"")};
-    var h=(T.pre?"先走 "+min(sideSec(T.pre))+" 分到"+pl(T.pre.to)+"（最晚 "+clock(T.rides[0].dep-sideSec(T.pre)*1000)+" 出發），再":"")+T.rides.map(function(r,i){
+    var h=(T.pre?"先走 "+min(sideSec(T.pre))+" 分到"+wp(T.pre)+"（最晚 "+clock(T.rides[0].dep-sideSec(T.pre)*1000)+" 出發），再":"")+T.rides.map(function(r,i){
       if(!i)return to(r);var g=T.gaps[i-1];
       return (i>1?"再":"")+"轉"+LINES[r.L].name+to(r)+"，"+(g.hw?"每 "+hwText(g.hw)+" 分一班，最多等 "+g.hw.max+" 分":(/^等/.test(g.wi.text)?"月台":"")+g.wi.text);
-    }).join("，")+(T.post?"，再走 "+min(sideSec(T.post))+" 分到"+pl(T.post.to):"")+"。";
+    }).join("，")+(T.post?"，再走 "+min(sideSec(T.post))+" 分到"+wp(T.post):"")+"。";
     T.gaps.forEach(function(g){if(g.miss&&!g.prev)h+=LINES[g.L].name+"差 "+Math.ceil((g.ready-goAt(g.miss))/60e3)+" 分沒接到前一班，走快一點可能接得上。"});
     // 前一班：跑步可能趕上的那班，早到幾點寫在後面
     var pv=n>1?T.gaps[n-2].prev:null;
@@ -2560,13 +2584,13 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(i>n-2)return;var a=nd[2*i+1],b=nd[2*i+2],x=(a.x+b.x)/2;
       o+=walker(x,y+2.5,s?34:38)+'<text x="'+N(x-(s&&b.e?4:0))+'" y="'+(y+36)+'" class="u" text-anchor="middle" style="font-size:'+(f3+.5)+'px">'+(/預估/.test(g.src)?"約 ":"")+'<tspan class="no mu" style="font-size:'+f2+'px">'+(g.walk%60?fmt(g.walk):g.walk/60)+'</tspan><tspan dx="2">分</tspan></text>';
     });
-    var al=T.rides.map(function(r,i){var g=T.gaps[i],w=g&&i<n-1;return clock(r.dep)+" "+r.from+"上車，"+clock(r.arr)+" 到"+r.to+(w?"，走 "+(g.walk%60?fmt(g.walk):g.walk/60+" 分")+(g.wi?"，月台"+g.wi.text:""):"")}).join("；")+(T.post?"，走 "+min(sideSec(T.post))+" 分到"+pl(T.post.to):"");
+    var al=T.rides.map(function(r,i){var g=T.gaps[i],w=g&&i<n-1;return clock(r.dep)+" "+r.from+"上車，"+clock(r.arr)+" 到"+r.to+(w?"，走 "+(g.walk%60?fmt(g.walk):g.walk/60+" 分")+(g.wi?"，月台"+g.wi.text:""):"")}).join("；")+(T.post?"，走 "+min(sideSec(T.post))+" 分到"+wp(T.post):"");
     setHtml($("vGap"),'<svg viewBox="0 0 393 92" role="img" aria-label="'+esc(al)+'">'+o+"</svg>");$("vGap").hidden=false;
   }
   // ---------- 轉乘最近的車廂 ----------
   // [轉乘站, 搭來的線, 往哪個終點, 要轉的線, 轉乘車往哪個終點（0＝都可以）, 全列幾節, 第幾節（可以有好幾節一樣近；0＝同月台，哪一節都可以）]
   // 新埔、新埔民生的車廂是照官方車站圖和位置圖量的（預估）
-  var CARS=[["新埔","BL",["頂埔"],"Y",0,6,[4]],["新埔","BL",["南港展覽館"],"Y",0,6,[3]],["新埔民生","Y",0,"BL",0,4,[1,4]],["民權西路","R",["淡水"],"O",0,6,[2]],["民權西路","R",["奉天宮","廣慈","廣慈奉天宮"],"O",0,6,[5,6]],["民權西路","O",["南勢角"],"R",0,6,[3]],["民權西路","O",["蘆洲","迴龍","迴龍蘆洲"],"R",0,6,[4]],["台北車站","R",["淡水"],"BL",0,6,[6]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"BL",0,6,[1]],["台北車站","BL",["南港展覽館"],"R",0,6,[2,5]],["台北車站","BL",["頂埔"],"R",0,6,[2,5]],["忠孝新生","O",["南勢角"],"BL",0,6,[6]],["忠孝新生","O",["蘆洲","迴龍","迴龍蘆洲"],"BL",0,6,[1]],["忠孝新生","BL",["頂埔"],"O",0,6,[3,4]],["忠孝新生","BL",["南港展覽館"],"O",0,6,[3,4]],["中正紀念堂","R",["淡水"],"G",["新店"],6,[2,3,4,5]],["中正紀念堂","G",["松山"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["松山"],6,[2,3,4,5]],["中正紀念堂","G",["新店"],"R",["淡水"],6,[2,3,4,5]],["中正紀念堂","R",["淡水"],"G",["松山"],6,0],["中正紀念堂","G",["松山"],"R",["淡水"],6,0],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["新店"],6,0],["中正紀念堂","G",["新店"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["古亭","G",["松山"],"O",["南勢角"],6,[1,3,4,6]],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[1,3,4,6]],["古亭","G",["新店"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[2,5]],["古亭","O",["南勢角"],"G",["松山"],6,[2,5]],["古亭","G",["松山"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,0],["古亭","G",["新店"],"O",["南勢角"],6,0],["古亭","O",["南勢角"],"G",["新店"],6,0],["東門","R",["淡水"],"O",["南勢角"],6,[2,3,4,5]],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["東門","O",["南勢角"],"R",["淡水"],6,[1,2,5,6]],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[1,2,5,6]],["東門","R",["淡水"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["淡水"],6,0],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["南勢角"],6,0],["東門","O",["南勢角"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["西門","BL",["南港展覽館"],"G",["新店"],6,[2,3,4,5]],["西門","G",["松山"],"BL",["頂埔"],6,[2,3,4,5]],["西門","BL",["頂埔"],"G",["松山"],6,[1,2,5,6]],["西門","G",["新店"],"BL",["南港展覽館"],6,[1,2,5,6]],["西門","BL",["南港展覽館"],"G",["松山"],6,0],["西門","G",["松山"],"BL",["南港展覽館"],6,0],["西門","BL",["頂埔"],"G",["新店"],6,0],["西門","G",["新店"],"BL",["頂埔"],6,0],["松江南京","G",["松山"],"O",0,6,[3,4]],["松江南京","G",["新店"],"O",0,6,[4,5]],["松江南京","O",["南勢角"],"G",["新店"],6,[4,5]],["松江南京","O",["南勢角"],"G",["松山"],6,[2,3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[2,3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,[4,5]],["中山","R",["淡水"],"G",0,6,[2,5]],["中山","R",["奉天宮","廣慈","廣慈奉天宮"],"G",0,6,[2,5]],["中山","G",["新店"],"R",0,6,[4,6]],["中山","G",["松山"],"R",0,6,[1,3]],["忠孝復興","BL",["頂埔"],"BR",0,6,[2]],["忠孝復興","BL",["南港展覽館"],"BR",0,6,[5]],["忠孝復興","BR",["動物園"],"BL",0,4,[2]],["忠孝復興","BR",["南港展覽館"],"BL",0,4,[2,3]],["大安","R",["奉天宮","廣慈","廣慈奉天宮"],"BR",0,6,[1]],["大安","R",["淡水"],"BR",0,6,[6]],["大安","BR",["南港展覽館"],"R",0,4,[2]],["大安","BR",["動物園"],"R",0,4,[2]],["南京復興","G",["松山"],"BR",0,6,[1]],["南京復興","G",["新店"],"BR",0,6,[6]],["南京復興","BR",["南港展覽館"],"G",0,4,[2]],["南京復興","BR",["動物園"],"G",0,4,[2]],["南港展覽館","BL",["南港展覽館"],"BR",0,6,[3]],["大坪林","G",["松山"],"Y",0,6,[3,4]],["大坪林","G",["新店"],"Y",0,6,[3,4]],["景安","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[6]],["景安","O",["南勢角"],"Y",0,6,[2]],["頭前庄","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[2]],["頭前庄","O",["南勢角"],"Y",0,6,[5]],["三重","O",["迴龍"],"A",0,6,[2]],["三重","O",["南勢角"],"A",0,6,[5]],["北門","G",["松山"],"A",0,6,[2,3]],["北門","G",["新店"],"A",0,6,[4,5]],["頂埔","BL",["頂埔"],"LB",0,6,[4,6]],["頂埔","LB",["頂埔"],"BL",0,2,[1]],["板橋","BL",["頂埔"],"Y",0,6,[6]],["板橋","BL",["南港展覽館"],"Y",0,6,[1]],["台北車站","R",["淡水"],"A",0,6,[1]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"A",0,6,[5]],["台北車站","BL",["南港展覽館"],"A",0,6,[3]],["台北車站","BL",["頂埔"],"A",0,6,[4]],["大坪林","Y",["大坪林"],"G",0,4,[4]],["景安","Y",["新北產業園區"],"O",0,4,[1]],["景安","Y",["大坪林"],"O",0,4,[3]],["頭前庄","Y",["新北產業園區"],"O",0,4,[2]],["頭前庄","Y",["大坪林"],"O",0,4,[2]],["南港展覽館","BR",["南港展覽館"],"BL",0,4,[1]],["板橋","Y",["新北產業園區"],"BL",0,4,[3]],["板橋","Y",["大坪林"],"BL",0,4,[3]],["新北產業園區","Y",["新北產業園區"],"A",0,4,[3]],["台北車站","A",["台北車站"],"R",0,4,[2]],["台北車站","A",["台北車站"],"BL",0,4,[2]],["台北車站","A",["台北車站"],"G",0,4,[3]],["三重","A",["台北車站"],"O",0,4,[4]],["三重","A",["老街溪"],"O",0,4,[1]],["新北產業園區","A",["台北車站"],"Y",0,4,[3]],["新北產業園區","A",["老街溪"],"Y",0,4,[3]],["大橋頭","O",["南勢角"],"O",["蘆洲","蘆洲迴龍","迴龍"],6,0],["七張","G",["新店"],"G",["小碧潭"],6,[1,2,3]],["七張","G",["松山"],"G",["小碧潭"],6,[4]],["七張","G",["七張"],"G",["新店"],3,[1]],["七張","G",["七張"],"G",["松山"],3,0],["北投","R",["淡水"],"R",["新北投"],6,[4]],["北投","R",["廣慈奉天宮"],"R",["新北投"],6,[3]],["北投","R",["北投"],"R",0,3,[2]]];
+  var CARS=[["新埔","BL",["頂埔"],"Y",0,6,[4]],["新埔","BL",["南港展覽館"],"Y",0,6,[3]],["新埔民生","Y",0,"BL",0,4,[1,4]],["民權西路","R",["淡水"],"O",0,6,[2]],["民權西路","R",["奉天宮","廣慈","廣慈奉天宮"],"O",0,6,[5,6]],["民權西路","O",["南勢角"],"R",0,6,[3]],["民權西路","O",["蘆洲","迴龍","迴龍蘆洲"],"R",0,6,[4]],["台北車站","R",["淡水"],"BL",0,6,[6]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"BL",0,6,[1]],["台北車站","BL",["南港展覽館"],"R",0,6,[2,5]],["台北車站","BL",["頂埔"],"R",0,6,[2,5]],["忠孝新生","O",["南勢角"],"BL",0,6,[6]],["忠孝新生","O",["蘆洲","迴龍","迴龍蘆洲"],"BL",0,6,[1]],["忠孝新生","BL",["頂埔"],"O",0,6,[3,4]],["忠孝新生","BL",["南港展覽館"],"O",0,6,[3,4]],["中正紀念堂","R",["淡水"],"G",["新店"],6,[2,3,4,5]],["中正紀念堂","G",["松山"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["松山"],6,[2,3,4,5]],["中正紀念堂","G",["新店"],"R",["淡水"],6,[2,3,4,5]],["中正紀念堂","R",["淡水"],"G",["松山"],6,0],["中正紀念堂","G",["松山"],"R",["淡水"],6,0],["中正紀念堂","R",["奉天宮","廣慈","廣慈奉天宮"],"G",["新店"],6,0],["中正紀念堂","G",["新店"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["古亭","G",["松山"],"O",["南勢角"],6,[1,3,4,6]],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[1,3,4,6]],["古亭","G",["新店"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[2,5]],["古亭","O",["南勢角"],"G",["松山"],6,[2,5]],["古亭","G",["松山"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["古亭","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,0],["古亭","G",["新店"],"O",["南勢角"],6,0],["古亭","O",["南勢角"],"G",["新店"],6,0],["東門","R",["淡水"],"O",["南勢角"],6,[2,3,4,5]],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,[2,3,4,5]],["東門","O",["南勢角"],"R",["淡水"],6,[1,2,5,6]],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,[1,2,5,6]],["東門","R",["淡水"],"O",["蘆洲","迴龍","迴龍蘆洲"],6,0],["東門","O",["蘆洲","迴龍","迴龍蘆洲"],"R",["淡水"],6,0],["東門","R",["奉天宮","廣慈","廣慈奉天宮"],"O",["南勢角"],6,0],["東門","O",["南勢角"],"R",["奉天宮","廣慈","廣慈奉天宮"],6,0],["西門","BL",["南港展覽館"],"G",["新店"],6,[2,3,4,5]],["西門","G",["松山"],"BL",["頂埔"],6,[2,3,4,5]],["西門","BL",["頂埔"],"G",["松山"],6,[1,2,5,6]],["西門","G",["新店"],"BL",["南港展覽館"],6,[1,2,5,6]],["西門","BL",["南港展覽館"],"G",["松山"],6,0],["西門","G",["松山"],"BL",["南港展覽館"],6,0],["西門","BL",["頂埔"],"G",["新店"],6,0],["西門","G",["新店"],"BL",["頂埔"],6,0],["松江南京","G",["松山"],"O",0,6,[3,4]],["松江南京","G",["新店"],"O",0,6,[4,5]],["松江南京","O",["南勢角"],"G",["新店"],6,[4,5]],["松江南京","O",["南勢角"],"G",["松山"],6,[2,3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["新店"],6,[2,3]],["松江南京","O",["蘆洲","迴龍","迴龍蘆洲"],"G",["松山"],6,[4,5]],["中山","R",["淡水"],"G",0,6,[2,5]],["中山","R",["奉天宮","廣慈","廣慈奉天宮"],"G",0,6,[2,5]],["中山","G",["新店"],"R",0,6,[4,6]],["中山","G",["松山"],"R",0,6,[1,3]],["忠孝復興","BL",["頂埔"],"BR",0,6,[2]],["忠孝復興","BL",["南港展覽館"],"BR",0,6,[5]],["忠孝復興","BR",["動物園"],"BL",0,4,[2]],["忠孝復興","BR",["南港展覽館"],"BL",0,4,[2,3]],["大安","R",["奉天宮","廣慈","廣慈奉天宮"],"BR",0,6,[1]],["大安","R",["淡水"],"BR",0,6,[6]],["大安","BR",["南港展覽館"],"R",0,4,[2]],["大安","BR",["動物園"],"R",0,4,[2]],["南京復興","G",["松山"],"BR",0,6,[1]],["南京復興","G",["新店"],"BR",0,6,[6]],["南京復興","BR",["南港展覽館"],"G",0,4,[2]],["南京復興","BR",["動物園"],"G",0,4,[2]],["南港展覽館","BL",["南港展覽館"],"BR",0,6,[3]],["大坪林","G",["松山"],"Y",0,6,[3,4]],["大坪林","G",["新店"],"Y",0,6,[3,4]],["景安","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[6]],["景安","O",["南勢角"],"Y",0,6,[2]],["頭前庄","O",["蘆洲","迴龍","迴龍蘆洲"],"Y",0,6,[2]],["頭前庄","O",["南勢角"],"Y",0,6,[5]],["三重","O",["迴龍"],"A",0,6,[2]],["三重","O",["南勢角"],"A",0,6,[5]],["北門","G",["松山"],"A",0,6,[2,3]],["北門","G",["新店"],"A",0,6,[4,5]],["頂埔","BL",["頂埔"],"LB",0,6,[4,6]],["頂埔","LB",["頂埔"],"BL",0,2,[1]],["板橋","BL",["頂埔"],"Y",0,6,[6]],["板橋","BL",["南港展覽館"],"Y",0,6,[1]],["台北車站","R",["淡水"],"A",0,6,[1]],["台北車站","R",["奉天宮","廣慈","廣慈奉天宮"],"A",0,6,[6]],["台北車站","BL",["南港展覽館"],"A",0,6,[6]],["台北車站","BL",["頂埔"],"A",0,6,[1]],["大坪林","Y",["大坪林"],"G",0,4,[4]],["景安","Y",["新北產業園區"],"O",0,4,[1]],["景安","Y",["大坪林"],"O",0,4,[3]],["頭前庄","Y",["新北產業園區"],"O",0,4,[2]],["頭前庄","Y",["大坪林"],"O",0,4,[2]],["南港展覽館","BR",["南港展覽館"],"BL",0,4,[1]],["板橋","Y",["新北產業園區"],"BL",0,4,[3]],["板橋","Y",["大坪林"],"BL",0,4,[3]],["新北產業園區","Y",["新北產業園區"],"A",0,4,[3]],["台北車站","A",["台北車站"],"R",0,4,[2]],["台北車站","A",["台北車站"],"BL",0,4,[2]],["台北車站","A",["台北車站"],"G",0,4,[3]],["三重","A",["台北車站"],"O",0,4,[4]],["三重","A",["老街溪"],"O",0,4,[1]],["新北產業園區","A",["台北車站"],"Y",0,4,[3]],["新北產業園區","A",["老街溪"],"Y",0,4,[3]],["大橋頭","O",["南勢角"],"O",["蘆洲","蘆洲迴龍","迴龍"],6,0],["七張","G",["新店"],"G",["小碧潭"],6,[1,2,3]],["七張","G",["松山"],"G",["小碧潭"],6,[4]],["七張","G",["七張"],"G",["新店"],3,[1]],["七張","G",["七張"],"G",["松山"],3,0],["北投","R",["淡水"],"R",["新北投"],6,[4]],["北投","R",["廣慈奉天宮"],"R",["新北投"],6,[3]],["北投","R",["北投"],"R",0,3,[2]]];
   function lineEnds(L,from,to){
     var o={};routesOf(L).forEach(function(q){var i=idx(q,from),j=idx(q,to);if(i>=0&&j>=0&&i!==j)o[(i<j?q.st[q.st.length-1]:q.st[0]).name.replace(/[/／]/g,"")]=1});return o;
   }
@@ -2579,7 +2603,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // 南港的 1A、2A 兩個出口都通台鐵高鐵，兩邊一樣近。高鐵台北站 9、10 車之間往捷運和台鐵，來自兩篇台灣部落格和論壇
   (function(){
     var X=["奉天宮","廣慈","廣慈奉天宮"],E=["南港展覽館"],D=["頂埔"];
-    ["T","H"].forEach(function(L){CARS.push(["台北車站","R",["淡水"],L,0,6,[1]],["台北車站","R",X,L,0,6,[5]],["台北車站","BL",E,L,0,6,[2,5]],["台北車站","BL",D,L,0,6,[4]],["台北車站","A",["台北車站"],L,0,4,[2]],
+    ["T","H"].forEach(function(L){CARS.push(["台北車站","R",["淡水"],L,0,6,[1]],["台北車站","R",X,L,0,6,[6]],["台北車站","BL",E,L,0,6,[2,5]],["台北車站","BL",D,L,0,6,[2,5]],["台北車站","A",["台北車站"],L,0,4,[2]],
       ["板橋","BL",D,L,0,6,[6]],["板橋","BL",E,L,0,6,[1]],["板橋","Y",0,L,0,4,[3]],["南港","BL",0,L,0,6,[2,5]],["松山","G",["松山"],L,0,6,[2]])});
     ["R","BL","T"].forEach(function(L){CARS.push(["台北車站","H",["南港"],L,0,12,[9,10],1],["台北車站","H",["板橋"],L,0,12,[9,10]])});
   })();
@@ -2603,10 +2627,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function renderCars(p,any){
     var l=[];
     if(any&&!p.direct){
-      l.push({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId,on:$("origin").value});
+      l.push({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId,on:boardAt(p)});
       if(p.two)l.push({at:inN(p.x.name,p.x.lf),L:p.ld,from:p.tIdLd,to:p.x.idF,L2:p.x.lt,from2:p.x.idT,to2:p.x.dId,on:outN(p.tName,p.ld)});
     }
-    if(any&&p.post){var e=lastLeg(p);l.push({at:p.post.name,L:e.line,from:e.from,to:e.to,L2:p.post.to,on:p.direct?$("origin").value:p.two?outN(p.x.name,p.x.lt):outN(p.tName,p.ld)})}
+    if(any&&p.post){var e=lastLeg(p);l.push({at:p.post.name,L:e.line,from:e.from,to:e.to,L2:p.post.to,on:p.direct?boardAt(p):p.two?outN(p.x.name,p.x.lt):outN(p.tName,p.ld)})}
     // 起站就是轉乘站（例如從北門走去機捷）沒有先搭車，不用畫車廂
     var h=l.filter(function(g){return g.from!==g.to}).map(function(g){
       var c=carHint(g);if(!c)return '<div class="cr" role="img" aria-label="'+esc(g.on)+"上車，轉"+(g.L===g.L2?"車":LINES[g.L2].name)+'最近的車廂還沒有資料">'+carBlank(/^(新北投|小碧潭)$/.test(g.on)?3:NCARS[g.L]||6)+"</div>";
@@ -2618,7 +2642,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function firstOf(p){var f=flFor(p.oId,function(dn){return validTerm(p.lo,p.oId,p.direct?p.dId:p.tIdLo,dn)})[0];return f&&f.first?String(f.first).slice(0,5):""}
   function renderNexts(p,trips,bi,t4,miss){
     var box=$("nextBox"),more=$("more"),rows=$("nextRows");box.hidden=!trips.length;m3T=trips;if(!trips.length)return;
-    var t0=Math.floor(now()/1000)*1000,h="",est="",dn=p.post?LINES[p.post.to].name+"月台":$("dest").value;
+    var t0=Math.floor(now()/1000)*1000,h="",est="",dn=p.post&&!p.post.at?LINES[p.post.to].name+"月台":$("dest").value;
     setHtml($("nCols"),'<span><i>'+(isRail(p.lo)?"開車":doorWord(trips[0].x,p.lo,p.oId))+"</i></span><span>"+(p.direct?p.pre||p.post?"走路":"":"轉乘時間")+"</span><span>到"+esc(dn)+"</span>");
     // 線名和轉乘站只在最上面寫一次
     var at=p.direct?[]:p.two?[p.tName,p.x.name]:[p.tName],ls=p.direct?[p.lo]:p.two?[p.lo,p.ld,p.x.lt]:[p.lo,p.ld];
@@ -2664,7 +2688,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     // 走路要幾分、哪裡來的，寫在下面，顏色才看得懂
     var gs=(trips.slice().sort(function(a,b){return b.gaps.length-a.gaps.length})[0]||{gaps:[]}).gaps,wt=function(g){return g.walk%60?fmt(g.walk):g.walk/60+" 分"},sr=function(g){return "（"+({"官方預計":"官方"}[g.src]||g.src)+"）"},same=gs.length>1&&sr(gs[0])===sr(gs[1]);
     var wk=open?gs.length?"走路 "+gs.map(function(g,k){return wt(g)+(same&&!k?"":sr(g))}).join("、")+"。":"":gs.map(function(g,k){return at[k].replace(/^.*→/,"")+"走路 "+wt(g)+(same&&!k?"":sr(g))}).join("，")+(gs.length?"。":"");
-    setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+esc(wk)+[p.pre,p.post].map(function(w){return w?esc(w.name+"從"+LINES[w.from].name+"走到"+LINES[w.to].name+" "+Math.round(sideSec(w)/60)+" 分（"+w.src+"）。"):""}).join("")+(p.lo==="H"||p.ld==="H"||p.two&&p.x.lt==="H"?hsrOk:"")+(est?est+"沒有官方時刻表，每幾分一班是預估。":"")+"倒數的秒數是推算（預估）。"+(open?"":"點一列看每一步的時間。"));
+    setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+esc(wk)+[p.pre,p.post].map(function(w){return w?esc((w.at?"從"+w.name+"走到"+w.at+LINES[w.to].name:w.name+"從"+LINES[w.from].name+"走到"+LINES[w.to].name)+" "+Math.round(sideSec(w)/60)+" 分（"+w.src+"）。"):""}).join("")+(p.lo==="H"||p.ld==="H"||p.two&&p.x.lt==="H"?hsrOk:"")+(est?est+"沒有官方時刻表，每幾分一班是預估。":"")+"倒數的秒數是推算（預估）。"+(open?"":"點一列看每一步的時間。"));
   }
   $("nextRows").addEventListener("click",function(e){var b=e.target.closest(".nx");if(!b)return;var k=b.dataset.k,m=$("more");
     if(R.sel===k){FX.reveal(m,false,function(){R.sel=null;render()});return}
@@ -2737,12 +2761,13 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(p.two)rows.push({n:outN(p.x.name,p.x.lt),b:walk2Base(),w:walk2Sec(),src:walk2Src()});
     }
     $("walkOne").hidden=true;
+    if(p)[p.post,p.pre].forEach(function(w){if(w&&w.at)rows[w===p.pre?"unshift":"push"]({n:w.name+"走到"+w.at,b:w.base,w:sideSec(w),lab:w.src})});
     if(!rows.length){var e=document.createElement("p");e.className="note";e.textContent=p&&p.direct?"直達不用轉乘。":"選好起點和終點後顯示。";box.appendChild(e);return}
     rows.forEach(function(r){
       var d=document.createElement("div");d.className="walk";
       var val=document.createElement("span");val.className="val";val.textContent=fmt(r.w);
       var note=document.createElement("span");note.className="note";
-      note.textContent=r.n+(/站$/.test(r.n)?"・":"站・")+SRC_LABEL[r.src].replace(/預計$/,"")+(r.w!==Math.max(15,r.b)?"（"+(st.pace==="fast"?"快走 −1 分":"慢慢走 ＋1 分")+"）":"");
+      note.textContent=r.n+(/站$/.test(r.n)?"・":"站・")+(r.lab||SRC_LABEL[r.src]).replace(/預計$/,"")+(r.w!==Math.max(15,r.b)?"（"+(st.pace==="fast"?"快走 −1 分":"慢慢走 ＋1 分")+"）":"");
       d.appendChild(val);d.appendChild(note);box.appendChild(d);
     });
   }
@@ -3010,6 +3035,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     // 先看起點，起點不是北捷就看轉乘站，都不是就紅線的預設站。自己選過的留著，直到首頁換起點
     function first(){
       var p=R.plan,a=p?[[p.lo,p.oId]]:[];if(p&&!p.direct)a.push([p.ld,p.tIdLd]);if(p&&p.two)a.push([p.x.lt,p.x.idT]);
+      if(p)[p.pre,p.post].forEach(function(w,k){if(w&&w.at)a.push([w.link[k],R.byName[k?w.at:w.name].ids[w.link[k]]])});
       var x=a.filter(function(x){return opOf(x[0])==="TRTC"})[0];return x?{l:x[0],s:x[1]}:home("R");
     }
     function home(L){var a=R.perLine[L],n=LINE_DEFAULT[L];return {l:L,s:(a.filter(function(q){return q.name===n})[0]||a[0]).id}}
@@ -3325,33 +3351,37 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   HERO.lite();$("m3Dn").onclick=function(){$("dayNight").click()};
   // 立體圖風格最上面：這次要轉乘的站（不用轉車就寫起點），右邊是這一站有的線
   var m3K="",m3D=null,m3Ask=false,m3T=null; // m3T：現在列出來的班次，機捷要看接到的是直達車還是普通車
+  // 頭尾要從北門走去搭機捷、或搭機捷來再走到北門：上面畫北門。沒有搭的那一邊，哪個方向都可以
+  function m3Walk(p){return !p?null:p.pre&&p.pre.link&&p.pre.from===p.pre.link[0]?p.pre:p.direct&&p.post&&p.post.link?p.post:null}
   function m3View(S,p){ // 坐哪個方向、轉哪個方向，找出那一張
-    if(!S||p.direct)return null;
+    var w=m3Walk(p),wl=w&&w.link,on0=w!==p.pre; // on0：搭來的那一段有搭車
+    if(!S||p.direct&&!w)return null;
     var t=m3T&&m3T.filter(function(q){return q.x.key===R.sel})[0]||m3T&&m3T.filter(function(q){return q.ok})[0],ex=function(k){var r=t&&t.rides[k];return r?r.L==="A"&&r.ex==null&&!(stopsAt({ty:"02"},r.a)&&stopsAt({ty:"02"},r.b))?false:r.ex:null}; // 直達車不停的站就是搭普通車
-    var A=lineEnds(p.lo,p.oId,p.tIdLo),B=lineEnds(p.ld,p.tIdLd,p.two?p.x.idF:p.dId),only={"台鐵":"T","高鐵":"H","機捷":"A"},side={"板南南港":["BL","南港展覽館"],"文湖南港":["BR","南港展覽館"]};
+    var La=w?wl[0]:p.lo,Lb=w?wl[1]:p.ld,any=function(L){var o={};routesOf(L).forEach(function(q){[q.st[0],q.st[q.st.length-1]].forEach(function(s){o[s.name.replace(/[/／]/g,"")]=1})});return o},
+      A=w&&!on0?any(La):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),B=!w?lineEnds(p.ld,p.tIdLd,p.two?p.x.idF:p.dId):on0?any(Lb):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),xa=w&&!on0?"":ex(0),xb=w?on0?"":ex(0):ex(1),only={"台鐵":"T","高鐵":"H","機捷":"A"},side={"板南南港":["BL","南港展覽館"],"文湖南港":["BR","南港展覽館"]};
     function is(n,L,E,x){
       if(only[n])return L===only[n];
-      if(n==="直達車"||n==="普通車")return L==="A"&&x!=null&&(n==="直達車")===!!x;
+      if(n==="直達車"||n==="普通車")return L==="A"&&(x===""||x!=null&&(n==="直達車")===!!x);
       if(side[n])return L===side[n][0]&&!!E[side[n][1]];
       if(n.charAt(0)==="支")return !!E[n.slice(1)]&&Object.keys(E).length===1; // 支線開到這一站就到底
       return L!=="A"&&!isRail(L)&&n.replace(/[\/／]/g,"").split("・").some(function(e){return E[e]||E[e.replace("廣慈奉天宮","廣慈/奉天宮")]||e.charAt(0)==="紅"&&E[e.slice(1)]&&Object.keys(E).length>1});
     }
     // 同一個方向有兩張（北投有的車只開到北投、有的只開到大安）：看接到的那班開到哪
     function end(n,k){var d=t&&t.rides[k]&&t.rides[k].dest;return d&&n.replace(/^紅/,"").replace(/[\/／]/g,"").split("・").indexOf(d.replace(/[\/／]/g,""))>=0?1:0}
-    var l=Object.keys(S.views).filter(function(k){var r=S.views[k].ride;return is(r.from,p.lo,A,ex(0))&&is(r.to,p.ld,B,ex(1))}),f=function(k){return l.length>1?end(S.views[k].ride.from,0)+end(S.views[k].ride.to,1):0};
+    var l=Object.keys(S.views).filter(function(k){var r=S.views[k].ride;return is(r.from,La,A,xa)&&is(r.to,Lb,B,xb)}),f=function(k){return l.length>1?end(S.views[k].ride.from,0)+end(S.views[k].ride.to,1):0};
     return l.sort(function(a,b){return f(b)-f(a)})[0]||null;
   }
   function m3Top(){
     if(!isM3())return;
     if(!m3D&&!m3Ask){m3Ask=true;pre("map3d.json").then(function(d){m3D=d||{stations:{}};render()})}
-    var p=planNow(),n=!p||p.direct?$("origin").value:inN(p.tName,p.lo)===p.tName?p.tName:inN(p.tName,p.ld==="A"||p.lo==="A"?"G":p.lo),ids=(R.byName&&R.byName[n]||{}).ids||{},k;
+    var p=planNow(),w=m3Walk(p),wl=w&&w.link,n=w?"北門":!p||p.direct?$("origin").value:inN(p.tName,p.lo)===p.tName?p.tName:inN(p.tName,p.ld==="A"||p.lo==="A"?"G":p.lo),ids=(R.byName&&R.byName[n]||{}).ids||{},k;
     if(!n||!R.byName)return;
-    if(p&&!p.direct){ids=Object.assign({},ids);ids[p.lo]=ids[p.ld]=1}
+    if(p&&(w||!p.direct)){ids=Object.assign({},ids);(wl||[p.lo,p.ld]).forEach(function(L){ids[L]=1})}
     var ls=["R","BL","G","O","BR","Y","LB","T","H","A"].filter(function(L){return isRail(L)?RAIL[L].st.indexOf(n.replace("台北車站","台北"))>=0:ids[L]&&LINES[L]});k=n+ls;
     if(k!==m3K){m3K=k;$("m3Name").textContent=n;setHtml($("m3Lines"),ls.map(function(L){var t=lineTx(L);return '<i class="lm'+(isRail(L)?" sq":L.length>1?" w2":"")+'" role="img" aria-label="'+(LINES[L]||RAIL[L]).name+'" style="--c:'+(LINES[L]||RAIL[L]).color+'">'+t+"</i>"}).join(""))}
     if(!m3D||!window.M3||!p&&!R.ready)return;
     var S=p&&m3D.stations&&m3D.stations[n==="新埔民生"?"新埔":n],v=S&&m3View(S,p),on=!!v;
-    $("m3Top").classList.toggle("no",!on);$("m3Map").hidden=!on;var c=on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
+    $("m3Top").classList.toggle("no",!on);$("m3Map").hidden=!on;var c=on&&w?w===p.pre?[0,0,0,0,0,0,[0]]:carHint({at:p.post.name,L:p.lo,from:p.oId,to:p.dId,L2:wl[1]}):on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
     if(on&&!M3.show(S,v,m3D.glyphs,c&&c[6])){on=false;$("m3Map").hidden=true;$("m3Top").classList.add("no")}
     $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),S.note);
   }
