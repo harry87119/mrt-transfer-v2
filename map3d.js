@@ -136,10 +136,10 @@ function build(S,V,P,ride){
         for(let i=0;i+1<rows.length;i++)for(let j=0;j<N3;j++){const A0=g[i][j],B0=g[i][(j+1)%N3],C0=g[i+1][(j+1)%N3],D0=g[i+1][j],n=[0,1,2].map(k=>A0.n[k]+B0.n[k]+C0.n[k]+D0.n[k]),l=Math.hypot(...n)||1,x=n[0]/l,y=n[1]/l,zz=n[2]/l;
           const nv=[u[0]*x/rx+T.out[0]*hw*y/rd,u[1]*x/rx+T.out[1]*hw*y/rd,zz/r];
           F.push({i:i_,col,lut,nv,sh:[A0,B0,C0,D0].map(p=>p.b),vn:on&&[A0.o,B0.o,C0.o,D0.o],c:[[A0.p,B0.p,C0.p,D0.p]]})}}
-      const G3=G;cars.push({i,n,on,fz:H/2-drop,fd:(d0+d1)/2,span:on?[].concat(...[a,b].map(s=>[d0,d1].map(d=>[0,H].map(h=>G(s,d,h))))).flat():0,put:t=>{const c=a+(b-a)*t,m=on?rgb('#131416'):rgb(P.muted),h=R?Math.min(13,H*.8):12.2,k=((T.out[0]*u[1]-T.out[1]*u[0])*(d0>d1?1:-1)>0?-1.2:1.2)/V.s;return{i,b:.0008,col:m,c:P.digits[n].map(r=>r.map(p=>G3(c+k*p[0]*h,d0,H/2+p[1]*h)))}},ride:from,to:T.to,at:t=>V(G(a+(b-a)*t,d0,H/2)),len:Math.abs(V(G(b,d0,0))[0]-V(G(a,d0,0))[0]),nr})}}
+      const G3=G;cars.push({i,n,on,fz:H/2-drop,fd:(d0+d1)/2,span:on?[].concat(...[a,b].map(s=>[d0,d1].map(d=>[0,H].map(h=>G(s,d,h))))).flat():0,put:(t,o)=>{const D=o?d1:d0,c=a+(b-a)*t,m=on?rgb('#131416'):rgb(P.muted),h=R?Math.min(13,H*.8):12.2,k=((T.out[0]*u[1]-T.out[1]*u[0])*(d0>d1?1:-1)*(o?-1:1)>0?-1.2:1.2)/V.s;return{i,b:.0008,col:m,c:P.digits[n].map(r=>r.map(p=>G3(c+k*p[0]*h,D,H/2+p[1]*h)))}},ride:from,to:T.to,at:t=>V(G(a+(b-a)*t,d0,H/2)),len:Math.abs(V(G(b,d0,0))[0]-V(G(a,d0,0))[0]),nr})}}
   {const h=V.o.nohide;V.o.nohide=1;L2.push(...signs(S,V,P,ride,id));V.o.nohide=h}
   // 號碼的位置每節固定（跟著車走），挑整段滑動裡最容易露出來的地方
-  for(const c of cars){const t=(S.camera&&S.camera.numAt||{})[c.to+c.n];if(t)F.push(c.put(t))}
+  for(const c of cars){const t=(S.camera&&S.camera.numAt||{})[c.to+c.n];if(t){F.push(c.put(t));if(S.camera.both)F.push(c.put(t,1))}}
   return{F,N,L2,ids,cars}}
 
 /* 明暗表：0–40 變暗、40–99 變亮 */
@@ -180,7 +180,7 @@ function place(S,o,P,ride){if(S.stay)return null;const FM=[],N=16,us=[...Array(N
     inn=(r,x,y)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if(a[1]>y!=b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
   /* 長在車前方的字：位置固定，只決定朝哪邊、哪一段看得到（字完整、沒被擋、最前面那節車也在畫面裡），兩頭慢慢淡 */
   const fade=g=>{const T=who(S,g),N=nose(S,T),c=rm.cars.filter(c=>c.to==T.to&&c.n==1)[0],F=64,sz=15,W=[...say(g)].reduce((a,c)=>a+P.glyphs.Bold[c][0]*sz,22);let best;
-    for(const e of[0,1])for(const dy of S.camera.fdy||[0,-4,4,-8,8]){const h={...g,end:e,dz:c.fz,dy},bad=[],why=[];let mess=0;for(let n=0;n<=F;n++){const u=o.min+(o.max-o.min)*n/F,V=view({...o,at:null,nohide:0,u}),z=S.floors[T.floor]*V.gap+c.fz,a=V([...N.p(-N.cl),z])[0],b=V([...N.p(0),z])[0],p=spot(S,V,h,ride,0,sz),l=e?p[0]-W:p[0],v=veil(FM[n]=FM[n]||mask(V),l,p[1]+p[2]*(l-p[0]),W,sz,p[2],p[3]),see=Math.min(o.vw,Math.max(a,b))-Math.max(o.cut,Math.min(a,b));
+    for(const e of[0,1])for(const dy of (S.camera.fdys||{})[g.to]||S.camera.fdy||[0,-4,4,-8,8]){const h={...g,end:e,dz:c.fz,dy},bad=[],why=[];let mess=0;for(let n=0;n<=F;n++){const u=o.min+(o.max-o.min)*n/F,V=view({...o,at:null,nohide:0,u}),z=S.floors[T.floor]*V.gap+c.fz,a=V([...N.p(-N.cl),z])[0],b=V([...N.p(0),z])[0],p=spot(S,V,h,ride,0,sz),l=e?p[0]-W:p[0],v=veil(FM[n]=FM[n]||mask(V),l,p[1]+p[2]*(l-p[0]),W,sz,p[2],p[3]),see=Math.min(o.vw,Math.max(a,b))-Math.max(o.cut,Math.min(a,b));
         const w=(b<a)!=!!e?'反':Math.abs(b-a)<12?'窄':v[2]>.015?'切':see<Math.abs(b-a)*.55?'車':v[0]+v[1]>.1?'擋':'';why[n]=w||'#';bad[n]=w?1:0;if(!w){const M=FM[n];let c=0,t=0;for(let i=1;i<W;i+=3)for(const q of[.05,.3,.55,.8]){const x=l+i|0,y=p[1]+p[2]*(l-p[0])+p[2]*i-q*sz|0;t++;if(y>=0&&y<M.H&&M.I[y*M.W+x]>=0)c++}mess+=c/t+(S.camera.fdy?v[0]*20:0)}}
       const k=bad.filter(b=>!b).length-mess*.7-Math.abs(dy)*.12;if(o.dbg)console.log('   ',e,dy,why.join(''),k.toFixed(1));if(!best||k>best.k)best={k,e,dy,bad,why,dz:c.fz}}
     const r=Array(2).fill(0),B=best.bad;r.sz=sz;r.e=best.e;r.dz=best.dz;r.dy=best.dy;r.W=W;r.why=best.why.join('');r.bads=B.join('');
@@ -407,7 +407,7 @@ const T=Station3D,$=i=>document.getElementById(i),box=$('m3Map'),bk=$('m3Bk'),gv
 const cv=gv.cloneNode();cv.removeAttribute('id');gv.after(cv);
 const VW=361,TOP=42,PB=12,ZMAX=1.3,ZMIN=.5,PAL={day:{chip:'#dededa',fg:'#1a1c1f',muted:'#565a60'},night:{chip:'#3b3e43',fg:'#f2f2f0',muted:'#a9acb1'}};
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let key='',ST,S,RIDE,FIT,GLY,LAB=[],TINT=[],o=null,P,model,G=null,GL=null,kG=1.5,cx=null,img=null,k=1,W=0,H=0,u=0,lo=0,hi=0,shown=NaN,vel=0,last=0,drag=null,raf=0,moved=0,slow=false,cost=[];
+let key='',ST,S,RIDE,FIT,GLY,LAB=[],TINT=[],o=null,P,model,G=null,GL=null,kG=1.5,cx=null,img=null,k=1,W=0,H=0,u=0,lo=0,hi=0,shown=NaN,vel=0,last=0,drag=null,raf=0,moved=0,slow=false,cost=[],need=[],seen;
 const useCPU=()=>{G=null;gv.hidden=true;cv.hidden=false};
 function useGPU(){try{GL=GL||gv.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:true,premultipliedAlpha:true,powerPreference:'high-performance'});
   if(!GL||GL.isContextLost())return useCPU();G=T.gpu(GL);kG=GL.getParameter(GL.SAMPLES)>1?1:1.5;gv.hidden=false;cv.hidden=true}catch(e){useCPU()}}
@@ -427,10 +427,11 @@ const words=z=>T.range(S,z,v=>T.signs(S,T.view({...z,u:v,nohide:1}),P,RIDE,()=>0
 function setup(){  // 換站、換方向：模型蓋一次就好，滑動時只換看的位置
   const day=document.documentElement.classList.contains('lite');P={...PAL[day?'day':'night'],day,line:S.colors,digits:GLY.digits,glyphs:GLY.sign};
   o={...S.camera,y0:FIT.y0,H:FIT.H,gap:S.camera.s,top:Math.max(...Object.values(S.floors)),u0:S.camera.start,vw:VW,cut:38,zoom:FIT.zoom};
-  [o.min,o.max]=words(o);model=T.build(S,T.view({...o,u:o.u0}),P,RIDE);o.low=T.lows(S,o,model);o.at=FIT.at?FIT.at.map(a=>Object.assign([...a.o],{h:a.h,sz:a.z,a:a.v,e:a.e,dz:a.d,dy:a.y})):T.place(S,o,P,RIDE);load();fit()}
+  o.tell=(n,f)=>{need=n;seen=f};[o.min,o.max]=words(o);if(FIT.zoom)[o.min,o.max]=FIT.zoom;model=T.build(S,T.view({...o,u:o.u0}),P,RIDE);o.low=T.lows(S,o,model);o.at=FIT.at?FIT.at.map(a=>Object.assign([...a.o],{h:a.h,sz:a.z,a:a.v,e:a.e,dz:a.d,dy:a.y})):T.place(S,o,P,RIDE);load();fit()}
 function load(){if(G)try{const V=T.view({...o,u:o.u0,all:1});G.load(model,V,T.rgb(P.fg),T.signs(S,V,P,RIDE,()=>0),T.spots(S,V,P,RIDE))}catch(e){useCPU()}}
 function fit(){W=box.clientWidth;H=box.clientHeight;if(!W||!H||!o)return;k=W/VW;o.H=H/k;sd.style.width=38*k+'px';zoom();[lo,hi]=[Math.min(o.min,o.u0),Math.max(o.max,o.u0)];
-  const r=words(o);lo=Math.min(lo,r[0]);hi=Math.max(hi,r[1]);img=null;clamp();draw(true)}   // 放大以後，兩端多滑一點，頭尾的車廂一樣看得到
+  for(const c of need){let ok=false,n=0;for(let q=lo;q<=hi&&!ok;q+=3)ok=seen(c,q);while(!ok&&n++<24)if(ok=seen(c,lo-n))lo-=n;else if(ok=seen(c,hi+n))hi+=n}
+  img=null;clamp();draw(true)}   // 放大以後，頭尾的車廂和車頭前的字差一點點才滑得到的，往外多滑剛好的量
 const clamp=()=>{const q=Math.max(lo,Math.min(hi,u)),c=q!=u;u=q;return c};
 function floors(){const C=T.column(S,o,u);
   C.labs.forEach((l,i)=>{const e=LAB[i],s=e.style;s.opacity=l.a.toFixed(3);s.visibility=l.a>.01?'visible':'hidden';s.transform=`translateY(${(l.y*k-(l.thin?6:8.2)).toFixed(2)}px)`;if(l.w)e.firstChild.style.opacity=l.c.toFixed(3)});
@@ -459,7 +460,7 @@ return{
   show(st,n,gly,cars){const q=st.name+n+(cars||'');if(q==key)return true;   // 同一張就不重畫
     try{key=q;ST=st;GLY=gly;S=T.scene(st,n);RIDE=cars?{...st.views[n].ride,cars}:st.views[n].ride;FIT=st.views[n].fit;const cols=T.colRows(S),rows=T.rows(S);
       TINT=[bk,sd].map(e=>{e.innerHTML='<i></i>'.repeat(S.sides?cols.length:rows.length);return e.children});
-      fl.innerHTML=cols.map(({n,w,thin})=>thin?`<b class="t">${n}</b>`:w?`<b class="n"><small>${w}</small>${n}</b>`:`<b${/[^ -~]/.test(n)?' class="k"':''}>${n}</b>`).join('');LAB=[...fl.children];
+      fl.innerHTML=cols.map(({n,w,thin},i)=>{if(!w&&!thin&&(i=/^([A-Z]\d+)([^ -~]+)$/.exec(n)))[,n,w]=i;return thin?`<b class="t">${n}</b>`:w?`<b class="n"><small>${w}</small>${n}</b>`:`<b${/[^ -~]/.test(n)?` class="k${n.length>2?' s':''}"`:''}>${n}</b>`}).join('');LAB=[...fl.children];
       box.setAttribute('aria-label',st.name+n+'的樓層立體圖，左右滑動可以換位置看');u=S.camera.start;vel=0;drag=null;setup();return true}catch(e){key='';o=null;return false}},
   size(){if(o&&(box.clientWidth!=W||box.clientHeight!=H))fit()},
   light(){if(o){setup()}}
