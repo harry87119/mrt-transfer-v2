@@ -1925,11 +1925,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function postMs(p){return p&&p.post?(ALIGHT+sideSec(p.post))*1000:0}
   // 最後到的是哪條線：下車後還要走過去的，算走到的那條
   function endAt(p){return p.post?p.post.to:lastLeg(p).line}
-  // 新埔那條要出站走路：比不走它的路線快 1 分鐘以上才用（官方轉乘時間只到分鐘）
-  var RIDE=0;
+  // 新埔那條要出站走路：不多轉一次、又比原本的路線快 1 分鐘以上才用（官方轉乘時間只到分鐘）
+  var RIDE=0; // 0 不排；其他是轉乘次數要少於幾次
   function planKeep(oN,dN,po,pd){
     var a,b;a=planLine(oN,dN,po,pd);if([oN,dN].some(function(n){return R.byName[n].ids.BL&&R.byName[n].ids.Y}))return a; // 板橋自己就有這兩條線
-    RIDE=1;b=planLine(oN,dN,po,pd);RIDE=0;
+    RIDE=a?nX(a)+1:3;b=planLine(oN,dN,po,pd);RIDE=0;
     return b&&(!a||b.cost<=a.cost-60)?b:a;
   }
   function planLine(oN,dN,po,pd){
@@ -1977,7 +1977,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
         });
       });
     })});
-    var opts=[b0,b1,b2].filter(Boolean);if(!opts.length)return null;
+    var opts=[b0,b1,b2].filter(function(x){return x&&(!RIDE||nX(x)<RIDE)});if(!opts.length)return null;
     var best=opts.reduce(function(a,c){return c.cost<a.cost?c:a});
     // remember how much faster than the simplest alternative, to explain the choice
     var simpler=opts.filter(function(x){return nX(x)<nX(best)}).sort(function(x,y){return nX(y)-nX(x)})[0];
