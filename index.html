@@ -386,7 +386,7 @@ html.m3 .nexts{--c1:104px;--c3:104px;--nb:36px;padding:0;border-radius:0}html.m3
 html.m3 .cols{height:28px;padding:0 18px 4px;align-items:end;line-height:18px}html.m3 .nexts .cols i{margin-left:0}
 html.m3 .nclip{background:var(--tint)}html.m3 .nx{padding-left:18px;padding-right:18px;border:0;background:none;min-height:58.17px}html.m3 .nx.tg{min-height:74px}html.m3 .nexts.tyo .nx,html.m3 .nexts.tyd .nx{min-height:74px;padding-bottom:16px}
 html.m3 .nx .tw{display:inline}html.m3 .nx .s2,html.m3 .nx .s2 small{font-size:13px;font-weight:700}html.m3 .nx .s2 .lst{background:none;color:var(--fg);padding:0;margin:0}
-html.m3 .more{background:var(--bg);--dbg:var(--bg);padding:23px 0 0;min-height:222px}html.m3 .nexts.two .more{padding-top:16px;min-height:230px}
+html.m3 .more{background:var(--bg);--dbg:var(--bg);padding:11px 0 0;min-height:222px}html.m3 .more .gap{padding-bottom:12px}html.m3 .nexts.two .more{min-height:230px}html.m3 .nexts.two .more .gap{padding-bottom:5px}
 html.m3 .more .mto,html.m3 .more .why,html.m3 .key{padding-left:18px;padding-right:18px}html.m3 .key{padding-top:12px;padding-bottom:13px;border:0;line-height:18px}
 html.m3 .buf{border:0;padding:12px 18px 4px}html.m3 .buf div{font-size:16px;line-height:36px}html.m3 .buf b{font-size:24px}
 html.m3 .cars{padding:3px 16px 21px;border-radius:0}html.m3 .cr+.cr{border:0;margin-top:0;padding-top:17px}
@@ -2598,7 +2598,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function setHtml(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}} // 內容沒變就不重畫，點擊才不會被吃掉
   var WC={ok:"#6cc08a",warn:"#edc94c",bad:"#e8605a"};
   function mins(ms){var m=Math.ceil((ms-now())/60e3);return m<=0?null:m}
-  // 走路的人：腳底壓在線上
+  // 走路的人：腳底跟下面的時間對齊，走路的時間在頭上
   function walker(x,y,h){var k=h/88;return '<g class="wk" transform="translate('+(x-31*k).toFixed(2)+" "+(y-87.75*k).toFixed(2)+") scale("+k.toFixed(4)+')"><circle cx="36" cy="9.5" r="9.5"/><path d="M32.5 31L29.5 50" stroke-width="16"/><path d="M29 27.5L15.5 35L10.5 49M36 28L43 39.5L54 44.5" stroke-width="7"/><path d="M32 51L41.5 64L48.5 83M27.5 51L23.5 67L11.5 82.5" stroke-width="9.5"/></g>'}
   function renderGap(T,dName){
     var n=T.rides.length,min=function(s){return Math.round(s/60)},pl=function(L){return LINES[L].name+"月台"},wp=function(w){return (w.at||"")+pl(w.to)};
@@ -2612,7 +2612,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var pv=n>1?T.gaps[n-2].prev:null;
     if(pv)h+=LINES[T.rides[n-1].L].name+"前一班 "+clock(pv.dep)+" 開，跑步可能趕上，"+(pv.ae||T.post?"約 ":"")+clock(pv.arr+T.more)+" 到。";
     txt($("mTo"),h);
-    // 從左到右一條線：上面站號，下面時間，兩個轉乘站之間是走路
+    // 從左到右一條線：上面站號，下面時間，兩個轉乘站之間是走路（時間在人上面）
     var nd=[],k=2*n,s=k>4,A=s?45:38,Z=s?360:356,w=s?81:126,y=48,f1=s?17.5:23,f2=s?16:22,f3=s?9.5:11,R0=(Z-A-w*(n-1))/n,o="",N=function(v){return v.toFixed(1)};
     T.rides.forEach(function(r){var q=isRail(r.L);nd.push({L:r.L,q:q,c:q?r.from:r.a,t:r.dep,e:r.de},{L:r.L,q:q,c:q?r.to:r.b,t:r.arr,e:r.ae})});
     nd.forEach(function(q,i){q.x=A+Math.ceil(i/2)*R0+Math.floor(i/2)*w});
@@ -2623,7 +2623,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     });
     T.gaps.forEach(function(g,i){
       if(i>n-2)return;var a=nd[2*i+1],b=nd[2*i+2],x=(a.x+b.x)/2;
-      o+=walker(x,y+2.5,s?34:38)+'<text x="'+N(x-(s&&b.e?4:0))+'" y="'+(y+36)+'" class="u" text-anchor="middle" style="font-size:'+(f3+.5)+'px">'+(/預估/.test(g.src)?"約 ":"")+'<tspan class="no mu" style="font-size:'+f2+'px">'+(g.walk%60?fmt(g.walk):g.walk/60)+'</tspan><tspan dx="2">分</tspan></text>';
+      o+=walker(x,y+36,s?34:38)+'<text x="'+N(x)+'" y="'+(y-18)+'" class="u" text-anchor="middle" style="font-size:'+(f3+.5)+'px">'+(/預估/.test(g.src)?"約 ":"")+'<tspan class="no mu" style="font-size:'+f2+'px">'+(g.walk%60?fmt(g.walk):g.walk/60)+'</tspan><tspan dx="2">分</tspan></text>';
     });
     var al=T.rides.map(function(r,i){var g=T.gaps[i],w=g&&i<n-1;return clock(r.dep)+" "+r.from+"上車，"+clock(r.arr)+" 到"+r.to+(w?"，走 "+(g.walk%60?fmt(g.walk):g.walk/60+" 分")+(g.wi?"，月台"+g.wi.text:""):"")}).join("；")+(T.post?"，走 "+min(sideSec(T.post))+" 分到"+wp(T.post):"");
     setHtml($("vGap"),'<svg viewBox="0 0 393 92" role="img" aria-label="'+esc(al)+'">'+o+"</svg>");$("vGap").hidden=false;
