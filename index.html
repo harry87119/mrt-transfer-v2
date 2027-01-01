@@ -202,7 +202,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .nx.td::after,.nx.tu::before{content:"";position:absolute;right:6px;width:5px;border:0 solid var(--muted);pointer-events:none}
 .nx.td::after{top:50%;bottom:-1px;border-width:1.5px 1.5px 0 0}.nx.tu::before{top:-1px;bottom:50%;border-width:0 1.5px 1.5px 0}
 .dg{display:inline-block;position:relative}.dg i{position:absolute;left:0;top:0;font-style:normal}
-.key{margin:0;padding:9px 16px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.key:empty{display:none}.key{margin:0;padding:9px 16px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 /* loading: the route map above a train door. It only ever moves forward */
 .lamp{background:var(--surface);border-radius:14px;height:78px;padding:0 16px;box-sizing:border-box;overflow:hidden}.lamp.over{position:absolute!important;z-index:2!important;border-radius:14px 14px 0 0}
 .lamp svg{display:block;width:100%;height:100%;overflow:visible}
@@ -356,7 +356,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
 html.m3{--bg:#1d1f22;--tint:#27282b;--surface:#27282b;--surface-2:#323438;--faint:#94979d;--line:#3b3e43;--bd:#5a5e65;--glass:none;--cloth:var(--bg);--wm:#8d9096}
 html.m3.lite{--bg:#fff;--tint:#f5f5f5;--surface:#f5f5f5;--surface-2:#ececea;--faint:#696d74;--line:#dededa;--bd:#b9b9b4;--wm:#85888e}
 html.m3 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
+html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk,html.m3 .key.tko{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
 html.m3 .o1{display:none}html.m3 .o3{display:block}
 html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(110px,calc(100svh - 344.5px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
 /* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
@@ -389,7 +389,7 @@ html.m3 .nx .tw{display:inline}html.m3 .nx .s2,html.m3 .nx .s2 small{font-size:1
 html.m3 .more{background:var(--bg);--dbg:var(--bg);padding:11px 0 0;min-height:153px}html.m3 .more .gap{padding-bottom:5px}html.m3 .more .vnotes:not(:empty){padding-bottom:14px}
 html.m3 .more .mto,html.m3 .more .why,html.m3 .key{padding-left:18px;padding-right:18px}html.m3 .key{padding-top:12px;padding-bottom:13px;border:0;line-height:18px}
 html.m3 .buf{border:0;padding:12px 18px 4px}html.m3 .buf div{font-size:16px;line-height:36px}html.m3 .buf b{font-size:24px}
-html.m3 .cars{padding:3px 16px 21px;border-radius:0}html.m3 .cr+.cr{border:0;margin-top:0;padding-top:17px}
+html.m3 .cars{padding:16px 16px 21px;border-radius:0}html.m3 .cr+.cr{border:0;margin-top:0;padding-top:17px}
 html.m3 .verdict{border-radius:0;background:var(--tint);padding:30px 18px 28px;text-align:center}html.m3 .verdict.over{flex-direction:column;gap:4px}html.m3 .verdict .big{font-size:23px;line-height:34px}html.m3 .verdict .vnote{font-size:16px;line-height:26px}html.m3 .verdict.over .vnote b{font-size:24px;line-height:26px}html.m3 .lamp{border-radius:0}
 html.m3 .alert{margin:16px 16px 0;border:3px solid #e8605a;border-radius:12px;padding:9px 13px 10px;font-size:15px;line-height:23px}
 html.m3 .labgo{border-radius:0;background:var(--tint);min-height:58px;padding:0 18px}html.m3 .labgo b{font-size:18px;font-weight:700}html.m3 .labgo span{font-size:15px}
@@ -2684,7 +2684,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function firstOf(p){var f=flFor(p.oId,function(dn){return validTerm(p.lo,p.oId,p.direct?p.dId:p.tIdLo,dn)})[0];return f&&f.first?String(f.first).slice(0,5):""}
   function renderNexts(p,trips,bi,t4,miss){
     var box=$("nextBox"),more=$("more"),rows=$("nextRows");box.hidden=!trips.length;m3T=trips;if(!trips.length)return;
-    var t0=Math.floor(now()/1000)*1000,h="",est="",dn=p.post&&!p.post.at?LINES[p.post.to].name+"月台":$("dest").value;
+    var t0=Math.floor(now()/1000)*1000,h="",dn=p.post&&!p.post.at?LINES[p.post.to].name+"月台":$("dest").value;
     setHtml($("nCols"),'<span><i>'+(isRail(p.lo)?"開車":doorWord(trips[0].x,p.lo,p.oId))+"</i></span><span>"+(p.direct?p.pre||p.post?"走路":"":"轉乘時間")+"</span><span>到"+esc(dn)+"</span>");
     // 線名和轉乘站只在最上面寫一次
     var at=p.direct?[]:p.two?[p.tName,p.x.name]:[p.tName],ls=p.direct?[p.lo]:p.two?[p.lo,p.ld,p.x.lt]:[p.lo,p.ld];
@@ -2695,7 +2695,6 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     // 轉乘時間：顏色直接上在數字，看走到月台後離開車還剩多久
     function cell(g,rough){
       var a=g.until==null?0:Math.max(0,(g.until-g.from)/1000);
-      if(g.hw)est=LINES[g.L].name;
       return '<span class="x '+(g.hw?"ok":g.wi?g.wi.v:"none")+'"><span class="vh">轉乘時間</span>'+(g.hw?'<small>每 </small><b class="sm">'+esc(hwText(g.hw))+"</b><small> 分</small>":!g.wi?"接不到":rough?'<small>約 </small><b class="sm">'+Math.max(1,Math.floor(a/60))+"</b><small> 分</small>":"<b>"+mss(a)+"</b>")+"</span>";
     }
     var ico=function(q){return q.ex==null?"":tyIco(q.ex)},exw=function(q){return q.ex==null?"":'<em class="tw">'+(q.ex?"直達車":"普通車")+"</em>"},ty1=trips.some(function(T){return T.rides[0].ex!=null}),ty2=trips.some(function(T){return T.ok&&T.rides.length>1&&T.rides[T.rides.length-1].ex!=null}),ex0=null;
@@ -2706,7 +2705,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     trips.forEach(function(T,i){
       var x=T.x,dr=doorOf(x),sn=seen(x,p.lo),l=T.rides[T.rides.length-1],s=Math.ceil((dr-t0)/1000),y=trips[i+1]||t4,lastOk=T.ok&&!!y&&!y.ok;
       var lst=T.ok&&(x.edge==="末班車"||lastOk),lt0=T.rides[0].late,ltN=T.ok&&T.rides.length>1?T.rides.map(function(q){return q.late}).slice(1).filter(function(v){return v!=null})[0]:null;
-      if(lst)lastOne=T;if(x.hwv)est=LINES[p.lo].name;
+      if(lst)lastOne=T;
       var num=x.hwv?'<small>約 </small><b class="sm">'+esc(hwText(x.hwv))+"</b><small> 分一班</small>":s>0?"<b>"+mss(s)+"</b>":'<b class="now">'+(sn?startsFor(p.lo,p.oId,x.dest)?"要開了":"開門中":x.no||isRail(p.lo)?"要開了":"進站中")+"</b>";
       var n1=lst?'<small class="lst">'+(x.edge==="末班車"?"末班車":"最後一班")+"</small>":lt0!=null?lateTag(lt0):x.edge&&x.edge!=="末班車"?"<small>"+esc(x.edge)+"</small>":"",n2=lateTag(ltN),e1=ty1?exw(T.rides[0]):"",e2=ty2&&T.ok?exw(l):"";
       h+='<button type="button" class="nx'+(T.ok?"":" no")+(n1||n2?" tg":"")+(fin[i]&&fin[i]===fin[i+1]?" td":"")+(i&&fin[i]&&fin[i]===fin[i-1]?" tu":"")+'" data-k="'+esc(x.key)+'" aria-expanded="'+(R.sel===x.key)+'"><span class="eta">'+ico(T.rides[0])+num+(e1||n1?'<span class="s2">'+e1+n1+"</span>":"")+'</span><span class="wt">'+(T.gaps.length?T.gaps.map(function(g){return cell(g,!!x.hwv)}).join(""):'<span class="x none">'+(p.pre||p.post?"走 "+Math.round(sideSec(p.pre||p.post)/60)+" 分":"免轉車")+"</span>")+'</span><span class="fin">'+(T.ok?(T.rides.length>1?ico(l):"")+(l.ae||T.post?"<small>約 </small>":"")+"<b>"+fin[i]+'</b><span class="vh">到</span>'+(e2||n2?'<span class="s2">'+e2+n2+"</span>":""):"")+"</span></button>";
@@ -2727,10 +2726,9 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     // 第三班往下淡：底下還有車。後面沒有車、或點開的就是第三班時不淡
     $("nClip").classList.toggle("fade",trips.length>2&&!end&&R.sel!==trips[2].x.key);
     if(old)FX.roll(rows,old);
-    // 走路要幾分、哪裡來的，寫在下面，顏色才看得懂
-    var gs=(trips.slice().sort(function(a,b){return b.gaps.length-a.gaps.length})[0]||{gaps:[]}).gaps,wt=function(g){return g.walk%60?fmt(g.walk):g.walk/60+" 分"},sr=function(g){return "（"+({"官方預計":"官方"}[g.src]||g.src)+"）"},same=gs.length>1&&sr(gs[0])===sr(gs[1]);
-    var wk=open?gs.length?"走路 "+gs.map(function(g,k){return wt(g)+(same&&!k?"":sr(g))}).join("、")+"。":"":gs.map(function(g,k){return at[k].replace(/^.*→/,"")+"走路 "+wt(g)+(same&&!k?"":sr(g))}).join("，")+(gs.length?"。":"");
-    setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+esc(wk)+[p.pre,p.post].map(function(w){return w?esc((w.at?"從"+w.name+"走到"+w.at+LINES[w.to].name:w.name+"從"+LINES[w.from].name+"走到"+LINES[w.to].name)+" "+Math.round(sideSec(w)/60)+" 分（"+w.src+"）。"):""}).join("")+(p.lo==="H"||p.ld==="H"||p.two&&p.x.lt==="H"?hsrOk:"")+(est?est+"沒有官方時刻表，每幾分一班是預估。":"")+"倒數的秒數是推算（預估）。"+(open?"":"點一列看每一步的時間。"));
+    // 下面只留圖示說明（列車動畫風格）和高鐵官方公告，走路和倒數怎麼算的寫在「怎麼算的」
+    var hn=p.lo==="H"||p.ld==="H"||p.two&&p.x.lt==="H"?hsrOk:"";$("nKey").classList.toggle("tko",!hn);
+    setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+hn);
   }
   // 點一班就在原位往下展開，畫面不捲。本來開著別班時，點的那一列留在手指下面，捲不動的部分用滑的補上
   $("nextRows").addEventListener("click",function(e){var b=e.target.closest(".nx");if(!b)return;var k=b.dataset.k,m=$("more"),
@@ -3621,7 +3619,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){h=Math.max(h,innerHeight);if(f>h&&f-h<=lvh.offsetWidth+1)h=f}
     return h;
   }
-  // 立體圖風格：上面那塊永遠都在，高度剛好讓車廂的下緣貼齊螢幕下緣，立體圖會太矮就改成第三班車貼齊，每支手機都照自己的高度算。
+  // 立體圖風格：上面那塊永遠都在，高度剛好讓月台回報的下緣貼齊螢幕下緣，立體圖會太矮就改成車廂、再不行第三班車貼齊，每支手機都照自己的高度算。
   // 不到三班或沒有班次的時候，挑一塊的下緣貼齊，挑上面的高度跟平常最接近的。fold：選單正要收起來，照收好（少了這麼高）以後的樣子算
   function keepTop(fold){
     var el=$("m3Top"),box=$("nextBox"),old=parseFloat(el.style.getPropertyValue("--mh")),p=planNow();
@@ -3635,12 +3633,12 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       y=function(b){return room-(b-top)},low=function(e){return y(e.getBoundingClientRect().bottom)},
       l=box.hidden?[]:Array.prototype.slice.call($("nextRows").querySelectorAll(".nx")),x;
     if(l.length>2){
-      x=low(l[2]);var cb=$("carBox"),c2=cb.hidden?null:cb.querySelectorAll(".cr")[1],cy=cb.hidden?[]:[low(cb)].concat(c2?y(c2.getBoundingClientRect().top):[]);
+      x=low(l[2]);var cb=$("carBox"),c2=cb.hidden?null:cb.querySelectorAll(".cr")[1],cy=cb.hidden?[]:($("labGo").hidden?[]:[low($("labGo"))]).concat(low(cb),c2?y(c2.getBoundingClientRect().top):[]);
       cy=cy.filter(function(v){return v>=MH});if(cy.length)x=cy[0];
     }
     else{
       var al=$("alertBox"),ty=function(L,a,b){return L==="A"&&stopsAt({ty:"02"},a)&&stopsAt({ty:"02"},b)},g=p&&lastLeg(p),std=low(al.hidden?$("rSel"):al)-28-3*(p&&(ty(p.lo,p.oId,p.direct?p.dId:p.tIdLo)||ty(g.line,g.from,g.to))?74:58.17),best=1e9,add=0,q=[$("verdict")].concat(l,l.length?[box]:[]),cr=$("carBox").hidden?[]:$("carBox").querySelectorAll(".cr");
-      if(p&&!p.direct&&std-152.5>=MH)std-=152.5; // 下面還有車廂那一塊
+      if(p&&!p.direct&&std-162.5>=MH)std-=162.5; // 下面還有車廂和月台回報
       x=std; // 平常三班車的高度
       var fits=function(v){var d=Math.abs(v-std)-(Math.abs(v-old)<1?20:0);if(v>=110&&d<best){best=d;x=v}};
       var wait=p&&p===R.plan&&R.ready&&(R.liveK!==R.planK||livePaused); // 文湖線這種要等進站訊號才知道有幾班：還沒有答案就不動
