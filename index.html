@@ -362,8 +362,8 @@ html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m
 /* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
 #m3Ld{position:absolute;inset:46px 0 0;display:grid;place-content:center;gap:14px;--a:#45474c;--b:#26282c}html.lite #m3Ld{--a:#e6e6e3;--b:#c3c3c1}html.m3n #m3Ld{display:none}
 #m3Ld i{position:relative;width:220px;height:36px;background:var(--b);clip-path:polygon(0 45%,79% 0,100% 26%,100% 42%,17% 100%,0 61%);animation:m3Ld 2.1s ease-out .55s infinite backwards}#m3Ld i:nth-child(2){animation-delay:.35s}#m3Ld i:nth-child(3){animation-delay:.15s}
-#m3Ln{position:absolute;inset:46px 16px 0;display:flex;align-items:center}#m3Ln svg{display:block;width:100%;height:100%;max-height:146px}
-#m3Ln text{font:400 16px var(--font-body);fill:var(--muted);text-anchor:middle}#m3Ln .nm{font-size:19px}#m3Ln .nm,#m3Ln .lt{font-weight:700;fill:var(--fg)}#m3Ln .no{font:600 1.25em var(--font-num);fill:var(--fg)}#m3Ln .cd{font:600 15px var(--font-num);fill:#131416}
+#m3Ln{position:absolute;inset:46px 16px 0;display:flex;align-items:center}#m3Ln svg{display:block;width:100%;flex:none;overflow:visible}
+#m3Ln text{font:400 16px var(--font-body);fill:var(--muted);text-anchor:middle}#m3Ln .lt{font-weight:700;fill:var(--fg)}#m3Ln .no{font:600 1.25em var(--font-num);fill:var(--fg)}#m3Ln .cd{font:600 15px var(--font-num);fill:#131416}
 #m3Ld i::before{content:"";position:absolute;inset:0;background:var(--a);clip-path:polygon(0 45%,79% 0,100% 26%,17% 84%)}
 @keyframes m3Ld{0%{opacity:0;transform:translateY(8px)}18%,66%{opacity:1;transform:none}86%,100%{opacity:0;transform:none}}#m3Ld.still i{animation:none}@media (prefers-reduced-motion:reduce){#m3Ld i{animation:none}}
 .m3l{position:absolute;left:0;right:0;top:0;height:46px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;align-items:center;pointer-events:none}
@@ -3529,53 +3529,74 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   }
   // 一條線上從 a 站到 b 站依序經過的站
   function passed(L,a,b){var s=[];routesOf(L).forEach(function(r){var i=idx(r,a),j=idx(r,b);if(i<0||j<0||s.length&&s.length<=Math.abs(i-j)+1)return;s=i<j?r.st.slice(i,j+1):r.st.slice(j,i+1).reverse()});return s.map(function(x){return x.id})}
-  // 能轉別條線的站：這裡有兩條線以上、或 TDX 官方轉乘資料有寫的。轉台鐵、高鐵、輕軌而這裡沒有資料的四站，照桃園捷運和新北捷運官網補上（高鐵桃園、鶯歌車站、紅樹林、十四張）
-  function xferAt(id){
+  // 輕軌在這個網站沒有代表色，先用灰色
+  // 這一站還能轉哪幾條線：同一個站名的別條線、TDX 官方轉乘資料有寫的走路轉乘。轉台鐵、高鐵、輕軌而這裡沒有資料的四站，照桃園捷運和新北捷運官網補上（高鐵桃園、鶯歌車站、紅樹林、十四張）。同一條線的支線（北投、七張）算原本那條線
+  var X_MORE={A18:"H",LB08:"T",R27:"V",Y08:"K"},LRT={V:"#a3a3a0",K:"#a3a3a0"};
+  function crossAt(L,id){
     if(!R.hub){
-      R.hub={A18:1,LB08:1,R27:1,Y08:1};
-      Object.keys(R.byName).forEach(function(n){var e=R.byName[n].ids,k=Object.keys(e);if(k.length>1)k.forEach(function(L){R.hub[e[L]]=1})});
-      Object.keys(XFER).forEach(function(k){R.hub[k.split(">")[0]]=1});
+      var hub=R.hub={},put=function(i,l){(hub[i]=hub[i]||{})[l]=1};
+      Object.keys(X_MORE).forEach(function(i){put(i,X_MORE[i])});
+      Object.keys(R.byName).forEach(function(n){var e=R.byName[n].ids,k=Object.keys(e);k.forEach(function(x){k.forEach(function(y){if(x!==y)put(e[x],y)})})});
+      Object.keys(XFER).forEach(function(k){var q=k.split(">");put(q[0],lineOf(q[1]))});
     }
-    return R.hub[id];
+    var m=R.hub[id]||{},l=["R","BL","G","O","BR","Y","LB","T","H","A","V","K"].filter(function(x){return m[x]});return l.length>1?l.filter(function(x){return x!==L}):l;
   }
-  // 沒有立體圖的時候：跟選站下面那張線圖同一個畫法，放大，加上車站名和線名。轉乘站沒有圖就畫轉乘前後兩段
+  // 沒有立體圖的時候：一條橫的路線放滿整塊。p 是空的＝起點和終點同一站、或找不到路線，只放那一兩站，不畫橫線。每一站都有代碼（跟車站的站號牌一樣，線在上、號碼在下），能轉乘的站有那條線直直穿過去，上下淡出。不寫站名，轉乘站沒有圖就接著畫轉乘前後兩段
+  var m3P=null; // 現在畫的是哪一段
   function m3Line(p){
-    if(!p)return m3Alone();
-    var W=($("m3Top").clientWidth||393)-32,y=74,r=10,o=r+2.5,N=function(v){return v.toFixed(1)},
+    m3P=p;
+    var W=($("m3Top").clientWidth||393)-32,H=(parseFloat($("m3Top").style.getPropertyValue("--mh"))||$("m3Top").offsetHeight-46||314),N=function(v){return +v.toFixed(1)},
       at=function(L,id){var n="";routesOf(L).some(function(q){var i=idx(q,id);return i>=0&&(n=q.st[i].name)});return n},
-      g=[[p.lo,p.oId,p.direct?p.dId:p.tIdLo]].concat(p.direct||inPre(p)?[]:[[p.ld,p.tIdLd,p.dId]]).map(function(q){
+      g=!p?["origin","dest"].map(function(w){var n=$(w).value,L=pickLine(w,n),id=(R.byName[n]||{ids:{}}).ids[L]||"";return {L:L,a:n,b:n,s:[id],h:0,to:""}}):[[p.lo,p.oId,p.direct?p.dId:p.tIdLo]].concat(p.direct||inPre(p)?[]:[[p.ld,p.tIdLd,p.dId]]).map(function(q){
         var L=q[0],rail=isRail(L),ex=L==="A"&&[q[1],q[2]].every(function(i){return stopsAt({ty:"02"},i)}); // 台鐵、高鐵這裡只有四站的資料，不寫往哪裡、幾站。機捷直達車也停的兩站，站數是普通車的
-        return {L:L,c:LINES[L].color,n:LINES[L].name,a:at(L,q[1]),b:at(L,q[2]),ia:q[1],ib:q[2],h:rail?0:hops(L,q[1],q[2]),to:rail?"":towards(L,q[1],q[2])+(ex?" 普通車":"")};
-      });if(inPre(p))g.unshift({L:p.pre.from,c:LINES[p.pre.from].color,n:LINES[p.pre.from].name,a:"",b:p.pre.name,ib:R.byName[p.pre.name].ids[p.pre.from],h:0,to:""}); // 在起點先轉乘：前面那條線沒有搭，只畫線
-    var A=g[0],B=g[1],t=!B?"":A.b===B.a?A.b:A.b+"→"+B.a,gap=B&&A.b!==B.a?32:0,T=W-2*o-gap;
-    var need=g.map(function(q,i){return 12+Math.max(emW(q.n)*16,emW(q.to+" 站 "+q.h)*16,(emW(i?q.b:q.a)+emW(t)/2)*19-o-gap/2)}),f=B?Math.min(1,T/(need[0]+need[1])):1;
-    var w=B?Math.max(need[0]*f,Math.min(T/2,T-need[1]*f)):T,ln="",nd="",tx="",say=[],
-      txt=function(x,y,cls,fz,s,an){tx+='<text class="'+cls+'" x="'+N(x)+'" y="'+y+'" style="'+(an?"text-anchor:"+an+";":"")+(f<1?"font-size:"+N(fz*f)+"px":"")+'">'+s+"</text>"},
-      dot=function(x,c){nd+='<circle cx="'+N(x)+'" cy="'+y+'" r="'+r+'" fill="var(--bg)" stroke="'+c+'" stroke-width="5"/>'},
-      // 車站代碼：跟線的圖示一樣白底、那條線的顏色當框。台鐵、高鐵沒有代碼
-      cw=function(q,id){return isRail(q.L)?0:15+id.length*7},chip=function(x,q,id){var k=cw(q,id);if(k)nd+='<rect x="'+N(x+1.3)+'" y="1.3" width="'+N(k-2.6)+'" height="21.4" rx="10.7" fill="#fff" stroke="'+q.c+'" stroke-width="2.6"/><text class="cd" x="'+N(x+k/2)+'" y="17.3">'+id+"</text>"};
-    g.forEach(function(q,i){
-      var x=i?o+w+gap:o,l=i?T-w:w;
-      ln+='<path d="M'+N(x)+" "+y+"h"+N(l)+'" stroke="'+q.c+'" stroke-width="9"/>';
-      // 中間經過的站是小白點，能轉別條線的站是黑框的小圈
-      var d=(l-2*r)/(q.h||1),on=passed(q.L,q.ia,q.ib);
-      for(var j=1;j<q.h;j++){var big=xferAt(on[j]);nd+='<circle cx="'+N(x+r+d*j)+'" cy="'+y+'" r="'+(big?Math.min(5.5,d*.37):Math.min(2.4,d*.17)).toFixed(2)+'" fill="var(--bg)"'+(big?' stroke="var(--fg)" stroke-width="'+Math.min(3,d*.19).toFixed(2)+'"':"")+"/>"}
-      if(q.a)dot(x,i?"var(--fg)":q.c);dot(x+l,i||!B?q.c:"var(--fg)");
-      txt(x+l/2,114,"lt",16,esc(q.n));if(q.to)txt(x+l/2,140,"",16,esc(q.to)+' <tspan class="no">'+q.h+"</tspan> 站");
-      say.push((q.a?q.a+"到":"")+q.b+"，"+q.n+(q.to?q.to+" "+q.h+" 站":""));
+        return {L:L,a:at(L,q[1]),b:at(L,q[2]),s:rail?[q[1],q[2]]:passed(L,q[1],q[2]),h:rail?0:hops(L,q[1],q[2]),to:rail?"":towards(L,q[1],q[2])+(ex?" 普通車":"")};
+      });
+    if(!p){if(g[0].a===g[1].a)g.pop()}else if(inPre(p))g.unshift({L:p.pre.from,a:p.pre.name,b:p.pre.name,s:[R.byName[p.pre.name].ids[p.pre.from]],h:0,to:""}); // 在起點先轉乘：前面那條線沒有搭，只放代碼
+    // 一站一格排成一排；轉乘站兩條線的代碼各佔一格，同一個代碼（北投、七張）只放一個
+    var st=[],two=g.length>1,col=function(L){return LRT[L]||LINES[L].color};
+    g.forEach(function(q,i){q.s.forEach(function(id,j){
+      if(i&&!j&&st[st.length-1].id===id)return;
+      var x=crossAt(q.L,id);if(two&&p)x=x.filter(function(l){return l!==g[0].L&&l!==g[1].L||j&&j<q.s.length-1});
+      st.push({L:q.L,i:i,id:id,x:x,n:j?q.b:q.a,e:!(j&&j<q.s.length-1)});
+    })});
+    if(p)st.forEach(function(q,k){if(k&&q.e&&st[k-1].e&&st[k-1].n===q.n&&q.i!==st[k-1].i){st[k-1].w=1;q.x=q.x.filter(function(l){return st[k-1].x.indexOf(l)<0})}}); // w：同一站佔兩格，能轉的線畫在兩格中間
+    var n=st.length;
+    // 放得下就排成一排、代碼放在線上；站太多就上下輪流放，再多就上下各兩層，挑代碼最大的排法
+    var bt=!p?0:two?50:28,z=H-bt,F=15,lv=0,dg=function(q){return isRail(q.L)?2:q.id.replace(/^[A-Z]+/,"").length},t3=Math.max.apply(null,[2].concat(st.map(dg))),m,P,T,B,side,y,tx="",nd="",ln="",vt="",
+      pad=function(){return lv?8.6:F*.3+5.4},bw=function(t){return Math.max(F*.94,t*F*.47)+pad()},avg=function(){return (bw(2)+bw(t3))/2},
+      fit=function(){m=Math.max(bw(dg(st[0]))/2,11);P=(W-m-Math.max(bw(dg(st[n-1]))/2,11))/(n-1)},
+      tall=function(){B=F*1.62+pad()+(lv?2.4:0);T=lv?Math.max(10,F*.6):Math.max(10,F*.56);side=lv?T/2+3+(B+3)*lv/2:B/2},
+      // 排 v 層（0 是一排放在線上）時代碼能放多大，放不下是 0
+      go=function(v){lv=v;F=15;for(var f=v?26:Math.min(36,Math.max(24,H*.085));;F+=.5){fit();tall();if((v||1)*P<avg()+(v?.5:2)||2*side>z)return 0;if(F+.5>f||(v||1)*P<avg()+3.6||2*side>z*.72)return F}},
+      pick=function(){var b=0,l=0;[0,2,4,6].some(function(v){var f=go(v);if(f>b*1.15){b=f;l=v}return b>=20});return b&&go(l)};
+    if(!pick()){z=H;bt=0;if(!pick())for(lv=2,F=15;F>8;F-=.5){fit();tall();if(2*P>=avg()+.5&&2*side<=z)break}} // 很矮的螢幕：先拿掉下面那行字，還是不夠才把代碼縮小
+    y=z/2;
+    var X=function(k){return n<2?W/2:m+P*k};
+    st.forEach(function(q,k){
+      var up=!lv||k%2===0,l=lv?Math.floor(k%lv/2):0,x=X(k),c=col(q.L),by=lv?y+(up?-1:1)*(T/2+3+B/2+(B+3)*l):y,code=!isRail(q.L)&&!!q.id;
+      if(q.x.length){ // 能轉的線：直直穿過去
+        var K=q.x.length,gp=lv?1:2,w=Math.min(lv?6:F*.32,((lv?Math.min(P,16):bw(2)-6)-(K-1)*gp)/K),xx=x+(q.w&&st[k+1].id!==q.id?P/2:0)-(K*w+(K-1)*gp)/2;
+        q.x.forEach(function(L,i){vt+='<rect x="'+N(xx+i*(w+gp))+'" y="0" width="'+N(w)+'" height="'+N(z)+'" fill="'+col(L)+'"/>'});
+      }
+      if(p&&k&&st[k-1].i!==q.i){if(st[k-1].id!==q.id)ln+='<path d="M'+N(X(k-1))+" "+N(y)+"H"+N(x)+'" stroke="var(--muted)" stroke-width="'+N(T*.5)+'"/>'}
+      if(!k||st[k-1].i!==q.i){for(var x0=x,e=k;e<n-1&&st[e+1].i===q.i;)e++;if(k&&st[k-1].id===q.id)x0=X(k-1);if(e>k||x0<x)ln+='<path d="M'+N(x0)+" "+N(y)+"H"+N(X(e))+'" stroke="'+c+'" stroke-width="'+N(T)+'"/>'}
+      if(lv&&(!k||k===n-1))ln+='<circle cx="'+N(x)+'" cy="'+N(y)+'" r="'+T/2+'" fill="'+c+'"/>';
+      if(lv||!code)nd+='<circle cx="'+N(x)+'" cy="'+N(y)+'" r="'+(code?q.e?4:2.8:T*.85)+'" fill="var(--bg)"'+(code?"":' stroke="'+c+'" stroke-width="5"')+"/>";
+      if(code){
+        var r=/^([A-Z]+)(.*)$/.exec(q.id),v=bw(dg(q)),f=q.e?3.6:2.4;
+        if(l&&!q.x.length)nd+='<path d="M'+N(x)+" "+N(y+(up?-1:1)*(T/2+2))+"V"+N(by)+'" stroke="'+c+'" stroke-width="1.5"/>';
+        nd+='<rect x="'+N(x-v/2+f/2)+'" y="'+N(by-B/2+f/2)+'" width="'+N(v-f)+'" height="'+N(B-f)+'" rx="'+N(F*.34)+'" fill="#fff" stroke="'+c+'" stroke-width="'+f+'"/>'+
+          [r[1],r[2]].map(function(t,i){return '<text class="cd" x="'+N(x)+'" y="'+N(by+(i?F*.81:-F*.09))+'" style="font-size:'+N(F)+'px">'+t+"</text>"}).join("");
+      }
     });
-    txt(0,48,"nm",19,esc(A.a),"start");txt(W,48,"nm",19,esc((B||A).b),"end");if(B)txt(o+w+gap/2,48,"nm",19,esc(t));
-    var Z=B||A;if(A.a)chip(0,A,A.ia);chip(W-cw(Z,Z.ib),Z,Z.ib);if(B){var k0=A.ib===B.ia?0:cw(A,A.ib),k1=cw(B,B.ia),m=o+w+gap/2-(k0+(k0&&k1?4:0)+k1)/2;if(k0)chip(m,A,A.ib);chip(m+(k0&&k1?k0+4:k0),B,B.ia)} // 北投、七張轉支線是同一個代碼，只畫一個
-    if(gap)ln+='<path d="M'+N(o+w)+" "+y+"h"+gap+'" stroke="var(--muted)" stroke-width="3"/>';
-    setHtml($("m3Ln"),'<svg viewBox="0 0 '+W+' 146" aria-hidden="true">'+ln+nd+tx+"</svg>");$("m3Ln").setAttribute("aria-label",say.join("；"));
-  }
-  // 起點和終點是同一站、或找不到路線：只畫站，不畫線
-  function m3Alone(){
-    var W=($("m3Top").clientWidth||393)-32,l=[["origin",$("origin").value],["dest",$("dest").value]];if(l[0][1]===l[1][1])l.pop();
-    setHtml($("m3Ln"),'<svg viewBox="0 0 '+W+' 146" aria-hidden="true">'+l.map(function(q,i){
-      var x=l.length<2?W/2:i?W-12.5:12.5,a=l.length<2?"middle":i?"end":"start",L=pickLine(q[0],q[1]);
-      return '<circle cx="'+x+'" cy="74" r="10" fill="var(--bg)" stroke="'+LINES[L].color+'" stroke-width="5"/><text class="nm" x="'+(a==="end"?W:a==="start"?0:x)+'" y="48" style="text-anchor:'+a+'">'+esc(q[1])+"</text>";
-    }).join("")+"</svg>");$("m3Ln").setAttribute("aria-label",l.map(function(q){return q[1]}).join("、"));
+    // 最下面：哪條線、往哪裡、幾站
+    if(bt)g.forEach(function(q,i){
+      var t=q.to?esc(q.to)+' <tspan class="no">'+q.h+"</tspan> 站":"",nm=LINES[q.L].name;
+      if(!two)tx+='<text x="'+N(W/2)+'" y="'+N(H-9)+'"><tspan class="lt">'+nm+"</tspan>"+(t?" "+t:"")+"</text>";
+      else{var an=' style="text-anchor:'+(i?"end":"start")+'"',xx=i?W:0;tx+='<text class="lt" x="'+xx+'" y="'+N(H-32)+'"'+an+">"+nm+"</text>"+(t?'<text x="'+xx+'" y="'+N(H-9)+'"'+an+">"+t+"</text>":"")}
+    });
+    setHtml($("m3Ln"),'<svg viewBox="0 0 '+W+" "+N(H)+'" style="height:'+N(H)+'px" aria-hidden="true"><defs><linearGradient id="m3Fd" x1="0" x2="0" y1="0" y2="1">'+[[0,0],[.32,1],[.68,1],[1,0]].map(function(q){return '<stop offset="'+q[0]+'" stop-color="#fff" stop-opacity="'+q[1]+'"/>'}).join("")+'</linearGradient><mask id="m3Mk" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+N(z)+'"><rect width="'+W+'" height="'+N(z)+'" fill="url(#m3Fd)"/></mask></defs><g mask="url(#m3Mk)">'+vt+"</g>"+ln+nd+tx+"</svg>");
+    $("m3Ln").setAttribute("aria-label",g.map(function(q){return !p?q.a:(q.h||!q.to?q.a===q.b?"":q.a+"到":"")+q.b+"，"+LINES[q.L].name+(q.to?q.to+" "+q.h+" 站":"")}).join(p?"；":"、"));
   }
   // 上面的高度比圖最少要的還矮：整張圖照比例壓扁一點，三班車才露得出來
   function m3Fit(){
@@ -3634,7 +3655,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       var h=el.offsetHeight;el.style.setProperty("--mh",x+"px");
       if(fold&&el.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)el.animate([{height:h+"px"},{height:46+x+"px"}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"}); // 跟選單一起收
     }
-    if(!$("m3Map").hidden){m3Fit();M3.size()}
+    if(!$("m3Map").hidden){m3Fit();M3.size()}else if(!$("m3Ln").hidden)m3Line(m3P); // 線圖照新的高度重畫
     if(!R.ready||p!==R.plan)return;
     if(!wait)topK=R.planK; // 這條路線的高度量好了
     if(tallT||wait)return; // 下次打開的第一個畫面就照這個高度
