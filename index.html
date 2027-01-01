@@ -386,7 +386,7 @@ html.m3 .nexts{--c1:104px;--c3:104px;--nb:36px;padding:0;border-radius:0}html.m3
 html.m3 .cols{height:28px;padding:0 18px 4px;align-items:end;line-height:18px}html.m3 .nexts .cols i{margin-left:0}
 html.m3 .nclip{background:var(--tint)}html.m3 .nx{padding-left:18px;padding-right:18px;border:0;background:none;min-height:58.17px}html.m3 .nx.tg{min-height:74px}html.m3 .nexts.tyo .nx,html.m3 .nexts.tyd .nx{min-height:74px;padding-bottom:16px}
 html.m3 .nx .tw{display:inline}html.m3 .nx .s2,html.m3 .nx .s2 small{font-size:13px;font-weight:700}html.m3 .nx .s2 .lst{background:none;color:var(--fg);padding:0;margin:0}
-html.m3 .more{background:var(--bg);--dbg:var(--bg);padding:11px 0 0;min-height:222px}html.m3 .more .gap{padding-bottom:12px}html.m3 .nexts.two .more{min-height:230px}html.m3 .nexts.two .more .gap{padding-bottom:5px}
+html.m3 .more{background:var(--bg);--dbg:var(--bg);padding:11px 0 0;min-height:153px}html.m3 .more .gap{padding-bottom:5px}html.m3 .more .vnotes:not(:empty){padding-bottom:14px}
 html.m3 .more .mto,html.m3 .more .why,html.m3 .key{padding-left:18px;padding-right:18px}html.m3 .key{padding-top:12px;padding-bottom:13px;border:0;line-height:18px}
 html.m3 .buf{border:0;padding:12px 18px 4px}html.m3 .buf div{font-size:16px;line-height:36px}html.m3 .buf b{font-size:24px}
 html.m3 .cars{padding:3px 16px 21px;border-radius:0}html.m3 .cr+.cr{border:0;margin-top:0;padding-top:17px}
@@ -2536,7 +2536,6 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       else if(lastTrain.proj)noTT(p.x.lt,"標「約」的時間依列車即時位置推算");
     }
     if(hwEnd)late(hwEta(p.x.lt,p.x.idT,p.x.dId,p.x.h3,cc.ready2,hwEnd));
-    if(same)note("搭下一班（"+rel(o1.at)+"）也接得上同一班，月台"+w1.text+"。",true);
     if(c.expGuess)note("機捷直達車是依終點站預估判斷，下一站時刻表讀到後會改用時刻表確認。");
     if(worst==="bad")note("時刻表只到分鐘，實際可能差 30 秒以上。");
   }
@@ -3622,7 +3621,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){h=Math.max(h,innerHeight);if(f>h&&f-h<=lvh.offsetWidth+1)h=f}
     return h;
   }
-  // 立體圖風格：上面那塊永遠都在，高度剛好讓第三班車的下緣貼齊螢幕下緣，每支手機都照自己的高度算。
+  // 立體圖風格：上面那塊永遠都在，高度剛好讓車廂的下緣貼齊螢幕下緣，立體圖會太矮就改成第三班車貼齊，每支手機都照自己的高度算。
   // 不到三班或沒有班次的時候，挑一塊的下緣貼齊，挑上面的高度跟平常最接近的。fold：選單正要收起來，照收好（少了這麼高）以後的樣子算
   function keepTop(fold){
     var el=$("m3Top"),box=$("nextBox"),old=parseFloat(el.style.getPropertyValue("--mh")),p=planNow();
@@ -3635,9 +3634,13 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var top=$("rSel").getBoundingClientRect().top+(fold||0),room=vh-46-(parseFloat(getComputedStyle(document.body).paddingTop)||0),
       y=function(b){return room-(b-top)},low=function(e){return y(e.getBoundingClientRect().bottom)},
       l=box.hidden?[]:Array.prototype.slice.call($("nextRows").querySelectorAll(".nx")),x;
-    if(l.length>2)x=low(l[2]);
+    if(l.length>2){
+      x=low(l[2]);var cb=$("carBox"),c2=cb.hidden?null:cb.querySelectorAll(".cr")[1],cy=cb.hidden?[]:[low(cb)].concat(c2?y(c2.getBoundingClientRect().top):[]);
+      cy=cy.filter(function(v){return v>=MH});if(cy.length)x=cy[0];
+    }
     else{
       var al=$("alertBox"),ty=function(L,a,b){return L==="A"&&stopsAt({ty:"02"},a)&&stopsAt({ty:"02"},b)},g=p&&lastLeg(p),std=low(al.hidden?$("rSel"):al)-28-3*(p&&(ty(p.lo,p.oId,p.direct?p.dId:p.tIdLo)||ty(g.line,g.from,g.to))?74:58.17),best=1e9,add=0,q=[$("verdict")].concat(l,l.length?[box]:[]),cr=$("carBox").hidden?[]:$("carBox").querySelectorAll(".cr");
+      if(p&&!p.direct&&std-152.5>=MH)std-=152.5; // 下面還有車廂那一塊
       x=std; // 平常三班車的高度
       var fits=function(v){var d=Math.abs(v-std)-(Math.abs(v-old)<1?20:0);if(v>=110&&d<best){best=d;x=v}};
       var wait=p&&p===R.plan&&R.ready&&(R.liveK!==R.planK||livePaused); // 文湖線這種要等進站訊號才知道有幾班：還沒有答案就不動
