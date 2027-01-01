@@ -3411,9 +3411,33 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     return a;
   }
   function m3At(p){return m3Walk(p)?"北門":!p||p.direct?$("origin").value:inN(p.tName,p.lo)===p.tName?p.tName:inN(p.tName,p.ld==="A"||p.lo==="A"?"G":p.lo)}
+  // 台鐵、高鐵轉捷運沒有另外畫：把捷運轉過去的那張反過來看，下車的月台和要搭的月台都一樣
+  // up：官方圖只能往下的手扶梯，換成往上最近的那條路。to：在終點站折返，[往哪裡, 滑到哪裡才看得到車頭]
+  var M3UP={"板橋":{up:[["台北中西 台南中西 台北中東 台南中東","台北西 台北西樓梯 台南西 台南西樓梯"],["高鐵中西 高鐵中東 高鐵一二","高鐵西樓梯 高鐵西東樓梯 高鐵二西 高鐵二西東"]]},"松山":{up:[["台鐵2中一 台鐵1中一","台鐵2西二 台鐵1西二"]],to:["新店",378]}};
+  function m3Back(S){
+    var U=M3UP[S.name]||{};S.back=true;
+    Object.keys(S.views).forEach(function(k){
+      var v=S.views[k],L=v.ride.to,to=v.ride.from,c=Object.assign({},v.camera),path=Object.assign({},v.path),f=v.fit,dn=false;if(L!=="台鐵"&&L!=="高鐵")return;
+      (U.up||[]).forEach(function(u){
+        var a=u[0].split(" "),h=path[a[0]];if(!h)return;
+        dn=true;a.forEach(function(b){delete path[b]});u[1].split(" ").forEach(function(b){path[b]=h});
+      });
+      if(U.to){ // 車頭在另一頭：車廂號碼和「往…」換邊，滑動範圍往那一頭加長，量好的高度跟著重新排
+        var t=S.trains.filter(function(x){return x.to===to})[0],z=f.zoom,re=function(a){return a&&a.map(function(x,i){var n=a.length-1,y=i*(U.to[1]-z[0])/(z[1]-z[0]),q=Math.min(n-1,Math.floor(y));return a[q]+(a[q+1]-a[q])*(y-q)})};
+        c.signs=c.signs.map(function(g){return g.to===to?Object.assign({},g,{to:U.to[0],text:"往"+U.to[0]}):g});
+        to=U.to[0];S.trains.push(Object.assign({},t,{to:to,edge:t.edge.slice().reverse()}));
+        c.numAt=Object.assign({},c.numAt);for(var i=1;i<=6;i++)c.numAt[to+i]=.5;
+        f=Object.assign({},f,{zoom:[z[0],U.to[1],re(z[2]),re(z[3])],e:f.e.map(function(e){return e.map(re)}),at:f.at.map(function(a,i){return Object.assign({},a,i?{o:re(a.o),h:re(a.h),v:re(a.v)}:{e:0,v:a.v.map(function(x,n){return [.07,.26,.5,.74,.93][n-57]||(n>61?1:0)})})})});
+      }
+      // 南港是高鐵的起點，到站的車不會再往左營
+      c.signs=c.signs.map(function(g){return g.hot!==L?g:Object.assign({},g,{hot:to},S.name==="南港"&&L==="高鐵"?{text:g.text.split(" 往")[0],plain:1}:null)});
+      S.views[L+"到"+to]=Object.assign({},v,{ride:{from:L,to:to,cars:[]},path:path,camera:c,fit:f,note:"從"+L+"轉捷運是把同一張圖反過來看"+(dn?"，只能往下的手扶梯不算，改成往上最近的那條路（預估）":"")+"。"});
+    });
+  }
   function m3View(S,p,j){ // 坐哪個方向、轉哪個方向，找出那一張。j：搭第幾段車來
     var w=m3Walk(p),wl=w&&w.link,on0=w!==p.pre; // on0：搭來的那一段有搭車
     if(!S||p.direct&&!w)return null;
+    if(!S.back)m3Back(S);
     var t=m3T&&m3T.filter(function(q){return q.x.key===R.sel})[0]||m3T&&m3T.filter(function(q){return q.ok})[0],ex=function(k){var r=t&&t.rides[k+j];return r?r.L==="A"&&r.ex==null&&!(stopsAt({ty:"02"},r.a)&&stopsAt({ty:"02"},r.b))?false:r.ex:null}; // 直達車不停的站就是搭普通車
     var La=w?wl[0]:p.lo,Lb=w?wl[1]:p.ld,any=function(L){var o={};routesOf(L).forEach(function(q){[q.st[0],q.st[q.st.length-1]].forEach(function(s){o[s.name.replace(/[/／]/g,"")]=1})});return o},
       A=w&&!on0?any(La):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),B=!w?lineEnds(p.ld,p.tIdLd,p.two?p.x.idF:p.dId):on0?any(Lb):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),xa=w&&!on0?"":ex(0),xb=w?on0?"":ex(0):ex(1),only={"台鐵":"T","高鐵":"H","機捷":"A"},side={"板南南港":["BL","南港展覽館"],"文湖南港":["BR","南港展覽館"]};
@@ -3452,7 +3476,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     $("m3Top").classList.toggle("no",!on&&!m3L&&(R.ready||!!R.err));$("m3Map").hidden=!on;var c=on&&w?w===p.pre?[0,0,0,0,0,0,[0]]:carHint({at:p.post.name,L:p.lo,from:p.oId,to:p.dId,L2:wl[1]}):on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
     if(on&&!M3.show(S,v,m3D.glyphs,c&&c[6])){on=false;$("m3Map").hidden=true;$("m3Top").classList.add("no")}
     if(on&&ld)FX.bar($("m3Map"));
-    $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),S.note);
+    $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),(S.views[v].note||"")+S.note);
   }
   // 班次還沒讀到，不知道機捷是直達車還是普通車：其中一種有圖就算有
   function m3Any(S,p,j){
