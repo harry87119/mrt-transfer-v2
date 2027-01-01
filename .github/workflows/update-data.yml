@@ -21,7 +21,7 @@ jobs:
           TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
           TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
           ONLY: ${{ github.event.schedule == '10 23,3,7,11 * * *' && 'news' || inputs.only }}
-        run: python3 scripts/probe.py
+        run: python3 scripts/update_data.py
       - name: 有變動就提交
         run: |
           git add data

@@ -29,10 +29,12 @@ def get(url, headers=None, data=None, tries=4, opener=None):
         tdx = "/api/basic/" in url
         USED["calls"] += tdx
         try:
-            req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
+            req = urllib.request.Request(url, data=data, headers={**UA, "Accept-Encoding": "gzip", **(headers or {})} if tdx else {**UA, **(headers or {})})
             with (opener.open(req, timeout=60) if opener else urllib.request.urlopen(req, timeout=60)) as r:
                 body = r.read()
-                USED["bytes"] += len(body) * tdx
+                if tdx and r.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+                USED["bytes"] += len(body) * tdx  # unzipped size: TDX does not say which one it counts, so take the larger
                 return body
         except Exception as e:  # noqa: BLE001
             code = getattr(e, "code", None)
@@ -231,6 +233,7 @@ def update_tdx(want="all"):
 
 # ---------- TRA and THSR ----------
 RAIL_STATIONS = ["南港", "松山", "台北", "板橋"]  # stations where you can change to the metro
+TRA_TAIPEI = "?$filter=" + urllib.parse.quote("StopTimes/any(s: s/StationID eq '1000')")  # every train that calls at 2+ of them calls at 台北; halves the file
 RAIL_DAYS = 4  # a few days ahead, so one missed run does not leave a gap
 
 
@@ -270,7 +273,7 @@ def update_rail():
                 continue
             asked += 1
             try:
-                d = api(path + ds)
+                d = api(path + ds + (TRA_TAIPEI if key == "TRA" else ""))
                 trains, early = rail_trains(d["TrainTimetables"], "TrainInfo") if key == "TRA" else rail_trains(d, "DailyTrainInfo")
                 print(f"rail {key} {ds}: {len(trains)} trains, {len(early)} start after midnight")
                 if len(trains) >= least:
@@ -294,7 +297,7 @@ def update_news():
     api, feeds = tdx_api(), {}
     for op in notice.OPS:
         try:
-            feeds[op] = api(f"/v2/Rail/Metro/News/{op}")["Newses"]
+            feeds[op] = api(f"/v2/Rail/Metro/News/{op}?$top=50")["Newses"]
         except Exception as e:  # noqa: BLE001
             print(f"  News/{op}: {e}", file=sys.stderr)
     if not feeds:
