@@ -360,6 +360,11 @@ html.m3 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
 html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
 html.m3 .o1{display:none}html.m3 .o3{display:block}
 html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(200px,calc(100svh - 344.5px - env(safe-area-inset-top,0px)),460px))));overflow:hidden}html.m3 .m3t.no{height:calc(46px + var(--mh,0px))}html.m3 .m3t.off{display:none}
+/* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
+#m3Ld{position:absolute;inset:46px 0 0;display:grid;place-content:center;gap:14px;--a:#45474c;--b:#26282c}html.lite #m3Ld{--a:#e6e6e3;--b:#c3c3c1}html.m3n #m3Ld{display:none}
+#m3Ld i{position:relative;width:220px;height:36px;background:var(--b);clip-path:polygon(0 45%,79% 0,100% 26%,100% 42%,17% 100%,0 61%);animation:m3Ld 2.1s ease-out .55s infinite backwards}#m3Ld i:nth-child(2){animation-delay:.35s}#m3Ld i:nth-child(3){animation-delay:.15s}
+#m3Ld i::before{content:"";position:absolute;inset:0;background:var(--a);clip-path:polygon(0 45%,79% 0,100% 26%,17% 84%)}
+@keyframes m3Ld{0%{opacity:0;transform:translateY(8px)}18%,66%{opacity:1;transform:none}86%,100%{opacity:0;transform:none}}@media (prefers-reduced-motion:reduce){#m3Ld i{animation:none}}
 .m3l{position:absolute;left:0;right:0;top:0;height:46px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;align-items:center;pointer-events:none}
 .m3l b{text-align:right;font-size:19px;line-height:28px;white-space:nowrap}.m3l span{display:flex;gap:4px}
 .m3l.two{display:flex;gap:0;padding:0 50px 0 10px}.m3l.two b{display:contents;font-size:min(18px,4.6vw)}.m3l.two span{margin:0 6px 0 2px}
@@ -396,7 +401,7 @@ html.m3 .src{border-radius:0;background:none;padding:18px 18px 34px}
 html.m3 .lab{gap:0}html.m3 .lab .lh{margin-bottom:12px}html.m3 .lab .wk,html.m3 .lab .lt,html.m3 .lab .ld,html.m3 .lab .lk{margin:0 -16px;border-radius:0;padding-left:18px;padding-right:18px}html.m3 .lab .lt{background:none;padding-top:14px;padding-bottom:14px}html.m3 .lab .wk{background:var(--tint)}html.m3 .lab .lb .go:not(:disabled){box-shadow:inset 0 0 0 2.5px var(--fg);border-color:transparent}html.m3 .lab .ld+.ld{margin-top:12px}html.m3 .lab .lk{margin-top:12px}html.m3 .lab .tw{margin-left:-18px;margin-right:-18px}html.m3 .lab .lf{margin-top:14px}
 </style>
 <script>
-try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{},h=document.documentElement;if(p.look==="m3")h.classList.add("m3");if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");if(p.mh>0)h.style.setProperty("--m0",+p.mh+"px")})()}catch(e){}
+try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{},h=document.documentElement;if(p.look==="m3")h.classList.add("m3");if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");var m=p.m0||[0,1,p.mh];if(m[2]>0||!m[1])h.style.setProperty("--m0",(+m[2]||0)+"px");if(!m[1])h.classList.add("m3n")})()}catch(e){}
 </script>
 </head>
 <body>
@@ -625,6 +630,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   <!-- 立體圖風格最上面：這次要轉乘的站、這一站有的線，下面是可以左右滑的立體圖 -->
   <section class="m3t" id="m3Top" aria-label="轉乘站立體圖">
     <div id="m3Map" hidden><div id="m3Bk" aria-hidden="true"></div><canvas id="m3Cv" aria-hidden="true"></canvas><div id="m3Sd" aria-hidden="true"></div><div id="m3Fl" aria-hidden="true"></div></div>
+    <div id="m3Ld" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="m3l"><b id="m3Name"></b><span id="m3Lines"></span><button type="button" id="m3Dn" aria-label="切換成晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20.5 14.6A9 9 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/><g class="su"><circle cx="12" cy="12" r="5"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(315 12 12)"/></g></svg></button></div>
   </section>
 
@@ -3392,7 +3398,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   lookNow();
   HERO.lite();$("m3Dn").onclick=function(){$("dayNight").click()};
   // 立體圖風格最上面：這次要轉乘的站（不用轉車就寫起點），右邊是這一站有的線
-  var m3K="",m3D=null,m3Ask=false,m3T=null,m3I=0,m3R=""; // m3T：現在列出來的班次，機捷要看接到的是直達車還是普通車。m3I：看第幾個轉乘站，換路線（m3R）就回到第一個
+  var m3K="",m3D=null,m3Ask=false,m3T=null,m3I=0,m3R="",m3L=false,m3S=false,m3O=""; // m3T：現在列出來的班次，機捷要看接到的是直達車還是普通車。m3I：看第幾個轉乘站，換路線（m3R）就回到第一個
+  // m3L：圖還在載入，位置先空著放動畫。m3S：這條路線有沒有圖已經確定。m3O：一打開網頁的那條路線，它的高度記在 prefs.m0＝[路線, 圖最少要多高（沒有圖是 0）, 高度]，下次第一個畫面就照這個留
   // 頭尾要從北門走去搭機捷、或搭機捷來再走到北門：上面畫北門。沒有搭的那一邊，哪個方向都可以
   function m3Walk(p){return !p?null:p.pre&&p.pre.link&&p.pre.from===p.pre.link[0]?p.pre:p.direct&&p.post&&p.post.link?p.post:null}
   // 這一趟要轉乘的站，照順序。每一站都寫成只轉一次的路線，後面的數字是搭第幾段車來的
@@ -3423,9 +3430,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     return l.sort(function(a,b){return f(b)-f(a)})[0]||null;
   }
   function m3Top(){
+    if(!m3O&&R.planK)m3O=R.planK;
     if(!isM3())return;
     $("m3Top").classList.toggle("off",!creds);if(!creds)return; // 沒有金鑰就沒有路線，不留圖的位置
     if(!m3D&&!m3Ask){m3Ask=true;pre("map3d.json").then(function(d){m3D=d||{stations:{}};render()})}
+    if(R.err&&!R.routes){m3Load(false);$("m3Top").classList.add("no");return} // 路線沒讀到，不會有圖
     var q=m3Stops(planNow()),ns=q.map(function(a){return m3At(a[0])}),rk=planKey($("origin").value,$("dest").value)+ns;if(rk!==m3R){m3R=rk;m3I=0}
     var p=q[m3I][0],w=m3Walk(p),wl=w&&w.link,n=ns[m3I],ids=(R.byName&&R.byName[n]||{}).ids||{},k;
     if(!n||!R.byName)return;
@@ -3435,12 +3444,23 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       setHtml($("m3Name"),ns.length<2?esc(n):ns.map(function(s){return '<button type="button">'+esc(s)+"</button>"}).join(""));
       Array.prototype.forEach.call($("m3Name").children,function(b,i){b.setAttribute("aria-pressed",String(i===m3I))});
       setHtml($("m3Lines"),ls.map(function(L){var t=lineTx(L);return '<i class="lsg'+(isRail(L)?" sq":L.length>1?" w2":"")+'" role="img" aria-label="'+(LINES[L]||RAIL[L]).name+'" style="--c:'+(LINES[L]||RAIL[L]).color+'">'+t+"</i>"}).join(""))}
-    if(!m3D||!window.M3||!p&&!R.ready)return;
-    var S=p&&m3D.stations&&m3D.stations[n==="新埔民生"?"新埔":n],v=S&&m3View(S,p,q[m3I][1]),on;MH=v?Math.max(180,M3.low(S,v)-46):180;on=!!v&&!(picking()&&$("m3Top").offsetHeight-46<MH); // 選單開著、上面又放不下圖：收起來再放，選單才不會跳
-    $("m3Top").classList.toggle("no",!on);$("m3Map").hidden=!on;var c=on&&w?w===p.pre?[0,0,0,0,0,0,[0]]:carHint({at:p.post.name,L:p.lo,from:p.oId,to:p.dId,L2:wl[1]}):on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
+    if(!p&&!R.ready)return; // 還不知道路線：照第一個畫面的樣子等
+    var go=!!p&&(!!w||!p.direct),set=!!m3D&&!!window.M3,dead=!window.M3&&document.readyState==="complete",j=q[m3I][1],key=planKey($("origin").value,$("dest").value),old=!m3I&&prefs.m0&&prefs.m0[0]===key?prefs.m0[1]:180, // old：資料還沒到，先照上次的
+      S=go&&set&&m3D.stations&&m3D.stations[n==="新埔民生"?"新埔":n],v=S&&m3View(S,p,j),any=v||S&&!(R.ready&&R.planK===key)&&!R.err&&m3Any(S,p,j),wait=!v&&go&&(set?!!any:!dead&&old>0),on,full;
+    MH=any?Math.max(180,M3.low(S,any)-46):!set&&old||180;full=picking()&&$("m3Top").offsetHeight-46<MH;on=!!v&&!full; // 選單開著、上面又放不下圖：收起來再放，選單才不會跳
+    var ld=m3L;m3Load(wait&&!full);m3S=!go||set&&!!m3D.glyphs;
+    $("m3Top").classList.toggle("no",!on&&!m3L&&(R.ready||!!R.err));$("m3Map").hidden=!on;var c=on&&w?w===p.pre?[0,0,0,0,0,0,[0]]:carHint({at:p.post.name,L:p.lo,from:p.oId,to:p.dId,L2:wl[1]}):on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
     if(on&&!M3.show(S,v,m3D.glyphs,c&&c[6])){on=false;$("m3Map").hidden=true;$("m3Top").classList.add("no")}
+    if(on&&ld)FX.bar($("m3Map"));
     $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),S.note);
   }
+  // 班次還沒讀到，不知道機捷是直達車還是普通車：其中一種有圖就算有
+  function m3Any(S,p,j){
+    var t=m3T,v=null;
+    try{[true,false].some(function(e){var r={L:"A",ex:e};m3T=[{ok:true,x:{},rides:[r,r,r]}];return v=m3View(S,p,j)})}finally{m3T=t}
+    return v;
+  }
+  function m3Load(y){m3L=y;$("m3Ld").hidden=!y;HTML.classList.remove("m3n")}
   $("m3Name").addEventListener("click",function(e){
     var b=e.target.closest("button"),i=b?Array.prototype.indexOf.call(this.children,b):-1;if(i<0||i===m3I)return;
     m3I=i;m3Top();fitTop();
@@ -3455,11 +3475,12 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     return h;
   }
   function fitTop(){
-    if(document.hidden||!R.ready||LAB.on()||picking())return;
-    var m3=isM3(),el=$("m3Top"),map=m3&&!$("m3Map").hidden,was=m3?el.offsetHeight-46:+prefs.sky||0,far=scrollY>2||!!R.sel,box=$("nextBox"),x=null;
+    if(document.hidden||LAB.on()||picking())return;
+    var m3=isM3(),el=$("m3Top"),map=m3&&(m3L||!$("m3Map").hidden),was=m3?el.offsetHeight-46:+prefs.sky||0,far=scrollY>2||!!R.sel,box=$("nextBox"),x=null;
+    if(!R.ready&&!(map&&was<MH))return; // 班次還在讀：圖的位置不夠才先空出來，其他等讀到再量
     if(far&&(!m3||(map?was>=MH:was<=120)))return; // 往下捲或點開一班的時候不動，除非圖放不下、或沒有圖卻空一大塊
     if([box,$("nClip"),$("verdict"),$("carBox")].some(function(e){return e.getAnimations&&e.getAnimations().some(function(a){return !a.transitionProperty})}))return; // 動畫中量到的高度不準，下一秒再量
-    if(R.sel)x=map?prefs.mh||290:0;
+    if(R.sel||!R.ready&&box.hidden)x=map?prefs.mh||290:0;
     else{
       var top=$(m3?"rSel":"hero").getBoundingClientRect().top,room=viewH()-(m3?46+(parseFloat(getComputedStyle(document.body).paddingTop)||0):0),end=false,
         put=function(e,lim,y){if(end||!e||e.hidden||!e.offsetHeight)return;y=room-((y==null?e.getBoundingClientRect().bottom:y)-top);if(x!=null&&y<(map?lim:0))end=true;else x=y},
@@ -3474,11 +3495,12 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       });
     }
     if(x==null)return;x=Math.round(x*2)/2;
-    var k=[m3,map,innerWidth,innerHeight,R.planK,box.hidden,$("carBox").hidden,box.className].join("|");if(k===fitK&&x!==fitX){fitX=x;return}fitK=k;fitX=x; // 路線沒變、只是內容高度變了：連兩次一樣才動
+    var k=[m3,map,m3L,R.ready,innerWidth,innerHeight,R.planK,box.hidden,$("carBox").hidden,box.className].join("|");if(k===fitK&&x!==fitX){fitX=x;return}fitK=k;fitX=x; // 路線沒變、只是內容高度變了：連兩次一樣才動
     x=m3?map?Math.max(MH,Math.min(460,x)):Math.max(0,Math.min(120,x)):Math.max(0,Math.min(300,x));
     if(m3){
       if(Math.abs(x-was)>=1||!el.style.getPropertyValue("--mh")){el.style.setProperty("--mh",x+"px");if(far)scrollBy({top:x-was,behavior:"instant"})} // 捲下去時把差的高度捲回來，手指下面的東西不動
-      if(map){M3.size();if(!far&&prefs.mh!==x){prefs.mh=x;savePrefs()}}
+      if(map&&!m3L){M3.size();if(!far&&R.ready&&prefs.mh!==x){prefs.mh=x;savePrefs()}}
+      if(m3S&&!m3L&&!m3I&&!far&&R.ready&&R.planK===m3O){var m0=[m3O,map?MH:0,x];if(String(m0)!==String(prefs.m0)){prefs.m0=m0;savePrefs()}}
     }else if(prefs.sky!==x||!HTML.style.getPropertyValue("--sky")){HTML.style.setProperty("--sky",x+"px");prefs.sky=x;savePrefs()}
   }
   addEventListener("resize",function(){fitTop()});
