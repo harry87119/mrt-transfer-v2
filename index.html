@@ -1308,14 +1308,21 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var el=$("nextUp"),s=Math.max(0,Math.floor((now()-upAt)/1000)),m=Math.floor(s/60);el.hidden=!upAt;if(!upAt)return;
     txt(el,(s<60?s+" 秒":m<60?m+" 分 "+s%60+" 秒":Math.floor(m/60)+" 小時 "+m%60+" 分")+"前更新");
   }
+  // the id of a key that has worked before, so a refusal later is not blamed on the key
+  if(creds&&lsGet("mrt-tdx-token",null))lsSet("mrt-tdx-ok",creds.id);
+  var spentUntil=0,SPENT="TDX 這個月的額度應該用完了，下個月 1 日恢復。";
   async function token(){
     var c=lsGet("mrt-tdx-token",null);
     if(c&&c.exp>now()+60e3)return c.tok;
     var body=new URLSearchParams({grant_type:"client_credentials",client_id:creds.id,client_secret:creds.secret});
+    if(now()<spentUntil)throw new Error(SPENT);
     await gate();
     var r=await fetch(TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body});
+    // once the month's points are gone TDX refuses the sign-in with 400, even though the key is fine
+    if(r.status===400&&lsGet("mrt-tdx-ok",null)===creds.id){spentUntil=now()+30*60e3;throw new Error(SPENT)}
     if(!r.ok)throw new Error(r.status===400||r.status===401?"金鑰不正確，請檢查 Client Id 與 Secret。":"取得通行憑證失敗（"+r.status+"）。");
     var j=await r.json();
+    lsSet("mrt-tdx-ok",creds.id);
     lsSet("mrt-tdx-token",{tok:j.access_token,exp:now()+(j.expires_in||3600)*1000});
     return j.access_token;
   }
@@ -1334,14 +1341,22 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // fetch with a 15 s timeout so one stuck request never blocks the queue
   function tfetch(url,opt){var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},15000);
     if(ac)opt.signal=ac.signal;return fetch(url,opt).then(function(r){clearTimeout(tm);return r},function(e){clearTimeout(tm);throw new Error("TDX 沒有回應，請稍後再試。")})}
-  // monthly TDX call counter for this phone (basic members get about 3,000 calls a month in total)
-  function usage(){var m=new Date(now()+8*3600e3).toISOString().slice(0,7),u=lsGet("mrt-usage",null);return u&&u.m===m?u:{m:m,n:0}}
+  // TDX gives 3 points a month: 1,500 calls = 1 point, and 150 MB = 1 point, added together.
+  // n calls and b bytes are counted on this phone; data/usage.json has what the site's own daily refresh used
+  function usage(){var m=new Date(now()+8*3600e3).toISOString().slice(0,7),u=lsGet("mrt-usage",null);return u&&u.m===m?u:{m:m,n:0,b:0}}
   function countCall(){var u=usage();u.n++;lsSet("mrt-usage",u);if(u.n%10===0)renderUsage()}
-  function renderUsage(){var el=$("usageNote");if(!el)return;var u=usage();el.textContent="這個月這支手機已呼叫 TDX 約 "+u.n+" 次。基礎會員每月約 3,000 次，多支裝置共用同一組金鑰會一起計算。"}
+  function points(n,b){return n/1500+(b||0)/150e6}
+  async function renderUsage(){
+    var el=$("usageNote"),a=await pre("usage.json"),u=usage(),mine=points(u.n,u.b),l,site=0;if(!el)return;
+    if(a&&a.m===u.m){l=a.live||{};site=points(a.calls+(l.calls||0),a.bytes+(l.bytes||0))}
+    el.textContent="TDX 這個月約用了 "+(mine+site).toFixed(1)+" 點，共 3 點（預估）。這支手機 "+mine.toFixed(1)+" 點，網站自動更新 "+site.toFixed(1)+" 點。每月 1 日重新計算。";
+  }
+  // read the answer and add its size to this phone's count
+  async function body(r){var t=await r.text(),u=usage();u.b=(u.b||0)+new Blob([t]).size;lsSet("mrt-usage",u);return JSON.parse(t)}
   async function api(path){
     var tk=await token();await gate();countCall();
     var r=await tfetch(TDX+"/api/basic"+path,{headers:{Authorization:"Bearer "+tk,Accept:"application/json"}});
-    if(r.status===401){lsSet("mrt-tdx-token",null);tk=await token();r=await tfetch(TDX+"/api/basic"+path,{headers:{Authorization:"Bearer "+tk}})}
+    if(r.status===401){lsSet("mrt-tdx-token",null);tk=await token();await gate();countCall();r=await tfetch(TDX+"/api/basic"+path,{headers:{Authorization:"Bearer "+tk}})}
     // 429: quietly back off (1.5s, 3s, 6s) and retry before giving up for a short cooldown
     for(var k=0;r.status===429&&k<3;k++){
       busyNote(true);
@@ -1358,7 +1373,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       coolUntil=now()+8e3;throw new Error("TDX 忙碌中，8 秒後自動再試。（"+lastRefusal+"）")}
     fail429=0;
     if(!r.ok)throw new Error("TDX 回應錯誤（"+r.status+"）。");
-    return r.json();
+    return body(r);
   }
   var busyShown=false;
   function busyNote(on){if(on&&!busyShown){busyShown=true;setStatus("","TDX 忙碌，自動重試中…")}else if(!on)busyShown=false}
@@ -1376,10 +1391,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     ["meta.json","notice.json","tymc.json","holidays.json","rail.json","tdx/Line-NTMC.json"].concat(["TRTC","NTMC","TYMC"].reduce(function(a,op){
       return a.concat(["StationOfRoute","S2STravelTime","Frequency","LineTransfer"].map(function(n){return "tdx/"+n+"-"+op+".json"}))},[])).forEach(pre);
   }
-  // TDX part of data/ is used only if refreshed within 3 days
+  // TDX part of data/ is refreshed once a week; used for up to 3 weeks in case refreshes are missed
   async function preTdx(file){
     if(!preMeta)preMeta=(await pre("meta.json"))||{};
-    if(!preMeta.tdx||now()-Date.parse(preMeta.tdx)>3*86400e3)return null;
+    if(!preMeta.tdx||now()-Date.parse(preMeta.tdx)>21*86400e3)return null;
     return pre(file);
   }
   async function ttRows(op,id,code){
@@ -3450,7 +3465,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     e.preventDefault();
     var id=$("cid").value.trim(),sec=$("csec").value.trim();
     if(!id||!sec){setStatus("err","請填入 Client Id 和 Client Secret。");return}
-    creds={id:id,secret:sec};lsSet("mrt-tdx-creds",creds);lsSet("mrt-tdx-token",null);fail429=0;stop429=false;coolUntil=0;$("csec").value="";secretHint();
+    creds={id:id,secret:sec};lsSet("mrt-tdx-creds",creds);lsSet("mrt-tdx-token",null);fail429=0;stop429=false;coolUntil=spentUntil=0;$("csec").value="";secretHint();
     $("keyPanel").open=false;refreshView();
   });
   $("keyClear").onclick=function(){creds=null;R.ready=false;lsSet("mrt-tdx-creds",null);lsSet("mrt-tdx-token",null);$("cid").value="";$("csec").value="";secretHint();st.tt=null;st.mode="manual";render();setStatus("","已清除金鑰，目前是手動模式。")};

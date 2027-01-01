@@ -32,7 +32,7 @@
 - 權利人如不同意此用法，請開 issue 告知，會立即移除 `data/tymc.json` 並停止抓取。
 
 ## 每日資料更新
-`.github/workflows/update-data.yml` 每天 03:40（台灣時間）執行 `scripts/update_data.py`，把上述資料存到 `data/`，網頁優先讀這些檔案。詳見 [data/README.md](data/README.md)。
+`.github/workflows/update-data.yml` 每天 03:40（台灣時間）執行 `scripts/update_data.py`，把上述資料存到 `data/`，網頁優先讀這些檔案。為了節省 TDX 額度（每月 3 點），捷運的時刻表、路線等檔案每 7 天才更新一次，台鐵、高鐵每個日期只抓一次。詳見 [data/README.md](data/README.md)。
 
 ## 已知限制
 - 台北捷運在 TDX 即時看板（LiveBoard）有每站每個方向「下一班」的倒數，以分鐘為單位（2026-12-18 實測），頁面直接採用；更後面的班次依時刻表推算，並用上游車站的倒數修正誤點（標預估），實際可能差 30 秒以上。
