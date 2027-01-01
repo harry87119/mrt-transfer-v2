@@ -358,7 +358,7 @@ html.m3.lite{--bg:#fff;--tint:#f5f5f5;--surface:#f5f5f5;--surface-2:#ececea;--fa
 html.m3 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk,html.m3 .key.tko{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
 html.m3 .o1{display:none}html.m3 .o3{display:block}
-html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(110px,calc(100svh - 344.5px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
+html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(180px,calc(100svh - 507px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
 /* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
 #m3Ld{position:absolute;inset:46px 0 0;display:grid;place-content:center;gap:14px;--a:#45474c;--b:#26282c}html.lite #m3Ld{--a:#e6e6e3;--b:#c3c3c1}html.m3n #m3Ld{display:none}
 #m3Ld i{position:relative;width:220px;height:36px;background:var(--b);clip-path:polygon(0 45%,79% 0,100% 26%,100% 42%,17% 100%,0 61%);animation:m3Ld 2.1s ease-out .55s infinite backwards}#m3Ld i:nth-child(2){animation-delay:.35s}#m3Ld i:nth-child(3){animation-delay:.15s}
@@ -2793,7 +2793,6 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     pickSoon(0);var next=w&&$("end"+w).getAttribute("aria-expanded")!=="true"?w:""; // next：接下來開著的那個，都收起來是空的
     ["O","D"].forEach(function(k){
       var was=$("end"+k).getAttribute("aria-expanded")==="true",on=k===next,e=$("pick"+k);if(on===was)return;
-      if(!on&&!next&&isM3())keepTop(e.offsetHeight+(parseFloat(getComputedStyle(e).marginTop)||0));
       $("end"+k).setAttribute("aria-expanded",String(on));FX.reveal(e,on,on?null:function(){render()});if(on)FX.chips($(k==="O"?"originLines":"destLines"));
     });
   }
@@ -3618,7 +3617,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var b=e.target.closest("button"),i=b?Array.prototype.indexOf.call(this.children,b):-1;if(i<0||i===m3I)return;
     m3I=i;m3Top();fitTop();
   });
-  var ruler=function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);return d},svh=ruler("svh"),lvh=ruler("lvh"),MH=180,fitK="",fitX=null,tallT=0,topK=""; // MH：立體圖最少要多高
+  var ruler=function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);return d},svh=ruler("svh"),lvh=ruler("lvh"),MH=180,fitK="",fitX=null,tallT=0; // MH：立體圖最少要多高
   function picking(){return !$("pickO").hidden||!$("pickD").hidden} // 選站的選單開著，或正在收起來
   // 真的看得到多高：從主畫面打開沒有工具列，有的手機會少算底部的安全區
   function viewH(){
@@ -3626,48 +3625,20 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){h=Math.max(h,innerHeight);if(f>h&&f-h<=lvh.offsetWidth+1)h=f}
     return h;
   }
-  // 立體圖風格：上面那塊永遠都在，高度剛好讓月台回報的下緣貼齊螢幕下緣，立體圖會太矮就改成車廂、再不行第三班車貼齊，每支手機都照自己的高度算。
-  // 不到三班或沒有班次的時候，挑一塊的下緣貼齊，挑上面的高度跟平常最接近的。fold：選單正要收起來，照收好（少了這麼高）以後的樣子算
-  function keepTop(fold){
-    var el=$("m3Top"),box=$("nextBox"),old=parseFloat(el.style.getPropertyValue("--mh")),p=planNow();
-    if(document.hidden||LAB.on()||!creds||picking()&&!fold)return;
-    if((scrollY>2||R.sel)&&old){if(scrollY>2)tallT=0;return} // 往下捲或點開一班的時候不動
+  // 立體圖風格：上面那塊的高度只看手機多高，換路線、開關選單、班次多少都不變，立體圖才不會忽大忽小。
+  // 平常三班車、一排車廂、月台回報剛好排到螢幕下緣；手機太矮、這一站的圖放不下，就先不留月台回報，再不行連車廂也不留
+  function keepTop(){
+    var el=$("m3Top"),old=parseFloat(el.style.getPropertyValue("--mh")),p=planNow();
+    if(document.hidden||LAB.on()||!creds)return;
+    if(scrollY>2&&old){tallT=0;return} // 往下捲的時候不動
     if(!R.ready&&!R.err&&!p)return; // 還不知道路線：照第一個畫面的樣子等
-    if(!box.hidden&&!$("lamp").hidden&&!$("lamp").classList.contains("over"))return; // 班次剛出來，讀取的線還沒移到表頭上
-    if([box,$("nClip"),$("verdict"),$("carBox")].some(function(e){return e.getAnimations&&e.getAnimations().some(function(a){return !a.transitionProperty})}))return; // 動畫中量到的高度不準，下一秒再量
     var vh=viewH();if(innerHeight>vh+1){tallT=tallT||Date.now();if(Date.now()-tallT>900)vh=innerHeight;else if(old)return}else tallT=0; // 手機的工具列收著快一秒都沒出來，就照看得到的高度
-    var top=$("rSel").getBoundingClientRect().top+(fold||0),room=vh-46-(parseFloat(getComputedStyle(document.body).paddingTop)||0),
-      y=function(b){return room-(b-top)},low=function(e){return y(e.getBoundingClientRect().bottom)},
-      l=box.hidden?[]:Array.prototype.slice.call($("nextRows").querySelectorAll(".nx")),x;
-    if(l.length>2){
-      x=low(l[2]);var cb=$("carBox"),c2=cb.hidden?null:cb.querySelectorAll(".cr")[1],cy=cb.hidden?[]:($("labGo").hidden?[]:[low($("labGo"))]).concat(low(cb),c2?y(c2.getBoundingClientRect().top):[]);
-      cy=cy.filter(function(v){return v>=MH});if(cy.length)x=cy[0];
-    }
-    else{
-      var al=$("alertBox"),ty=function(L,a,b){return L==="A"&&stopsAt({ty:"02"},a)&&stopsAt({ty:"02"},b)},g=p&&lastLeg(p),std=low(al.hidden?$("rSel"):al)-28-3*(p&&(ty(p.lo,p.oId,p.direct?p.dId:p.tIdLo)||ty(g.line,g.from,g.to))?74:58.17),best=1e9,add=0,q=[$("verdict")].concat(l,l.length?[box]:[]),cr=$("carBox").hidden?[]:$("carBox").querySelectorAll(".cr");
-      if(p&&!p.direct&&std-162.5>=MH)std-=162.5; // 下面還有車廂和月台回報
-      x=std; // 平常三班車的高度
-      var fits=function(v){var d=Math.abs(v-std)-(Math.abs(v-old)<1?20:0);if(v>=110&&d<best){best=d;x=v}};
-      var wait=p&&p===R.plan&&R.ready&&(R.liveK!==R.planK||livePaused); // 文湖線這種要等進站訊號才知道有幾班：還沒有答案就不動
-      if(wait&&old&&topK===R.planK)return;
-      if((R.ready||R.err)&&(!p||p===R.plan)&&!wait){ // 正在換路線的時候先留平常的高度
-        q.forEach(function(e){if(!e.hidden&&e.offsetHeight)fits(low(e))});
-        Array.prototype.forEach.call(cr,function(c,i){fits(cr[i+1]?y(cr[i+1].firstElementChild.getBoundingClientRect().top):low($("carBox")))});
-        ["labGo","status","tunePanel","keyPanel","personalPanel","xferCheck","howPanel"].forEach(function(i){ // 展開的面板照收起來的高度算，點開時上面才不會動
-          var e=$(i),s=e&&e.open&&e.querySelector("summary");if(!e||e.hidden||!e.offsetHeight)return;
-          fits((s?low(s):low(e))+add);if(s)add+=e.offsetHeight-s.offsetHeight;
-        });
-      }
-    }
-    x=Math.max(110,Math.min(560,Math.floor(x*2)/2));if(x!==old){
-      var h=el.offsetHeight;el.style.setProperty("--mh",x+"px");
-      if(fold&&el.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)el.animate([{height:h+"px"},{height:46+x+"px"}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"}); // 跟選單一起收
-    }
+    var x=vh-46-(parseFloat(getComputedStyle(document.body).paddingTop)||0)-(document.querySelector("#rSel .ends").getBoundingClientRect().bottom-$("rSel").getBoundingClientRect().top)-28-3*58.17-104.5-58; // 表頭、三班車、車廂、月台回報
+    if(x<MH)x+=58;if(x<MH)x+=104.5;
+    x=Math.max(110,Math.min(560,Math.floor(x*2)/2));if(x!==old)el.style.setProperty("--mh",x+"px");
     if(!$("m3Map").hidden){m3Fit();M3.size()}else if(!$("m3Ln").hidden)m3Line(m3P); // 線圖照新的高度重畫
-    if(!R.ready||p!==R.plan)return;
-    if(!wait)topK=R.planK; // 這條路線的高度量好了
-    if(tallT||wait)return; // 下次打開的第一個畫面就照這個高度
-    var k=[R.planK===m3O&&m3S&&!m3L&&!m3I?m3O:"",$("m3Map").hidden?0:MH,x];
+    if(!R.ready||p!==R.plan||tallT)return;
+    var k=[R.planK===m3O&&m3S&&!m3L&&!m3I?m3O:"",$("m3Map").hidden?0:MH,x]; // 下次打開的第一個畫面就照這個高度
     if(k[0]&&String(k)!==String(prefs.m0)||prefs.mh!==x){if(k[0])prefs.m0=k;prefs.mh=x;savePrefs()}
   }
   // 列車動畫風格：首圖把第一個畫面剩下的高度補滿，手機工具列停的地方剛好是兩塊的交接；車廂整排露出來，放不下就整排留在下面
