@@ -1876,6 +1876,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var o=po&&R.byName[po]?po:R.byName["台北車站"]?"台北車站":Object.keys(R.byName)[0];
     var d=pd&&R.byName[pd]&&pd!==o?pd:R.byName["市政府"]&&o!=="市政府"?"市政府":Object.keys(R.byName).filter(function(n){return n!==o&&!R.byName[n].virtual})[0];
     prefs.originLine=null;prefs.destLine=null;
+    // 起點的線從一打開就固定，用這條路線要搭的線。之後換終點不會跟著變，只有自己選起點、或對調才會換
+    var p=plan(o,d);R.oAuto=true;prefs.originLine=p?p.pre?p.pre.from:p.lo:pickLine("origin",o);
     setPicker("origin",pickLine("origin",o),o);setPicker("dest",pickLine("dest",d),d);
   }
   // line chips + station list of that line only
@@ -1886,7 +1888,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   }
   var LINE_DEFAULT=PERSONAL.lines||{};
   // 從哪條線的清單選站，就算選了那條線
-  function tookLine(which){var b=$(which+"Lines").querySelector('[aria-pressed="true"]');if(b)Object.keys(LINES).forEach(function(L){if(LINES[L].name===b.title)prefs[which+"Line"]=L})}
+  function tookLine(which){var b=$(which+"Lines").querySelector('[aria-pressed="true"]');if(b)Object.keys(LINES).forEach(function(L){if(LINES[L].name===b.title)prefs[which+"Line"]=L});if(which==="origin")R.oAuto=false}
     // 線的字用字型的外框畫，照字的邊界置中，每支手機的位置都一樣
   var LT={"R":[384,700,"M264 690 179 403Q177 399 174 399H121Q116 399 116 404V688Q116 693 112 696Q109 700 104 700H12Q7 700 4 696Q0 693 0 688V12Q0 7 4 4Q7 0 12 0H200Q253 0 294 26Q334 51 356 98Q379 144 379 204Q379 266 355 311Q331 356 288 379Q284 380 285 385L383 686Q384 688 384 691Q384 700 373 700H277Q267 700 264 690ZM116 105V304Q116 309 121 309H182Q218 309 240 281Q263 253 263 205Q263 157 240 128Q218 100 182 100H121Q116 100 116 105Z"],"BL":[811,700,"M188 700H12Q7 700 4 696Q0 693 0 688V12Q0 7 4 4Q7 0 12 0H170Q265 0 319 48Q373 96 373 188Q373 291 300 335Q295 338 298 341Q337 366 359 408Q381 450 381 508Q381 600 328 650Q274 700 188 700ZM116 105V291Q116 296 121 296H172Q213 296 236 271Q259 246 259 200Q259 152 236 126Q213 100 172 100H121Q116 100 116 105ZM265 492Q265 440 242 410Q219 381 179 381H121Q116 381 116 386V594Q116 599 121 599H179Q219 599 242 571Q265 543 265 492ZM462 688V12Q462 7 466 4Q469 0 474 0H566Q571 0 574 4Q578 7 578 12V595Q578 600 583 600H799Q804 600 808 604Q811 607 811 612V688Q811 693 808 696Q804 700 799 700H474Q469 700 466 696Q462 693 462 688Z"],"G":[378,716,"M0 535V181Q0 99 52 50Q103 0 188 0Q273 0 326 50Q378 99 378 182V221Q378 226 374 230Q371 233 366 233H274Q269 233 266 230Q262 226 262 221V180Q262 144 242 122Q221 100 188 100Q155 100 135 122Q115 144 115 180V536Q115 572 135 594Q155 616 188 616Q221 616 242 594Q262 572 262 536V440Q262 435 257 435H196Q191 435 188 432Q184 428 184 423V350Q184 345 188 342Q191 338 196 338H366Q371 338 374 342Q378 345 378 350V535Q378 617 326 666Q273 716 188 716Q103 716 52 666Q0 617 0 535Z"],"O":[383,716,"M0 526V190Q0 104 52 52Q105 0 191 0Q277 0 330 52Q383 104 383 190V526Q383 612 330 664Q277 716 191 716Q105 716 52 664Q0 612 0 526ZM267 531V185Q267 147 246 124Q225 100 191 100Q157 100 136 124Q116 147 116 185V531Q116 569 136 592Q157 616 191 616Q225 616 246 592Q267 569 267 531Z"],"BR":[846,700,"M188 700H12Q7 700 4 696Q0 693 0 688V12Q0 7 4 4Q7 0 12 0H170Q265 0 319 48Q373 96 373 188Q373 291 300 335Q295 338 298 341Q337 366 359 408Q381 450 381 508Q381 600 328 650Q274 700 188 700ZM116 105V291Q116 296 121 296H172Q213 296 236 271Q259 246 259 200Q259 152 236 126Q213 100 172 100H121Q116 100 116 105ZM265 492Q265 440 242 410Q219 381 179 381H121Q116 381 116 386V594Q116 599 121 599H179Q219 599 242 571Q265 543 265 492ZM726 690 641 403Q639 399 636 399H583Q578 399 578 404V688Q578 693 574 696Q571 700 566 700H474Q469 700 466 696Q462 693 462 688V12Q462 7 466 4Q469 0 474 0H662Q715 0 756 26Q796 51 818 98Q841 144 841 204Q841 266 817 311Q793 356 750 379Q746 380 747 385L845 686Q846 688 846 691Q846 700 835 700H739Q729 700 726 690ZM578 105V304Q578 309 583 309H644Q680 309 702 281Q725 253 725 205Q725 157 702 128Q680 100 644 100H583Q578 100 578 105Z"],"Y":[398,699,"M141 687V414L140 408L1 14Q0 12 0 9Q0 0 11 0H107Q118 0 121 10L196 267Q197 270 199 270Q201 270 202 267L277 10Q280 0 291 0H387Q393 0 396 4Q399 7 397 14L258 408L257 414V687Q257 692 254 696Q250 699 245 699H153Q148 699 144 696Q141 692 141 687Z"],"LB":[796,700,"M0 688V12Q0 7 4 4Q7 0 12 0H104Q109 0 112 4Q116 7 116 12V595Q116 600 121 600H337Q342 600 346 604Q349 607 349 612V688Q349 693 346 696Q342 700 337 700H12Q7 700 4 696Q0 693 0 688ZM603 700H427Q422 700 418 696Q415 693 415 688V12Q415 7 418 4Q422 0 427 0H585Q680 0 734 48Q788 96 788 188Q788 291 715 335Q710 338 713 341Q752 366 774 408Q796 450 796 508Q796 600 742 650Q689 700 603 700ZM531 105V291Q531 296 536 296H587Q628 296 651 271Q674 246 674 200Q674 152 651 126Q628 100 587 100H536Q531 100 531 105ZM680 492Q680 440 657 410Q634 381 594 381H536Q531 381 531 386V594Q531 599 536 599H594Q634 599 657 571Q680 543 680 492Z"],"A":[429,700,"M312 689 293 584Q293 579 287 579H141Q135 579 135 584L116 689Q115 700 103 700H12Q-2 700 1 687L149 11Q151 0 162 0H268Q279 0 281 11L429 687V691Q429 700 418 700H325Q313 700 312 689ZM158 488H269Q275 488 274 483L216 167Q215 164 213 164Q211 164 210 167L153 483Q152 488 158 488Z"],"T":[1335,700,"M397 12V88Q397 93 394 96Q390 100 385 100H258Q253 100 253 105V688Q253 693 250 696Q246 700 241 700H149Q144 700 140 696Q137 693 137 688V105Q137 100 132 100H12Q7 100 4 96Q0 93 0 88V12Q0 7 4 4Q7 0 12 0H385Q390 0 394 4Q397 7 397 12ZM742 690 657 403Q655 399 652 399H599Q594 399 594 404V688Q594 693 590 696Q587 700 582 700H490Q485 700 482 696Q478 693 478 688V12Q478 7 482 4Q485 0 490 0H678Q731 0 772 26Q812 51 834 98Q857 144 857 204Q857 266 833 311Q809 356 766 379Q762 380 763 385L861 686Q862 688 862 691Q862 700 851 700H755Q745 700 742 690ZM594 105V304Q594 309 599 309H660Q696 309 718 281Q741 253 741 205Q741 157 718 128Q696 100 660 100H599Q594 100 594 105ZM1218 689 1199 584Q1199 579 1193 579H1047Q1041 579 1041 584L1022 689Q1021 700 1009 700H918Q904 700 907 687L1055 11Q1057 0 1068 0H1174Q1185 0 1187 11L1335 687V691Q1335 700 1324 700H1231Q1219 700 1218 689ZM1064 488H1175Q1181 488 1180 483L1122 167Q1121 164 1119 164Q1117 164 1116 167L1059 483Q1058 488 1064 488Z"],"H":[1295,716,"M265 8H357Q362 8 366 12Q369 15 369 20V696Q369 701 366 704Q362 708 357 708H265Q260 708 256 704Q253 701 253 696V413Q253 408 248 408H121Q116 408 116 413V696Q116 701 112 704Q109 708 104 708H12Q7 708 4 704Q0 701 0 696V20Q0 15 4 12Q7 8 12 8H104Q109 8 112 12Q116 15 116 20V302Q116 307 121 307H248Q253 307 253 302V20Q253 15 256 12Q260 8 265 8ZM457 535V509Q457 504 460 500Q464 497 469 497H560Q565 497 568 500Q572 504 572 509V529Q572 568 592 592Q611 616 642 616Q673 616 693 594Q713 571 713 534Q713 508 702 489Q691 470 671 453Q651 436 607 404Q557 368 526 340Q496 312 476 272Q455 233 455 181Q455 98 505 49Q555 0 637 0Q720 0 771 52Q822 103 822 188V212Q822 217 818 220Q815 224 810 224H720Q715 224 712 220Q708 217 708 212V186Q708 147 688 124Q669 100 637 100Q607 100 588 122Q569 143 569 181Q569 217 590 242Q610 267 670 311Q731 356 762 384Q793 413 810 447Q827 481 827 528Q827 613 776 664Q725 716 642 716Q559 716 508 666Q457 616 457 535ZM1175 698 1090 411Q1088 407 1085 407H1032Q1027 407 1027 412V696Q1027 701 1024 704Q1020 708 1015 708H923Q918 708 914 704Q911 701 911 696V20Q911 15 914 12Q918 8 923 8H1111Q1164 8 1204 34Q1245 59 1268 106Q1290 152 1290 212Q1290 274 1266 319Q1242 364 1199 387Q1195 388 1196 393L1294 694Q1295 696 1295 699Q1295 708 1284 708H1188Q1178 708 1175 698ZM1027 113V312Q1027 317 1032 317H1093Q1129 317 1152 289Q1174 261 1174 213Q1174 165 1152 136Q1129 108 1093 108H1032Q1027 108 1027 113Z"]};
   function lineTx(L){var g=LT[L];return g?'<svg class="lgf" viewBox="0 0 '+g[0]+" "+g[1]+'" style="width:'+g[0]/1e3+"em;height:"+g[1]/1e3+'em" aria-hidden="true"><path d="'+g[2]+'"/></svg>':L}
@@ -1906,7 +1908,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
         // 另一頭不動。預設站剛好是另一頭那站時，這頭留在原本的站；原本的站不在這條線上，就選隔壁站
         var mine=sel.value;
         if(keep===ot){keep=R.byName[mine]&&R.byName[mine].ids[L]&&mine!==ot?mine:beside(L,ot)}
-        R.sel=null;prefs[which+"Line"]=L;setPicker(which,L,keep);
+        R.sel=null;prefs[which+"Line"]=L;if(which==="origin")R.oAuto=false;setPicker(which,L,keep);
         FX.gate(box.querySelector('[aria-pressed="true"]'),sel,LINES[L].color,LINES[L].name);queueRoute();pickSoon(3000)};
       box.appendChild(b);
     });
@@ -1936,15 +1938,21 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // 選台鐵、高鐵的那一頭，也可以搭別條線到同一站再走過去（pre：先走去搭車，post：到站後走過去）。
   // 走的路線要快 5 分鐘以上才用，不然照選的搭台鐵、高鐵
   var WALK_KEEP=300;
+  // 起點的線是固定的：要搭同一站別條捷運線時，一樣從起點那條線開始，先轉乘過去（pre，link 是兩條線）。
+  // 在起點轉乘跟路上轉乘算法一樣：走路時間加 1 分，比留在原本那條線快才用
   function plan(oN,dN){
     var o=R.byName[oN],d=R.byName[dN];if(!o||!d||oN===dN)return null;
-    var po=endLine("origin",o),pd=endLine("dest",d),best=planKeep(oN,dN,po,pd),bc=best?best.cost:Infinity;
-    function subs(L,e){return isRail(L)?[L,null].concat(Object.keys(e.ids).filter(function(k){return isRail(k)&&k!==L})):[L]}
-    subs(po,o).forEach(function(a){subs(pd,d).forEach(function(b){
-      if(a===po&&b===pd)return;var v=planKeep(oN,dN,a,b);if(!v)return;
+    var po=endLine("origin",o),pd=endLine("dest",d),best=null,bc=Infinity,hit=false;
+    function subs(L,e,st){
+      var ls=Object.keys(e.ids).filter(function(k){return k!==L&&isRail(k)===isRail(L)});
+      return isRail(L)||st&&L&&ls.length?[L,null].concat(ls):[L]}
+    subs(po,o,1).forEach(function(a){subs(pd,d).forEach(function(b){
+      var v=planKeep(oN,dN,a,b);if(!v)return;
       var c=v.cost,l=lastLeg(v);
-      if(a!==po){v.pre=walkTo(oN,po,o.ids[po],v.lo,v.oId);c+=v.pre.base+WALK_KEEP}
+      if(po&&v.lo!==po){v.pre=walkTo(oN,po,o.ids[po],v.lo,v.oId);c+=v.pre.base;if(isRail(po))c+=WALK_KEEP;else{c+=XFER_BIAS;v.pre.link=[po,v.lo]}}
       if(b!==pd){v.post=walkTo(dN,l.line,l.to,pd,d.ids[pd]);c+=v.post.base+WALK_KEEP}
+      else if(a===po)hit=!isRail(po)&&l.line===pd;
+      else if(hit&&l.line!==pd)c+=LINE_KEEP; // 原本到得了終點選的那條線，就不為了省一點時間改到別條
       if(c<bc){bc=c;best=v}
     })});
     return best&&walkEnds(best);
@@ -1972,6 +1980,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function boardAt(p){return p.pre&&p.pre.at||$("origin").value}
   function alightAt(p){return p.post&&p.post.at?p.post.name:$("dest").value}
   function walkTo(name,Lf,idF,Lt,idT){return {name:name,from:Lf,to:Lt,base:xferBase(name,Lf,idF,Lt,idT),src:SRC_LABEL[xferSrc(name,Lf,idF,Lt,idT)]}}
+  // 在起點那一站就先轉乘（從固定的那條線走到要搭的線）
+  function inPre(p){return !!p&&!!p.pre&&!!p.pre.link&&!p.pre.at}
   function sideSec(w){return w?Math.max(15,w.base+(PACE[st.pace]||0)):0}
   // 下車後走到台鐵、高鐵還要多久（毫秒）
   function postMs(p){return p&&p.post?(ALIGHT+sideSec(p.post))*1000:0}
@@ -2570,7 +2580,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var x=T.x,m=mins(doorOf(x)),l=T.rides[T.rides.length-1],ws=T.gaps.filter(function(g){return g.s!=null}),v="ok",why;
     ws.forEach(function(g){var k={ok:0,warn:1,bad:2};if(k[g.wi.v]>k[v])v=g.wi.v});
     var low=ws.slice().sort(function(a,b){return a.s-b.s})[0];
-    if(!T.gaps.length)why=T.pre||T.post?"搭車後走路就到":"直達，不用轉車";
+    if(!T.gaps.length)why=inPre(T)?"轉乘後直達":T.pre||T.post?"搭車後走路就到":"直達，不用轉車";
     else if(v==="bad")why=low.s<=5?"剛好趕上，下車要快走":"月台只剩 "+Math.round(low.s)+" 秒，下車要快走";
     else if(v==="warn")why="下車直接走過去，"+waitTxt(low);
     else why=ws.length?"轉乘"+ws.map(waitTxt).join("、再")+"，不用趕":"接得上，轉乘的車約每 "+hwText(T.gaps[0].hw)+" 分一班";
@@ -2681,7 +2691,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     at=at.map(function(n,k){return R.byName[n]&&R.byName[n].ride?inN(n,ls[k])+"→"+outN(n,ls[k+1]):n});
     setHtml($("nLeg"),ls.map(function(L,k){return (k?"<span>"+esc(at[k-1])+"轉</span>":"")+'<b><i style="background:'+LINES[L].color+'"></i>'+LINES[L].name+"</b>"}).join(""));
     if(p.pre||p.post){var pl=function(L){return '<b><i style="background:'+LINES[L].color+'"></i>'+LINES[L].name+"</b>"};
-      setHtml($("nLeg"),(p.pre?pl(p.pre.from)+"<span>"+esc(p.pre.name)+"走到</span>":"")+$("nLeg").innerHTML+(p.post?"<span>"+esc(p.post.name)+"走到</span>"+pl(p.post.to):""))}
+      setHtml($("nLeg"),(p.pre?pl(p.pre.from)+"<span>"+esc(p.pre.name)+(inPre(p)?"轉":"走到")+"</span>":"")+$("nLeg").innerHTML+(p.post?"<span>"+esc(p.post.name)+"走到</span>"+pl(p.post.to):""))}
     // 轉乘時間：顏色直接上在數字，看走到月台後離開車還剩多久
     function cell(g,rough){
       var a=g.until==null?0:Math.max(0,(g.until-g.from)/1000);
@@ -2802,7 +2812,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(p.two)rows.push({n:outN(p.x.name,p.x.lt),b:walk2Base(),w:walk2Sec(),src:walk2Src()});
     }
     $("walkOne").hidden=true;
-    if(p)[p.post,p.pre].forEach(function(w){if(w&&w.at)rows[w===p.pre?"unshift":"push"]({n:w.name+"走到"+w.at,b:w.base,w:sideSec(w),lab:w.src})});
+    if(p)[p.post,p.pre].forEach(function(w){if(w&&(w.at||w.link))rows[w===p.pre?"unshift":"push"]({n:w.at?w.name+"走到"+w.at:w.name,b:w.base,w:sideSec(w),lab:w.src})});
     if(!rows.length){var e=document.createElement("p");e.className="note";e.textContent=p&&p.direct?"直達不用轉乘。":"選好起點和終點後顯示。";box.appendChild(e);return}
     rows.forEach(function(r){
       var d=document.createElement("div");d.className="walk";
@@ -2831,6 +2841,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var p=R.plan,el=$("routeDesc");el.textContent="";
     function add(s,b){var n=document.createElement(b?"b":"span");n.textContent=s;el.appendChild(n)}
     if(!p){add($("origin").value===$("dest").value?"起點和終點是同一站。":"找不到轉兩次以內的路線。");return}
+    if(inPre(p)){dot(p.pre.from);add(p.pre.name,1);add(" 轉 ")}
     if(p.direct){add("直達：");var d0=document.createElement("span");d0.className="ldot";d0.style.background=LINES[p.lo].color;el.appendChild(d0);add(towards(p.lo,p.oId,p.dId),1);add("，約 "+p.h1+" 站。");return}
     function dot(L){var d=document.createElement("span");d.className="ldot";d.style.background=LINES[L].color;el.appendChild(d)}
     function place(n,Lf,Lt){var a=inN(n,Lf),b=outN(n,Lt);add(a,1);if(a!==b){add("，出站走到 ");add(b,1)}add(" 轉 ")}
@@ -2851,10 +2862,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var n=g.length,sv=p.saved>0?'預估快 <tspan class="no">'+p.saved+"</tspan> 分":"",end=sv?em("預估快  分"+p.saved)*12+6:0;
     // 每一段至少放得下自己的字，剩下的平分；真的太長才把字縮小一點
     var need=g.map(function(q,i){return Math.max(em(q[1]+" 站 "+q[2])*12+8,(i?em(at[i-1].t)*7-at[i-1].w/2:0)+(at[i]?em(at[i].t)*7-at[i].w/2:end)+8)});
-    var add=function(a,b){return a+b},T=W-2*r-3-at.map(function(a){return a.w}).reduce(add),lv=T/n,sum=need.reduce(add);
+    var add=function(a,b){return a+b},T=W-2*r-3-at.map(function(a){return a.w}).reduce(add)-(inPre(p)?18:0),lv=T/n,sum=need.reduce(add);
     for(var k=0;k<n&&sum<T;k++){var big=need.filter(function(v){return v>lv});lv=(T-big.reduce(add,0))/(n-big.length)}
     var fz=function(v){return sum>T?' style="font-size:'+N(v*T/sum)+'px"':""};
     var x=r+1.5,ln="",nd="",tx="",dot=function(x,c){nd+='<circle cx="'+N(x)+'" cy="'+y+'" r="'+r+'" fill="var(--nd)" stroke="'+c+'" stroke-width="3"/>'};
+    if(inPre(p)){dot(x,LINES[p.pre.from].color);ln+='<path d="M'+N(x)+" "+y+"h18"+'" stroke="var(--muted)" stroke-width="2"/>';x+=18} // 在起點先轉乘
     dot(x,LINES[g[0][0]].color);
     g.forEach(function(q,i){
       var w=sum<T?Math.max(need[i],lv):need[i]*T/sum,c=LINES[q[0]].color,z=x+w,a=at[i];
@@ -3364,8 +3376,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   $("swap").onclick=function(){
     FX.spin(this.firstElementChild);if(!R.perLine)return;
     R.dir=1;R.sel=null;
-    var o=$("origin").value,d=$("dest").value,ol=prefs.originLine,dl=prefs.destLine;
-    prefs.originLine=dl;prefs.destLine=ol;
+    var o=$("origin").value,d=$("dest").value,ol=R.oAuto?null:prefs.originLine,dl=prefs.destLine,q=planNow();
+    R.oAuto=!dl;prefs.originLine=dl||(q?endAt(q):pickLine("dest",d));prefs.destLine=ol;
     setPicker("origin",pickLine("origin",d),d);setPicker("dest",pickLine("dest",o),o);queueRoute();
   };
   $("dest").onchange=function(){tookLine("dest");R.sel=null;openPick();queueRoute()};
@@ -3432,7 +3444,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(p.post&&p.post.link)a.push([{direct:true,lo:p.ld,oId:p.tIdLd,dId:p.dId,post:p.post},1]);
     return a;
   }
-  function m3At(p){return m3Walk(p)?"北門":!p||p.direct?$("origin").value:inN(p.tName,p.lo)===p.tName?p.tName:inN(p.tName,p.ld==="A"||p.lo==="A"?"G":p.lo)}
+  function m3At(p){var w=m3Walk(p);return w?w.at?"北門":w.name:!p||p.direct?$("origin").value:inN(p.tName,p.lo)===p.tName?p.tName:inN(p.tName,p.ld==="A"||p.lo==="A"?"G":p.lo)}
   // 台鐵、高鐵轉捷運沒有另外畫：把捷運轉過去的那張反過來看，下車的月台和要搭的月台都一樣
   // up：官方圖只能往下的手扶梯，換成往上最近的那條路。to：在終點站折返，[往哪裡, 滑到哪裡才看得到車頭]
   var M3UP={"板橋":{up:[["台北中西 台南中西 台北中東 台南中東","台北西 台北西樓梯 台南西 台南西樓梯"],["高鐵中西 高鐵中東 高鐵一二","高鐵西樓梯 高鐵西東樓梯 高鐵二西 高鐵二西東"]]},"松山":{up:[["台鐵2中一 台鐵1中一","台鐵2西二 台鐵1西二"]],to:["新店",378]}};
@@ -3485,8 +3497,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var p=q[m3I][0],w=m3Walk(p),wl=w&&w.link,n=ns[m3I],ids=(R.byName&&R.byName[n]||{}).ids||{},k;
     if(!n||!R.byName)return;
     if(p&&(w||!p.direct)){ids=Object.assign({},ids);(wl||[p.lo,p.ld]).forEach(function(L){ids[L]=1})}
-    var ls=["R","BL","G","O","BR","Y","LB","T","H","A"].filter(function(L){return isRail(L)?RAIL[L].st.indexOf(n.replace("台北車站","台北"))>=0:ids[L]&&LINES[L]});k=ns+"|"+m3I+ls;
-    if(k!==m3K){m3K=k;document.querySelector(".m3l").classList.toggle("two",ns.length>1);$("m3Lines").style.order=m3I;
+    var ls=["R","BL","G","O","BR","Y","LB","T","H","A"].filter(function(L){return isRail(L)?RAIL[L].st.indexOf(n.replace("台北車站","台北"))>=0:ids[L]&&LINES[L]}).filter(function(L){return ns.length<3||(wl||[p.lo,p.ld]).indexOf(L)>=0});k=ns+"|"+m3I+ls;
+    if(k!==m3K){m3K=k;document.querySelector(".m3l").classList.toggle("two",ns.length>1);$("m3Lines").style.order=m3I;var c=ns.join("").length;$("m3Name").style.fontSize=c>13?"min("+(234/c).toFixed(1)+"px,"+(59.8/c).toFixed(1)+"vw)":""; // 三站的名字太長就縮小
       setHtml($("m3Name"),ns.length<2?esc(n):ns.map(function(s){return '<button type="button">'+esc(s)+"</button>"}).join(""));
       Array.prototype.forEach.call($("m3Name").children,function(b,i){b.setAttribute("aria-pressed",String(i===m3I))});
       setHtml($("m3Lines"),ls.map(function(L){var t=lineTx(L);return '<i class="lsg'+(isRail(L)?" sq":L.length>1?" w2":"")+'" role="img" aria-label="'+(LINES[L]||RAIL[L]).name+'" style="--c:'+(LINES[L]||RAIL[L]).color+'">'+t+"</i>"}).join(""))}
@@ -3507,10 +3519,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function m3Line(p){
     var W=($("m3Top").clientWidth||393)-32,y=46,r=10,o=r+2.5,N=function(v){return v.toFixed(1)},
       at=function(L,id){var n="";routesOf(L).some(function(q){var i=idx(q,id);return i>=0&&(n=q.st[i].name)});return n},
-      g=[[p.lo,p.oId,p.direct?p.dId:p.tIdLo]].concat(p.direct?[]:[[p.ld,p.tIdLd,p.dId]]).map(function(q){
+      g=[[p.lo,p.oId,p.direct?p.dId:p.tIdLo]].concat(p.direct||inPre(p)?[]:[[p.ld,p.tIdLd,p.dId]]).map(function(q){
         var L=q[0],rail=isRail(L),ex=L==="A"&&[q[1],q[2]].every(function(i){return stopsAt({ty:"02"},i)}); // 台鐵、高鐵這裡只有四站的資料，不寫往哪裡、幾站。機捷直達車也停的兩站，站數是普通車的
         return {c:LINES[L].color,n:LINES[L].name,a:at(L,q[1]),b:at(L,q[2]),h:rail?0:hops(L,q[1],q[2]),to:rail?"":towards(L,q[1],q[2])+(ex?" 普通車":"")};
-      }),A=g[0],B=g[1],t=!B?"":A.b===B.a?A.b:A.b+"→"+B.a,gap=B&&A.b!==B.a?32:0,T=W-2*o-gap;
+      });if(inPre(p))g.unshift({c:LINES[p.pre.from].color,n:LINES[p.pre.from].name,a:"",b:p.pre.name,h:0,to:""}); // 在起點先轉乘：前面那條線沒有搭，只畫線
+    var A=g[0],B=g[1],t=!B?"":A.b===B.a?A.b:A.b+"→"+B.a,gap=B&&A.b!==B.a?32:0,T=W-2*o-gap;
     var need=g.map(function(q,i){return 12+Math.max(emW(q.n)*16,emW(q.to+" 站 "+q.h)*16,(emW(i?q.b:q.a)+emW(t)/2)*19-o-gap/2)}),f=B?Math.min(1,T/(need[0]+need[1])):1;
     var w=B?Math.max(need[0]*f,Math.min(T/2,T-need[1]*f)):T,ln="",nd="",tx="",say=[],
       txt=function(x,y,cls,fz,s,an){tx+='<text class="'+cls+'" x="'+N(x)+'" y="'+y+'" style="'+(an?"text-anchor:"+an+";":"")+(f<1?"font-size:"+N(fz*f)+"px":"")+'">'+s+"</text>"},
@@ -3519,9 +3532,9 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       var x=i?o+w+gap:o,l=i?T-w:w;
       ln+='<path d="M'+N(x)+" "+y+"h"+N(l)+'" stroke="'+q.c+'" stroke-width="9"/>';
       for(var j=1;j<q.h;j++)nd+='<circle cx="'+N(x+r+(l-2*r)*j/q.h)+'" cy="'+y+'" r="'+Math.min(2.4,l/q.h*.17).toFixed(2)+'" fill="var(--bg)"/>';
-      dot(x,i?"var(--fg)":q.c);dot(x+l,i||!B?q.c:"var(--fg)");
+      if(q.a)dot(x,i?"var(--fg)":q.c);dot(x+l,i||!B?q.c:"var(--fg)");
       txt(x+l/2,86,"lt",16,esc(q.n));if(q.to)txt(x+l/2,112,"",16,esc(q.to)+' <tspan class="no">'+q.h+"</tspan> 站");
-      say.push(q.a+"到"+q.b+"，"+q.n+(q.to?q.to+" "+q.h+" 站":""));
+      say.push((q.a?q.a+"到":"")+q.b+"，"+q.n+(q.to?q.to+" "+q.h+" 站":""));
     });
     txt(0,20,"nm",19,esc(A.a),"start");txt(W,20,"nm",19,esc((B||A).b),"end");if(B)txt(o+w+gap/2,20,"nm",19,esc(t));
     if(gap)ln+='<path d="M'+N(o+w)+" "+y+"h"+gap+'" stroke="var(--muted)" stroke-width="3"/>';
