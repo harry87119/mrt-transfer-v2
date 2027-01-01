@@ -3557,10 +3557,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var s=rs[0],fork=rs.filter(function(r){return !r.every(function(q){return has(s,q)})}),n0=s.length;fork.forEach(function(r){s=s.filter(function(q){return has(r,q)})});
     var cutL=s[0]!==rs[0][0],cutR=s[s.length-1]!==rs[0][n0-1],n=s.length,at=function(id){for(var i=0;i<n;i++)if(s[i].id===id)return i;return 0},i0=at(p.oId),i1=at(p.dId),k=i1-i0+1;
     // 一格多寬：十二站以內一個畫面放得下，再多就要滑
-    var w=W-20,P=k*30>w?36:Math.max(30,Math.min(n*44>w?44:64,w/k)),F=Math.min(18,P*.56),G=Math.min(20,P*.62),B=34,bw=Math.min(28,P-5),x0=Math.max(16+bw/2,(W-(n-1)*P)/2),X=function(i){return x0+P*i},SW=Math.max(W,X(n-1)+bw/2+16);
+    var w=W-20,P=k*30>w?36:Math.max(30,Math.min(n*44>w?44:64,w/k)),F=Math.min(18,P*.56),G=Math.min(22,P*.62),B=34,bw=Math.min(28,P-5),x0=Math.max(16+bw/2,(W-(n-1)*P)/2),X=function(i){return x0+P*i},SW=Math.max(W,X(n-1)+bw/2+16);
     // 站名一個字一格，數字轉直的，斜線只佔半格
     var run=function(t){return t.match(/[0-9A-Za-z]+|[^0-9A-Za-z]/g)||[]},len=function(t){return run(t).reduce(function(a,r){return a+(/[0-9A-Za-z]/.test(r)?r.length*.5+.16:r==="/"?.72:1.06)},0)},
-      x=s.map(function(q){return crossAt(L,q.id).filter(function(l){return l!==L})}),tall=function(f){return B+9+Math.max.apply(null,s.map(function(q,i){return len(q.name)*f+(x[i].length?5+x[i].length*(G+3):0)}))},bt=32;
+      x=s.map(function(q){return crossAt(L,q.id).filter(function(l){return l!==L})}),tall=function(f){return B+9+Math.max.apply(null,s.map(function(q,i){return len(q.name)*f+(x[i].length?5+x[i].length*(G+2):0)}))},bt=32;
     while(F>11&&tall(F)>H-bt-4)F-=.5;
     if(tall(F)>H-bt-4){bt=0;G=Math.min(G,16)}
     var y=Math.max(2,Math.min(26,(H-bt-tall(F))/2))+B/2,o="",ln="",seg=function(a,b,off){if(b>a)ln+='<path d="M'+N(a)+" "+N(y)+"H"+N(b)+'" stroke="'+c+'" stroke-width="7"'+(off?' class="off"':"")+"/>"};
@@ -3578,10 +3578,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
         yy+=h;
       });
       yy+=5;
-      x[i].forEach(function(l){ // 能轉的線
-        var g=LT[l],z=g&&Math.min(G*.56/g[1],G*.8/g[0]);
-        t+='<rect x="'+N(xx-G/2)+'" y="'+N(yy)+'" width="'+N(G)+'" height="'+N(G)+'" rx="4.5" fill="'+(LRT[l]||(LINES[l]||RAIL[l]).color)+'"/>'+(g?'<path transform="translate('+N(xx-g[0]*z/2)+" "+N(yy+(G-g[1]*z)/2)+") scale("+z.toFixed(5)+')" fill="#131416" d="'+g[2]+'"/>':'<text class="bg" x="'+N(xx)+'" y="'+N(yy+G/2+4.4)+'">'+l+"</text>");
-        yy+=G+3;
+      x[i].forEach(function(l){ // 能轉的線：跟選站的按鈕同一個樣子，捷運是圓的，台鐵、高鐵是方的
+        var g=LT[l],rl=!LINES[l]&&!!RAIL[l]||isRail(l),z=G/24e3*(rl?10.5:l.length>1?12.5:14.5),b=G*.11;
+        t+='<rect x="'+N(xx-G/2+b/2)+'" y="'+N(yy+b/2)+'" width="'+N(G-b)+'" height="'+N(G-b)+'" rx="'+N(rl?G*.17:G/2)+'" fill="#fff" stroke="'+(LRT[l]||(LINES[l]||RAIL[l]).color)+'" stroke-width="'+N(b)+'"/>'+(g?'<path transform="translate('+N(xx-g[0]*z/2)+" "+N(yy+(G-g[1]*z)/2)+") scale("+z.toFixed(5)+')" fill="#131416" d="'+g[2]+'"/>':'<text class="bg" x="'+N(xx)+'" y="'+N(yy+G/2+4.4)+'">'+l+"</text>");
+        yy+=G+2;
       });
       o+=on?t:'<g><rect x="'+N(xx-bw/2)+'" y="'+N(y-B/2)+'" width="'+N(bw)+'" height="'+B+'" rx="8" fill="var(--bg)"/><g class="off">'+t+"</g></g>";
     });
