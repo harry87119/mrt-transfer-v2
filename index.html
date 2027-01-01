@@ -322,7 +322,6 @@ html.lite .status,html.lite .src{background:rgba(241,241,239,.9)}
 html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color .4s,color .4s}
 /* ---------- 選站和三班車：兩種風格共用同一套排法，數字一樣寬，上下用冒號對齊 */
 :root{--x0:#ef766f;--x1:#edc94c;--x2:#6cc08a;--wm:#9a9da2;--dbg:var(--surface-2)}html.lite{--x0:#c23f38;--x1:#b27a00;--x2:#2b8250;--wm:#85888e}
-#rSel{scroll-margin-top:env(safe-area-inset-top,0px)}
 .hero{margin-top:calc(-20px - env(safe-area-inset-top,0px) + var(--sky,0px));margin-bottom:-26px;box-shadow:0 calc(-1*var(--sky,0px)) 0 0 var(--sk1)}[data-scene=night].hero{box-shadow:0 calc(-1*var(--sky,0px)) 0 0 var(--bg)}
 .dn{top:max(10px,calc(10px + env(safe-area-inset-top,0px) - var(--sky,0px)))}
 .trip{padding:5px 16px 13px}.trip .picker{padding:14px 0 3px;gap:12px}
@@ -2734,9 +2733,15 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var wk=open?gs.length?"走路 "+gs.map(function(g,k){return wt(g)+(same&&!k?"":sr(g))}).join("、")+"。":"":gs.map(function(g,k){return at[k].replace(/^.*→/,"")+"走路 "+wt(g)+(same&&!k?"":sr(g))}).join("，")+(gs.length?"。":"");
     setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+esc(wk)+[p.pre,p.post].map(function(w){return w?esc((w.at?"從"+w.name+"走到"+w.at+LINES[w.to].name:w.name+"從"+LINES[w.from].name+"走到"+LINES[w.to].name)+" "+Math.round(sideSec(w)/60)+" 分（"+w.src+"）。"):""}).join("")+(p.lo==="H"||p.ld==="H"||p.two&&p.x.lt==="H"?hsrOk:"")+(est?est+"沒有官方時刻表，每幾分一班是預估。":"")+"倒數的秒數是推算（預估）。"+(open?"":"點一列看每一步的時間。"));
   }
-  $("nextRows").addEventListener("click",function(e){var b=e.target.closest(".nx");if(!b)return;var k=b.dataset.k,m=$("more");
+  // 點一班就在原位往下展開，畫面不捲。本來開著別班時，點的那一列留在手指下面，捲不動的部分用滑的補上
+  $("nextRows").addEventListener("click",function(e){var b=e.target.closest(".nx");if(!b)return;var k=b.dataset.k,m=$("more"),
+      swap=!!R.sel&&!m.hidden&&!m._fx,at={},rows=function(f){Array.prototype.forEach.call($("nextRows").querySelectorAll(".nx"),function(q){f(q,q.dataset.k,q.getBoundingClientRect().top)})};
     if(R.sel===k){FX.reveal(m,false,function(){R.sel=null;render()});return}
-    R.sel=k;render();if(!m.hidden){FX.reveal(m,true,function(){});FX.bar($("vGap"));$("rSel").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+    rows(function(q,i,y){at[i]=y});
+    R.sel=k;render();if(m.hidden)return;
+    rows(function(q,i,y){if(i===k&&Math.abs(y-at[k])>1)scrollBy(0,y-at[k])});
+    FX.bar($("vGap"));if(!swap){FX.reveal(m,true,function(){});return}
+    FX.bar(m);rows(function(q,i,y){if(at[i]!=null&&Math.abs(y-at[i])>1)FX.an(q,[{transform:"translateY("+(at[i]-y)+"px)"},{transform:"none"}],340)})});
   // 起點／終點按鈕：顯示目前車站，點了展開選單
   var pnK="",pnV=null;
   function planKey(o,d){return [o,d,prefs.originLine||"",prefs.destLine||""].join("|")}
