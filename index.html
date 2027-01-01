@@ -363,6 +363,8 @@ html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m
 /* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
 #m3Ld{position:absolute;inset:46px 0 0;display:grid;place-content:center;gap:14px;--a:#45474c;--b:#26282c}html.lite #m3Ld{--a:#e6e6e3;--b:#c3c3c1}html.m3n #m3Ld{display:none}
 #m3Ld i{position:relative;width:220px;height:36px;background:var(--b);clip-path:polygon(0 45%,79% 0,100% 26%,100% 42%,17% 100%,0 61%);animation:m3Ld 2.1s ease-out .55s infinite backwards}#m3Ld i:nth-child(2){animation-delay:.35s}#m3Ld i:nth-child(3){animation-delay:.15s}
+#m3Ln{position:absolute;inset:46px 16px 0;display:grid;align-items:center}#m3Ln svg{display:block;width:100%}
+#m3Ln text{font:400 16px var(--font-body);fill:var(--muted);text-anchor:middle}#m3Ln .nm{font-size:19px}#m3Ln .nm,#m3Ln .lt{font-weight:700;fill:var(--fg)}#m3Ln .no{font:600 1.25em var(--font-num);fill:var(--fg)}
 #m3Ld i::before{content:"";position:absolute;inset:0;background:var(--a);clip-path:polygon(0 45%,79% 0,100% 26%,17% 84%)}
 @keyframes m3Ld{0%{opacity:0;transform:translateY(8px)}18%,66%{opacity:1;transform:none}86%,100%{opacity:0;transform:none}}@media (prefers-reduced-motion:reduce){#m3Ld i{animation:none}}
 .m3l{position:absolute;left:0;right:0;top:0;height:46px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;align-items:center;pointer-events:none}
@@ -401,7 +403,7 @@ html.m3 .src{border-radius:0;background:none;padding:18px 18px 34px}
 html.m3 .lab{gap:0}html.m3 .lab .lh{margin-bottom:12px}html.m3 .lab .wk,html.m3 .lab .lt,html.m3 .lab .ld,html.m3 .lab .lk{margin:0 -16px;border-radius:0;padding-left:18px;padding-right:18px}html.m3 .lab .lt{background:none;padding-top:14px;padding-bottom:14px}html.m3 .lab .wk{background:var(--tint)}html.m3 .lab .lb .go:not(:disabled){box-shadow:inset 0 0 0 2.5px var(--fg);border-color:transparent}html.m3 .lab .ld+.ld{margin-top:12px}html.m3 .lab .lk{margin-top:12px}html.m3 .lab .tw{margin-left:-18px;margin-right:-18px}html.m3 .lab .lf{margin-top:14px}
 </style>
 <script>
-try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{},h=document.documentElement;if(p.look==="m3")h.classList.add("m3");if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");var m=p.m0||[0,1,p.mh];if(m[2]>0||!m[1])h.style.setProperty("--m0",(+m[2]||0)+"px");if(!m[1])h.classList.add("m3n")})()}catch(e){}
+try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{},h=document.documentElement;if(p.look==="m3")h.classList.add("m3");if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");var m=p.m0||[0,1,p.mh];if(m[2]>=180)h.style.setProperty("--m0",+m[2]+"px");if(!m[1])h.classList.add("m3n")})()}catch(e){}
 </script>
 </head>
 <body>
@@ -631,6 +633,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   <section class="m3t" id="m3Top" aria-label="轉乘站立體圖">
     <div id="m3Map" hidden><div id="m3Bk" aria-hidden="true"></div><canvas id="m3Cv" aria-hidden="true"></canvas><div id="m3Sd" aria-hidden="true"></div><div id="m3Fl" aria-hidden="true"></div></div>
     <div id="m3Ld" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="m3Ln" role="img" hidden></div>
     <div class="m3l"><b id="m3Name"></b><span id="m3Lines"></span><button type="button" id="m3Dn" aria-label="切換成晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20.5 14.6A9 9 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/><g class="su"><circle cx="12" cy="12" r="5"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(315 12 12)"/></g></svg></button></div>
   </section>
 
@@ -2837,9 +2840,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(p.saved>0)add("（預估比"+(p.vs===0?"直達":"少轉一次")+"的路線快約 "+p.saved+" 分）");
     el.insertAdjacentHTML("beforeend",lineMap(p));
   }
+  // 一行字大約幾個字寬
+  function emW(s){s=String(s);var c=s.replace(/[^\u2e80-\uffff→]/g,"").length;return c+(s.length-c)/4+s.replace(/\D/g,"").length/3}
   // 圈是轉乘站，出站走過去的是兩個圈；線上的小點是中間經過的站，下面是往哪裡、坐幾站
   function lineMap(p){
-    var X=p.x,W=($("rSel").clientWidth||361)-32,y=25,r=5.5,N=function(v){return v.toFixed(1)},em=function(s){s=String(s);var c=s.replace(/[^\u2e80-\uffff→]/g,"").length;return c+(s.length-c)/4+s.replace(/\D/g,"").length/3};
+    var X=p.x,W=($("rSel").clientWidth||361)-32,y=25,r=5.5,N=function(v){return v.toFixed(1)},em=emW;
     var g=[[p.lo,towards(p.lo,p.oId,p.tIdLo),p.h1],[p.ld,towards(p.ld,p.tIdLd,p.dId),p.h2]],at=[[inN(p.tName,p.lo),outN(p.tName,p.ld)]];
     if(p.two){g.push([X.lt,towards(X.lt,X.idT,X.dId),X.h3]);at.push([inN(X.name,X.lf),outN(X.name,X.lt)])}
     at=at.map(function(a){return {t:a[0]===a[1]?a[0]:a.join("→"),w:a[0]===a[1]?0:18}});
@@ -3416,7 +3421,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   HERO.lite();$("m3Dn").onclick=function(){$("dayNight").click()};
   // 立體圖風格最上面：這次要轉乘的站（不用轉車就寫起點），右邊是這一站有的線
   var m3K="",m3D=null,m3Ask=false,m3T=null,m3I=0,m3R="",m3L=false,m3S=false,m3O=""; // m3T：現在列出來的班次，機捷要看接到的是直達車還是普通車。m3I：看第幾個轉乘站，換路線（m3R）就回到第一個
-  // m3L：圖還在載入，位置先空著放動畫。m3S：這條路線有沒有圖已經確定。m3O：一打開網頁的那條路線，它的高度記在 prefs.m0＝[路線, 圖最少要多高（沒有圖是 0）, 高度]，下次第一個畫面就照這個留
+  // m3L：圖還在載入，位置先空著放動畫。m3S：這條路線有沒有圖已經確定。m3O：一打開網頁的那條路線，它的高度記在 prefs.m0＝[路線, 圖最少要多高（放直線路線圖是 0）, 高度]，下次第一個畫面就照這個留
   // 頭尾要從北門走去搭機捷、或搭機捷來再走到北門：上面畫北門。沒有搭的那一邊，哪個方向都可以
   function m3Walk(p){return !p?null:p.pre&&p.pre.link&&p.pre.from===p.pre.link[0]?p.pre:p.direct&&p.post&&p.post.link?p.post:null}
   // 這一趟要轉乘的站，照順序。每一站都寫成只轉一次的路線，後面的數字是搭第幾段車來的
@@ -3489,11 +3494,38 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var go=!!p&&(!!w||!p.direct),set=!!m3D&&!!window.M3,dead=!window.M3&&document.readyState==="complete",j=q[m3I][1],key=planKey($("origin").value,$("dest").value),old=!m3I&&prefs.m0&&prefs.m0[0]===key?prefs.m0[1]:180, // old：資料還沒到，先照上次的
       S=go&&set&&m3D.stations&&m3D.stations[n==="新埔民生"?"新埔":n],v=S&&m3View(S,p,j),any=v||S&&!(R.ready&&R.planK===key)&&!R.err&&m3Any(S,p,j),wait=!v&&go&&(set?!!any:!dead&&old>0),on,full;
     MH=any?Math.max(180,M3.low(S,any)-46):!set&&old||180;full=picking()&&$("m3Top").offsetHeight-46<MH;on=!!v&&!full; // 選單開著、上面又放不下圖：收起來再放，選單才不會跳
-    var ld=m3L;m3Load(wait&&!full);m3S=!go||set&&!!m3D.glyphs;
-    $("m3Top").classList.toggle("no",!on&&!m3L&&(R.ready||!!R.err));$("m3Map").hidden=!on;var c=on&&w?w===p.pre?[0,0,0,0,0,0,[0]]:carHint({at:p.post.name,L:p.lo,from:p.oId,to:p.dId,L2:wl[1]}):on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
-    if(on&&!M3.show(S,v,m3D.glyphs,c&&c[6])){on=false;$("m3Map").hidden=true;$("m3Top").classList.add("no")}
+    var ld=m3L;m3Load(full?(wait||!!v)&&$("m3Top").offsetHeight>225:wait); // 有圖只是先收著、上面又沒收掉：也放動畫，不要空一塊
+    m3S=!go||set&&!!m3D.glyphs;
+    var ln=!!p&&!on&&!m3L&&!(v&&full); // 不用轉乘、或這一站沒有圖：高度照留，放直線路線圖
+    $("m3Top").classList.toggle("no",!on&&!m3L&&!ln&&(R.ready||!!R.err));$("m3Map").hidden=!on;var c=on&&w?w===p.pre?[0,0,0,0,0,0,[0]]:carHint({at:p.post.name,L:p.lo,from:p.oId,to:p.dId,L2:wl[1]}):on&&carHint({at:inN(p.tName,p.lo),L:p.lo,from:p.oId,to:p.tIdLo,L2:p.ld,from2:p.tIdLd,to2:p.two?p.x.idF:p.dId}); // 亮的車廂跟車廂格子同一份
+    if(on&&!M3.show(S,v,m3D.glyphs,c&&c[6])){on=false;$("m3Map").hidden=ln=true}
+    $("m3Ln").hidden=!ln;if(ln)m3Line(p);
     if(on&&ld)FX.bar($("m3Map"));
     $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),(S.views[v].note||"")+S.note);
+  }
+  // 沒有立體圖的時候：跟選站下面那張線圖同一個畫法，放大，加上車站名和線名。轉乘站沒有圖就畫轉乘前後兩段
+  function m3Line(p){
+    var W=($("m3Top").clientWidth||393)-32,y=46,r=10,o=r+2.5,N=function(v){return v.toFixed(1)},
+      at=function(L,id){var n="";routesOf(L).some(function(q){var i=idx(q,id);return i>=0&&(n=q.st[i].name)});return n},
+      g=[[p.lo,p.oId,p.direct?p.dId:p.tIdLo]].concat(p.direct?[]:[[p.ld,p.tIdLd,p.dId]]).map(function(q){
+        var L=q[0],rail=isRail(L),ex=L==="A"&&[q[1],q[2]].every(function(i){return stopsAt({ty:"02"},i)}); // 台鐵、高鐵這裡只有四站的資料，不寫往哪裡、幾站。機捷直達車也停的兩站，站數是普通車的
+        return {c:LINES[L].color,n:LINES[L].name,a:at(L,q[1]),b:at(L,q[2]),h:rail?0:hops(L,q[1],q[2]),to:rail?"":towards(L,q[1],q[2])+(ex?" 普通車":"")};
+      }),A=g[0],B=g[1],t=!B?"":A.b===B.a?A.b:A.b+"→"+B.a,gap=B&&A.b!==B.a?32:0,T=W-2*o-gap;
+    var need=g.map(function(q,i){return 12+Math.max(emW(q.n)*16,emW(q.to+" 站 "+q.h)*16,(emW(i?q.b:q.a)+emW(t)/2)*19-o-gap/2)}),f=B?Math.min(1,T/(need[0]+need[1])):1;
+    var w=B?Math.max(need[0]*f,Math.min(T/2,T-need[1]*f)):T,ln="",nd="",tx="",say=[],
+      txt=function(x,y,cls,fz,s,an){tx+='<text class="'+cls+'" x="'+N(x)+'" y="'+y+'" style="'+(an?"text-anchor:"+an+";":"")+(f<1?"font-size:"+N(fz*f)+"px":"")+'">'+s+"</text>"},
+      dot=function(x,c){nd+='<circle cx="'+N(x)+'" cy="'+y+'" r="'+r+'" fill="var(--bg)" stroke="'+c+'" stroke-width="5"/>'};
+    g.forEach(function(q,i){
+      var x=i?o+w+gap:o,l=i?T-w:w;
+      ln+='<path d="M'+N(x)+" "+y+"h"+N(l)+'" stroke="'+q.c+'" stroke-width="9"/>';
+      for(var j=1;j<q.h;j++)nd+='<circle cx="'+N(x+r+(l-2*r)*j/q.h)+'" cy="'+y+'" r="'+Math.min(2.4,l/q.h*.17).toFixed(2)+'" fill="var(--bg)"/>';
+      dot(x,i?"var(--fg)":q.c);dot(x+l,i||!B?q.c:"var(--fg)");
+      txt(x+l/2,86,"lt",16,esc(q.n));if(q.to)txt(x+l/2,112,"",16,esc(q.to)+' <tspan class="no">'+q.h+"</tspan> 站");
+      say.push(q.a+"到"+q.b+"，"+q.n+(q.to?q.to+" "+q.h+" 站":""));
+    });
+    txt(0,20,"nm",19,esc(A.a),"start");txt(W,20,"nm",19,esc((B||A).b),"end");if(B)txt(o+w+gap/2,20,"nm",19,esc(t));
+    if(gap)ln+='<path d="M'+N(o+w)+" "+y+"h"+gap+'" stroke="var(--muted)" stroke-width="3"/>';
+    setHtml($("m3Ln"),'<svg viewBox="0 0 '+W+' 118" aria-hidden="true">'+ln+nd+tx+"</svg>");$("m3Ln").setAttribute("aria-label",say.join("；"));
   }
   // 班次還沒讀到，不知道機捷是直達車還是普通車：其中一種有圖就算有
   function m3Any(S,p,j){
@@ -3517,31 +3549,36 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   }
   function fitTop(){
     if(document.hidden||LAB.on()||picking())return;
-    var m3=isM3(),el=$("m3Top"),map=m3&&(m3L||!$("m3Map").hidden),was=m3?el.offsetHeight-46:+prefs.sky||0,far=scrollY>2||!!R.sel,box=$("nextBox"),x=null;
-    if(!R.ready&&!(map&&was<MH))return; // 班次還在讀：圖的位置不夠才先空出來，其他等讀到再量
+    var m3=isM3(),el=$("m3Top"),pic=m3&&!$("m3Map").hidden,ln=m3&&!$("m3Ln").hidden,map=m3L&&m3||pic||ln,was=m3?el.offsetHeight-46:+prefs.sky||0,far=scrollY>2||!!R.sel,box=$("nextBox"),x=null;
+    var go=!R.ready||m3&&planNow()!==R.plan; // 剛換站、下面還是上一條路線的班次，也算還在讀
+    if(go&&!(map&&was<MH))return; // 班次還在讀：圖的位置不夠才先空出來，其他等讀到再量
     if(far&&(!m3||(map?was>=MH:was<=120)))return; // 往下捲或點開一班的時候不動，除非圖放不下、或沒有圖卻空一大塊
     if([box,$("nClip"),$("verdict"),$("carBox")].some(function(e){return e.getAnimations&&e.getAnimations().some(function(a){return !a.transitionProperty})}))return; // 動畫中量到的高度不準，下一秒再量
     if(R.sel||!R.ready&&box.hidden)x=map?prefs.mh||290:0;
     else{
-      var top=$(m3?"rSel":"hero").getBoundingClientRect().top,room=viewH()-(m3?46+(parseFloat(getComputedStyle(document.body).paddingTop)||0):0),end=false,
-        put=function(e,lim,y){if(end||!e||e.hidden||!e.offsetHeight)return;y=room-((y==null?e.getBoundingClientRect().bottom:y)-top);if(x!=null&&y<(map?lim:0))end=true;else x=y},
+      var top=$(m3?"rSel":"hero").getBoundingClientRect().top,room=viewH()-(m3?46+(parseFloat(getComputedStyle(document.body).paddingTop)||0):0),end=false,one=ln&&!box.hidden&&$("carBox").hidden,keep=0, // one：直達，下面沒有車廂那一塊
+        put=function(e,lim,y){if(end||!e||e.hidden||!e.offsetHeight)return;y=room-((y==null?e.getBoundingClientRect().bottom:y)-top);if(x!=null&&y<(map?lim:0))end=true;else{x=y;if(one&&Math.abs(y-prefs.mh)<1)keep=y}},
         cr=$("carBox").hidden?[]:$("carBox").querySelectorAll(".cr");
       put($("verdict"),290);
-      if(!box.hidden){Array.prototype.forEach.call($("nextRows").querySelectorAll(".nx"),function(q){put(q,MH)});put($("nClip"),MH);put(box,290)}
+      // 直達的說明當作兩行、也當作有一排車廂，算出來才會跟轉一次的路線一樣高。剛才的高度也剛好對齊的話（keep）就不動
+      var g0=one?Math.max(0,61-$("nKey").offsetHeight):0,g1=one?24+(el.offsetWidth-32)*61/326:0;
+      if(!box.hidden){Array.prototype.forEach.call($("nextRows").querySelectorAll(".nx"),function(q){put(q,MH)});put($("nClip"),MH);put(box,290,box.getBoundingClientRect().bottom+g0)}
+      if(one)put(box,Math.max(215,MH),box.getBoundingClientRect().bottom+g0+g1);
       Array.prototype.forEach.call(cr,function(c,i){var n=cr[i+1];put(c,Math.max(215,MH),(n?m3?n.firstElementChild:n:$("carBox")).getBoundingClientRect()[n?"top":"bottom"])});
-      var add=0;["labGo","status","tunePanel","keyPanel","personalPanel","xferCheck","howPanel"].forEach(function(i){ // 展開的面板照收起來的高度算，點開時上面才不會動
+      var add=-g0-g1;["labGo","status","tunePanel","keyPanel","personalPanel","xferCheck","howPanel"].forEach(function(i){ // 展開的面板照收起來的高度算，點開時上面才不會動
         var e=$(i),q=e&&e.open&&e.querySelector("summary"),n=function(v){return parseFloat(v)||0},a,b,g,y;if(!e)return;y=e.getBoundingClientRect().bottom-add;
         if(q){a=getComputedStyle(e);b=getComputedStyle(q);g=e.offsetHeight-q.offsetHeight-n(a.paddingTop)-n(a.paddingBottom)-n(b.marginTop)-n(b.marginBottom);add+=g;y-=g}
         put(e,290,y);
       });
+      if(keep)x=keep;
     }
     if(x==null)return;x=Math.round(x*2)/2;
     var k=[m3,map,m3L,R.ready,innerWidth,innerHeight,R.planK,box.hidden,$("carBox").hidden,box.className].join("|");if(k===fitK&&x!==fitX){fitX=x;return}fitK=k;fitX=x; // 路線沒變、只是內容高度變了：連兩次一樣才動
     x=m3?map?Math.max(MH,Math.min(460,x)):Math.max(0,Math.min(120,x)):Math.max(0,Math.min(300,x));
     if(m3){
       if(Math.abs(x-was)>=1||!el.style.getPropertyValue("--mh")){el.style.setProperty("--mh",x+"px");if(far)scrollBy({top:x-was,behavior:"instant"})} // 捲下去時把差的高度捲回來，手指下面的東西不動
-      if(map&&!m3L){M3.size();if(!far&&R.ready&&prefs.mh!==x){prefs.mh=x;savePrefs()}}
-      if(m3S&&!m3L&&!m3I&&!far&&R.ready&&R.planK===m3O){var m0=[m3O,map?MH:0,x];if(String(m0)!==String(prefs.m0)){prefs.m0=m0;savePrefs()}}
+      if(map&&!m3L){if(pic)M3.size();if(!far&&!go&&prefs.mh!==x){prefs.mh=x;savePrefs()}}
+      if(map&&m3S&&!m3L&&!m3I&&!far&&!go&&R.planK===m3O){var m0=[m3O,pic?MH:0,x];if(String(m0)!==String(prefs.m0)){prefs.m0=m0;savePrefs()}}
     }else if(prefs.sky!==x||!HTML.style.getPropertyValue("--sky")){HTML.style.setProperty("--sky",x+"px");prefs.sky=x;savePrefs()}
   }
   addEventListener("resize",function(){fitTop()});
