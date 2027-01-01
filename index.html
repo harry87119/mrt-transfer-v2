@@ -159,6 +159,10 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .gate{position:absolute;overflow:hidden;border-radius:10px;pointer-events:none;color:#131416;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-sizing:border-box}
 .gate i{position:absolute;top:0;bottom:0;width:50%;background:var(--c)}.gate i:first-child{left:0}.gate i+i{right:0}.gate span,.gate svg{position:relative}
 .trip .route-desc{padding:4px 10px 10px}
+/* 一條直線的路線圖：原本那句話留著撐高度、給語音報讀，圖蓋在上面 */
+.route-desc{position:relative}.route-desc:has(svg)>span,.route-desc:has(svg)>b{opacity:0;-webkit-user-select:none;user-select:none}
+.route-desc svg{position:absolute;inset:0;width:100%;height:100%;--nd:var(--surface)}html.m3 .route-desc svg{--nd:var(--bg)}
+.route-desc text{font:400 12px var(--font-body);fill:var(--muted);text-anchor:middle}.route-desc .nm{font-size:14px;font-weight:700;fill:var(--fg)}.route-desc .no{font:600 1.25em var(--font-num);fill:var(--fg)}
 /* 時間差圖 */
 .gap{padding:4px 0 0}
 .gap svg{display:block;width:100%;height:auto}
@@ -2806,6 +2810,33 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(p.two){add(" 坐 "+p.h2+" 站到 ");place(p.x.name,p.x.lf,p.x.lt);dot(p.x.lt);add(towards(p.x.lt,p.x.idT,p.x.dId),1);add("，再坐 "+p.x.h3+" 站。")}
     else add("，再坐 "+p.h2+" 站。");
     if(p.saved>0)add("（預估比"+(p.vs===0?"直達":"少轉一次")+"的路線快約 "+p.saved+" 分）");
+    el.insertAdjacentHTML("beforeend",lineMap(p));
+  }
+  // 圈是轉乘站，出站走過去的是兩個圈；線上的小點是中間經過的站，下面是往哪裡、坐幾站
+  function lineMap(p){
+    var X=p.x,W=($("rSel").clientWidth||361)-32,y=25,r=5.5,N=function(v){return v.toFixed(1)},em=function(s){s=String(s);var c=s.replace(/[^\u2e80-\uffff→]/g,"").length;return c+(s.length-c)/4+s.replace(/\D/g,"").length/3};
+    var g=[[p.lo,towards(p.lo,p.oId,p.tIdLo),p.h1],[p.ld,towards(p.ld,p.tIdLd,p.dId),p.h2]],at=[[inN(p.tName,p.lo),outN(p.tName,p.ld)]];
+    if(p.two){g.push([X.lt,towards(X.lt,X.idT,X.dId),X.h3]);at.push([inN(X.name,X.lf),outN(X.name,X.lt)])}
+    at=at.map(function(a){return {t:a[0]===a[1]?a[0]:a.join("→"),w:a[0]===a[1]?0:18}});
+    var n=g.length,sv=p.saved>0?'預估快 <tspan class="no">'+p.saved+"</tspan> 分":"",end=sv?em("預估快  分"+p.saved)*12+6:0;
+    // 每一段至少放得下自己的字，剩下的平分；真的太長才把字縮小一點
+    var need=g.map(function(q,i){return Math.max(em(q[1]+" 站 "+q[2])*12+8,(i?em(at[i-1].t)*7-at[i-1].w/2:0)+(at[i]?em(at[i].t)*7-at[i].w/2:end)+8)});
+    var add=function(a,b){return a+b},T=W-2*r-3-at.map(function(a){return a.w}).reduce(add),lv=T/n,sum=need.reduce(add);
+    for(var k=0;k<n&&sum<T;k++){var big=need.filter(function(v){return v>lv});lv=(T-big.reduce(add,0))/(n-big.length)}
+    var fz=function(v){return sum>T?' style="font-size:'+N(v*T/sum)+'px"':""};
+    var x=r+1.5,ln="",nd="",tx="",dot=function(x,c){nd+='<circle cx="'+N(x)+'" cy="'+y+'" r="'+r+'" fill="var(--nd)" stroke="'+c+'" stroke-width="3"/>'};
+    dot(x,LINES[g[0][0]].color);
+    g.forEach(function(q,i){
+      var w=sum<T?Math.max(need[i],lv):need[i]*T/sum,c=LINES[q[0]].color,z=x+w,a=at[i];
+      ln+='<path d="M'+N(x)+" "+y+"H"+N(z)+'" stroke="'+c+'" stroke-width="5"/>';
+      for(var j=1;j<q[2];j++)nd+='<circle cx="'+N(x+w*j/q[2])+'" cy="'+y+'" r="'+Math.min(1.4,w/q[2]*.17).toFixed(2)+'" fill="var(--nd)"/>';
+      tx+='<text x="'+N(x+w/2)+'" y="45"'+fz(12)+">"+esc(q[1])+' <tspan class="no">'+q[2]+"</tspan> 站</text>";
+      if(!a){dot(z,c);return}
+      dot(z,"var(--fg)");x=z+a.w;tx+='<text class="nm" x="'+N(z+a.w/2)+'" y="13"'+fz(14)+">"+esc(a.t)+"</text>";
+      if(a.w){ln+='<path d="M'+N(z)+" "+y+"H"+N(x)+'" stroke="var(--muted)" stroke-width="2"/>';dot(x,"var(--fg)")}
+    });
+    if(sv)tx+='<text x="'+N(W)+'" y="13" style="text-anchor:end">'+sv+"</text>";
+    return '<svg viewBox="0 -2 '+W+' 51" aria-hidden="true">'+ln+nd+tx+"</svg>";
   }
 
   var rSeq=0,pendFirst=true;
