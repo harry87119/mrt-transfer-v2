@@ -2740,8 +2740,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(R.ready&&$("dest").value){var hp=planNow();var hl=hp?endAt(hp):null;HERO.show(hl);if(hl)try{localStorage.setItem("mrt-hero",hl)}catch(e){}}
     [["origin","O","originLines"],["dest","D","destLines"]].forEach(function(a){
       var n=$(a[0]).value,c=$(a[2]).querySelector('[aria-pressed="true"]'),q=planNow();
-      if(q){var ql=LINES[a[1]==="O"?q.pre?q.pre.from:q.lo:endAt(q)].name; // 實際會搭的線
-        if(c&&c.title!==ql&&!endLine(a[0],R.byName[n]))setPicker(a[0],a[1]==="O"?q.lo:lastLeg(q).line,n);
+      if(q){var qL=a[1]==="O"?q.pre?q.pre.from:q.lo:endAt(q),ql=LINES[qL].name; // 實際會搭的線；頭尾要走路時，是選的那站自己的線
+        if(c&&c.title!==ql&&!endLine(a[0],R.byName[n]))setPicker(a[0],qL,n);
         c={title:ql}}
       var ln=!c?"":a[1]==="O"?(q?q.pre?q.pre.from:q.lo:prefs.originLine):(q?endAt(q):prefs.destLine);
       FX.sign($("end"+a[1]+"Sign"),n||"選車站",c?c.title:"",LINES[ln]?LINES[ln].color:"",between(ln,n),a[1]==="O"?1:-1);
