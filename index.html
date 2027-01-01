@@ -1940,20 +1940,24 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // 走的路線要快 5 分鐘以上才用，不然照選的搭台鐵、高鐵
   var WALK_KEEP=300;
   // 起點的線是固定的：要搭同一站別條捷運線時，一樣從起點那條線開始，先轉乘過去（pre，link 是兩條線）。
-  // 在起點轉乘跟路上轉乘算法一樣：走路時間加 1 分，比留在原本那條線快才用
+  // 在起點轉乘跟路上轉乘算法一樣：走路時間加 1 分，比留在原本那條線快才用。
+  // 終點的線也是固定的：搭到同一站別條捷運線時，到站後再轉乘到選的那條線（post，link 是兩條線）
   function plan(oN,dN){
     var o=R.byName[oN],d=R.byName[dN];if(!o||!d||oN===dN)return null;
     var po=endLine("origin",o),pd=endLine("dest",d),best=null,bc=Infinity,hit=false;
     function subs(L,e,st){
       var ls=Object.keys(e.ids).filter(function(k){return k!==L&&isRail(k)===isRail(L)});
       return isRail(L)||st&&L&&ls.length?[L,null].concat(ls):[L]}
-    subs(po,o,1).forEach(function(a){subs(pd,d).forEach(function(b){
+    subs(po,o,1).forEach(function(a){subs(pd,d,1).forEach(function(b){
       var v=planKeep(oN,dN,a,b);if(!v)return;
       var c=v.cost,l=lastLeg(v);
       if(po&&v.lo!==po){v.pre=walkTo(oN,po,o.ids[po],v.lo,v.oId);c+=v.pre.base;if(isRail(po))c+=WALK_KEEP;else{c+=XFER_BIAS;v.pre.link=[po,v.lo]}}
-      if(b!==pd){v.post=walkTo(dN,l.line,l.to,pd,d.ids[pd]);c+=v.post.base+WALK_KEEP}
-      else if(a===po)hit=!isRail(po)&&l.line===pd;
-      else if(hit&&l.line!==pd)c+=LINE_KEEP; // 原本到得了終點選的那條線，就不為了省一點時間改到別條
+      if(a===po&&b===pd)hit=!isRail(po)&&l.line===pd;
+      if(pd&&l.line!==pd){
+        if(hit&&!isRail(pd))c+=LINE_KEEP; // 原本到得了終點選的那條線，就不為了省一點時間改到別條
+        v.post=walkTo(dN,l.line,l.to,pd,d.ids[pd]);c+=v.post.base;if(isRail(pd))c+=WALK_KEEP;else{c+=XFER_BIAS;v.post.link=[l.line,pd]}
+        if(!(v.direct?v.h1:v.two?v.x.h3:v.h2))c=1e9; // 最後一段是出站走路的，不再接著轉
+      }
       if(c<bc){bc=c;best=v}
     })});
     return best&&walkEnds(best);
@@ -1983,6 +1987,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function walkTo(name,Lf,idF,Lt,idT){return {name:name,from:Lf,to:Lt,base:xferBase(name,Lf,idF,Lt,idT),src:SRC_LABEL[xferSrc(name,Lf,idF,Lt,idT)]}}
   // 在起點那一站就先轉乘（從固定的那條線走到要搭的線）
   function inPre(p){return !!p&&!!p.pre&&!!p.pre.link&&!p.pre.at}
+  // 到終點那一站後再轉乘（從搭來的線走到選的那條線）
+  function inPost(p){return !!p&&!!p.post&&!!p.post.link&&!p.post.at}
   function sideSec(w){return w?Math.max(15,w.base+(PACE[st.pace]||0)):0}
   // 下車後走到台鐵、高鐵還要多久（毫秒）
   function postMs(p){return p&&p.post?(ALIGHT+sideSec(p.post))*1000:0}
@@ -2580,7 +2586,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var x=T.x,m=mins(doorOf(x)),l=T.rides[T.rides.length-1],ws=T.gaps.filter(function(g){return g.s!=null}),v="ok",why;
     ws.forEach(function(g){var k={ok:0,warn:1,bad:2};if(k[g.wi.v]>k[v])v=g.wi.v});
     var low=ws.slice().sort(function(a,b){return a.s-b.s})[0];
-    if(!T.gaps.length)why=inPre(T)?"轉乘後直達":T.pre||T.post?"搭車後走路就到":"直達，不用轉車";
+    if(!T.gaps.length)why=inPre(T)?"轉乘後直達":inPost(T)?"直達後轉乘":T.pre||T.post?"搭車後走路就到":"直達，不用轉車";
     else if(v==="bad")why=low.s<=5?"剛好趕上，下車要快走":"月台只剩 "+Math.round(low.s)+" 秒，下車要快走";
     else if(v==="warn")why="下車直接走過去，"+waitTxt(low);
     else why=ws.length?"轉乘"+ws.map(waitTxt).join("、再")+"，不用趕":"接得上，轉乘的車約每 "+hwText(T.gaps[0].hw)+" 分一班";
@@ -2691,7 +2697,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     at=at.map(function(n,k){return R.byName[n]&&R.byName[n].ride?inN(n,ls[k])+"→"+outN(n,ls[k+1]):n});
     setHtml($("nLeg"),ls.map(function(L,k){return (k?"<span>"+esc(at[k-1])+"轉</span>":"")+'<b><i style="background:'+LINES[L].color+'"></i>'+LINES[L].name+"</b>"}).join(""));
     if(p.pre||p.post){var pl=function(L){return '<b><i style="background:'+LINES[L].color+'"></i>'+LINES[L].name+"</b>"};
-      setHtml($("nLeg"),(p.pre?pl(p.pre.from)+"<span>"+esc(p.pre.name)+(inPre(p)?"轉":"走到")+"</span>":"")+$("nLeg").innerHTML+(p.post?"<span>"+esc(p.post.name)+"走到</span>"+pl(p.post.to):""))}
+      setHtml($("nLeg"),(p.pre?pl(p.pre.from)+"<span>"+esc(p.pre.name)+(inPre(p)?"轉":"走到")+"</span>":"")+$("nLeg").innerHTML+(p.post?"<span>"+esc(p.post.name)+(inPost(p)?"轉":"走到")+"</span>"+pl(p.post.to):""))}
     // 轉乘時間：顏色直接上在數字，看走到月台後離開車還剩多久
     function cell(g,rough){
       var a=g.until==null?0:Math.max(0,(g.until-g.from)/1000);
@@ -2708,7 +2714,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(lst)lastOne=T;
       var num=x.hwv?'<small>約 </small><b class="sm">'+esc(hwText(x.hwv))+"</b><small> 分一班</small>":s>0?"<b>"+mss(s)+"</b>":'<b class="now">'+(sn?startsFor(p.lo,p.oId,x.dest)?"要開了":"開門中":x.no||isRail(p.lo)?"要開了":"進站中")+"</b>";
       var n1=lst?'<small class="lst">'+(x.edge==="末班車"?"末班車":"最後一班")+"</small>":lt0!=null?lateTag(lt0):x.edge&&x.edge!=="末班車"?"<small>"+esc(x.edge)+"</small>":"",n2=lateTag(ltN),e1=ty1?exw(T.rides[0]):"",e2=ty2&&T.ok?exw(l):"";
-      h+='<button type="button" class="nx'+(T.ok?"":" no")+(n1||n2?" tg":"")+(fin[i]&&fin[i]===fin[i+1]?" td":"")+(i&&fin[i]&&fin[i]===fin[i-1]?" tu":"")+'" data-k="'+esc(x.key)+'" aria-expanded="'+(R.sel===x.key)+'"><span class="eta">'+ico(T.rides[0])+num+(e1||n1?'<span class="s2">'+e1+n1+"</span>":"")+'</span><span class="wt">'+(T.gaps.length?T.gaps.map(function(g){return cell(g,!!x.hwv)}).join(""):'<span class="x none">'+(p.pre||p.post?"走 "+Math.round(sideSec(p.pre||p.post)/60)+" 分":"免轉車")+"</span>")+'</span><span class="fin">'+(T.ok?(T.rides.length>1?ico(l):"")+(l.ae||T.post?"<small>約 </small>":"")+"<b>"+fin[i]+'</b><span class="vh">到</span>'+(e2||n2?'<span class="s2">'+e2+n2+"</span>":""):"")+"</span></button>";
+      h+='<button type="button" class="nx'+(T.ok?"":" no")+(n1||n2?" tg":"")+(fin[i]&&fin[i]===fin[i+1]?" td":"")+(i&&fin[i]&&fin[i]===fin[i-1]?" tu":"")+'" data-k="'+esc(x.key)+'" aria-expanded="'+(R.sel===x.key)+'"><span class="eta">'+ico(T.rides[0])+num+(e1||n1?'<span class="s2">'+e1+n1+"</span>":"")+'</span><span class="wt">'+(T.gaps.length?T.gaps.map(function(g){return cell(g,!!x.hwv)}).join(""):'<span class="x none">'+(p.pre||p.post?"走 "+Math.round((sideSec(p.pre)+sideSec(p.post))/60)+" 分":"免轉車")+"</span>")+'</span><span class="fin">'+(T.ok?(T.rides.length>1?ico(l):"")+(l.ae||T.post?"<small>約 </small>":"")+"<b>"+fin[i]+'</b><span class="vh">到</span>'+(e2||n2?'<span class="s2">'+e2+n2+"</span>":""):"")+"</span></button>";
     });
     var old=rows._h!==h?FX.snap(rows):null;if(old)box.appendChild(more); // 先移開，重畫才不會被清掉
     setHtml(rows,h);
@@ -2850,7 +2856,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     function add(s,b){var n=document.createElement(b?"b":"span");n.textContent=s;el.appendChild(n)}
     if(!p){add($("origin").value===$("dest").value?"起點和終點是同一站。":"找不到轉兩次以內的路線。");return}
     if(inPre(p)){dot(p.pre.from);add(p.pre.name,1);add(" 轉 ")}
-    if(p.direct){add("直達：");var d0=document.createElement("span");d0.className="ldot";d0.style.background=LINES[p.lo].color;el.appendChild(d0);add(towards(p.lo,p.oId,p.dId),1);add("，約 "+p.h1+" 站。");return}
+    if(p.direct){add("直達：");var d0=document.createElement("span");d0.className="ldot";d0.style.background=LINES[p.lo].color;el.appendChild(d0);add(towards(p.lo,p.oId,p.dId),1);add("，約 "+p.h1+" 站"+(inPost(p)?"到 ":"。"));if(inPost(p)){add(p.post.name,1);add(" 轉 ");dot(p.post.to);add(LINES[p.post.to].name,1);add("。")}return}
     function dot(L){var d=document.createElement("span");d.className="ldot";d.style.background=LINES[L].color;el.appendChild(d)}
     function place(n,Lf,Lt){var a=inN(n,Lf),b=outN(n,Lt);add(a,1);if(a!==b){add("，出站走到 ");add(b,1)}add(" 轉 ")}
     dot(p.lo);add(towards(p.lo,p.oId,p.tIdLo),1);add(" 坐 "+p.h1+" 站到 ");place(p.tName,p.lo,p.ld);dot(p.ld);add(towards(p.ld,p.tIdLd,p.dId),1);
@@ -3446,10 +3452,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function m3Walk(p){return !p?null:p.pre&&p.pre.link&&p.pre.from===p.pre.link[0]?p.pre:p.direct&&p.post&&p.post.link?p.post:null}
   // 這一趟要轉乘的站，照順序。每一站都寫成只轉一次的路線，後面的數字是搭第幾段車來的
   function m3Stops(p){
-    var a=[[p,0]],x=p&&p.x;if(!p||p.direct)return a;
+    var a=[[p,0]],x=p&&p.x;if(p&&p.direct&&m3Walk(p)===p.pre&&p.post&&p.post.link)a.push([Object.assign({},p,{pre:null}),0]);if(!p||p.direct)return a;
     if(m3Walk(p))a.push([Object.assign({},p,{pre:null}),0]);
     if(p.two)a.push([{lo:p.ld,oId:p.tIdLd,tName:x.name,tIdLo:x.idF,ld:x.lt,tIdLd:x.idT,dId:x.dId},1]);
-    if(p.post&&p.post.link)a.push([{direct:true,lo:p.ld,oId:p.tIdLd,dId:p.dId,post:p.post},1]);
+    if(p.post&&p.post.link)a.push(p.two?[{direct:true,lo:x.lt,oId:x.idT,dId:x.dId,post:p.post},2]:[{direct:true,lo:p.ld,oId:p.tIdLd,dId:p.dId,post:p.post},1]);
     return a;
   }
   function m3At(p){var w=m3Walk(p);return w?w.at?"北門":w.name:!p||p.direct?$("origin").value:inN(p.tName,p.lo)===p.tName?p.tName:inN(p.tName,p.ld==="A"||p.lo==="A"?"G":p.lo)}
@@ -3549,6 +3555,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
         return {L:L,a:at(L,q[1]),b:at(L,q[2]),s:rail?[q[1],q[2]]:passed(L,q[1],q[2]),h:rail?0:hops(L,q[1],q[2]),to:rail?"":towards(L,q[1],q[2])+(ex?" 普通車":"")};
       });
     if(!p){if(g[0].a===g[1].a)g.pop()}else if(inPre(p))g.unshift({L:p.pre.from,a:p.pre.name,b:p.pre.name,s:[R.byName[p.pre.name].ids[p.pre.from]],h:0,to:""}); // 在起點先轉乘：前面那條線沒有搭，只放代碼
+    if(inPost(p))g.push({L:p.post.to,a:p.post.name,b:p.post.name,s:[R.byName[p.post.name].ids[p.post.to]],h:0,to:""}); // 到站後再轉乘也一樣
     // 一站一格排成一排；轉乘站兩條線的代碼各佔一格，同一個代碼（北投、七張）只放一個
     var st=[],two=g.length>1,col=function(L){return LRT[L]||LINES[L].color};
     g.forEach(function(q,i){q.s.forEach(function(id,j){
