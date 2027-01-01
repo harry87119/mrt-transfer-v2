@@ -2928,8 +2928,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // soft：換站時用。同一條線 25 秒內讀過就直接用，不再讀一次
   var readAt={};
   async function refreshRouteLive(soft){
-    var p=R.plan;
-    if(!R.ready||!p||document.hidden||now()<coolUntil){render();return false}
+    var p=R.plan,key=R.planK;
+    if(!R.ready||!p||document.hidden||now()<coolUntil){if(p&&!document.hidden)R.liveK=key;render();return false}
     lastLive=now();
     var ok=false;
     try{
@@ -2966,7 +2966,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     }catch(e){
       setStatus("err",(e&&e.message&&/[一-鿿]/.test(e.message)?e.message:"進站訊號讀取失敗。")+" 倒數改用時刻表。");
     }
-    render();return ok;
+    R.liveK=key;render();return ok; // 進站訊號有答案了（讀到或讀不到），少於三班就是真的
   }
 
   function refreshView(){refreshRoute()}
@@ -3588,7 +3588,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var b=e.target.closest("button"),i=b?Array.prototype.indexOf.call(this.children,b):-1;if(i<0||i===m3I)return;
     m3I=i;m3Top();fitTop();
   });
-  var ruler=function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);return d},svh=ruler("svh"),lvh=ruler("lvh"),MH=180,fitK="",fitX=null,tallT=0; // MH：立體圖最少要多高
+  var ruler=function(id){var d=document.createElement("div");d.id=id;document.body.appendChild(d);return d},svh=ruler("svh"),lvh=ruler("lvh"),MH=180,fitK="",fitX=null,tallT=0,topK=""; // MH：立體圖最少要多高
   function picking(){return !$("pickO").hidden||!$("pickD").hidden} // 選站的選單開著，或正在收起來
   // 真的看得到多高：從主畫面打開沒有工具列，有的手機會少算底部的安全區
   function viewH(){
@@ -3614,7 +3614,9 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       var al=$("alertBox"),ty=function(L,a,b){return L==="A"&&stopsAt({ty:"02"},a)&&stopsAt({ty:"02"},b)},g=p&&lastLeg(p),std=low(al.hidden?$("rSel"):al)-28-3*(p&&(ty(p.lo,p.oId,p.direct?p.dId:p.tIdLo)||ty(g.line,g.from,g.to))?74:58.17),best=1e9,add=0,q=[$("verdict")].concat(l,l.length?[box]:[]),cr=$("carBox").hidden?[]:$("carBox").querySelectorAll(".cr");
       x=std; // 平常三班車的高度
       var fits=function(v){var d=Math.abs(v-std)-(Math.abs(v-old)<1?20:0);if(v>=110&&d<best){best=d;x=v}};
-      if((R.ready||R.err)&&(!p||p===R.plan)){ // 正在換路線的時候先留平常的高度
+      var wait=p&&p===R.plan&&R.ready&&(R.liveK!==R.planK||livePaused); // 文湖線這種要等進站訊號才知道有幾班：還沒有答案就不動
+      if(wait&&old&&topK===R.planK)return;
+      if((R.ready||R.err)&&(!p||p===R.plan)&&!wait){ // 正在換路線的時候先留平常的高度
         q.forEach(function(e){if(!e.hidden&&e.offsetHeight)fits(low(e))});
         Array.prototype.forEach.call(cr,function(c,i){fits(cr[i+1]?y(cr[i+1].firstElementChild.getBoundingClientRect().top):low($("carBox")))});
         ["labGo","status","tunePanel","keyPanel","personalPanel","xferCheck","howPanel"].forEach(function(i){ // 展開的面板照收起來的高度算，點開時上面才不會動
@@ -3628,7 +3630,9 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(fold&&el.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)el.animate([{height:h+"px"},{height:46+x+"px"}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"}); // 跟選單一起收
     }
     if(!$("m3Map").hidden){m3Fit();M3.size()}
-    if(!R.ready||p!==R.plan||tallT)return; // 下次打開的第一個畫面就照這個高度
+    if(!R.ready||p!==R.plan)return;
+    if(!wait)topK=R.planK; // 這條路線的高度量好了
+    if(tallT||wait)return; // 下次打開的第一個畫面就照這個高度
     var k=[R.planK===m3O&&m3S&&!m3L&&!m3I?m3O:"",$("m3Map").hidden?0:MH,x];
     if(k[0]&&String(k)!==String(prefs.m0)||prefs.mh!==x){if(k[0])prefs.m0=k;prefs.mh=x;savePrefs()}
   }
@@ -3706,7 +3710,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(now()-lastTouch>600e3){if(!livePaused){livePaused=true;setStatus("","已暫停自動更新進站訊號（節省 TDX 額度），點一下畫面或按重新整理就會繼續。")}return}
     if(now()>=liveDue()){lastLive=now();refreshLive()}
   },2000);
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){touched();render();lastLive=now();refreshLive()}});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){touched();R.liveK="";render();lastLive=now();refreshLive()}});
   // 特別營運通知（data/notice.json）：公告涵蓋的每一天，每次打開都跳，過了結束時間就不跳。
   // 手機把網頁留在背景時不會重新載入，所以離開超過十分鐘再回來也算打開。沒有公告、讀不到都不跳
   var spLeft=0;
