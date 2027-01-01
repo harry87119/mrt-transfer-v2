@@ -27,4 +27,6 @@ jobs:
           git add data
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -q -m "每日更新資料"
-          git push
+          # 抓資料的時候 main 可能有新的改動，接在它後面再存，撞到就再試
+          for i in 1 2 3 4 5; do git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

@@ -3,7 +3,7 @@
 
 Used to measure real run times between stations and how far TDX countdowns are off, per line and direction.
 One call a minute for the whole network. Writes data/live/<start>.json.gz:
-  {"t0": epoch s, "reads": [[seconds since t0, [[station, destination, minutes, src seconds since t0], ...]], ...]}
+  {"t0": epoch s, "calls": n, "bytes": n, "reads": [[seconds since t0, [[station, destination, minutes, src seconds since t0], ...]], ...]}
 Rows that did not change since the previous read are left out.
 Usage: record_live.py MINUTES [START_HH:MM Taiwan time]
 """
@@ -27,14 +27,16 @@ def main():
             print(f"等 {wait:.0f} 秒", flush=True)
             time.sleep(wait)
     head = {**UA, "Authorization": "Bearer " + tdx_token()}
-    t0, reads, seen, bad, calls = int(time.time()), [], {}, 0, 0
+    t0, reads, seen, bad, calls, size = int(time.time()), [], {}, 0, 0, 0
     end = t0 + minutes * 60
     while time.time() < end and bad < 3:
         began = time.time()
         try:
             calls += 1
             with urllib.request.urlopen(urllib.request.Request(URL, headers=head), timeout=30) as r:
-                rows = json.loads(r.read())
+                body = r.read()
+            size += len(body)
+            rows = json.loads(body)
             bad, new = 0, []
             for x in rows:
                 if x.get("EstimateTime") is None or not x.get("SrcUpdateTime"):
@@ -59,7 +61,7 @@ def main():
     os.makedirs(d, exist_ok=True)
     name = datetime.fromtimestamp(t0, TW).strftime("%Y%m%d-%H%M") + ".json.gz"
     with gzip.open(os.path.join(d, name), "wt", encoding="utf-8") as f:
-        json.dump({"t0": t0, "reads": reads}, f, separators=(",", ":"))
+        json.dump({"t0": t0, "calls": calls, "bytes": size, "reads": reads}, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":

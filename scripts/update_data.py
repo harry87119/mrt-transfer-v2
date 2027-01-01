@@ -7,10 +7,13 @@ Writes into data/:
   tdx/*.json, tt/*.json, fl/*.json   TDX static data, only when TDX_CLIENT_ID / TDX_CLIENT_SECRET are set
   notice.json    special operation (all-night trains, extended hours, suspensions) picked from the operators' news (TDX, same secrets)
   rail.json      TRA and THSR trains that call at two or more of the transfer stations (TDX, same secrets)
+  usage.json     this month's TDX calls and bytes used by GitHub Actions (the page shows them next to the phone's own)
   meta.json      when each part was refreshed
+TDX gives 3 points a month (1,500 calls = 1 point, and 150 MB = 1 point), so the metro files are refreshed once a week
+and each TRA/THSR date is fetched once.
 Each part is independent: a failure keeps the previous file.
 """
-import csv, http.cookiejar, io, json, os, re, sys, time, urllib.parse, urllib.request
+import csv, glob, gzip, http.cookiejar, io, json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 TW = timezone(timedelta(hours=8))
@@ -18,12 +21,19 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "data")
 UA = {"User-Agent": "Mozilla/5.0 (compatible; daily-timetable-refresh)"}
 
 
+USED = {"calls": 0, "bytes": 0}  # TDX calls of this run
+
+
 def get(url, headers=None, data=None, tries=4, opener=None):
     for k in range(tries):
+        tdx = "/api/basic/" in url
+        USED["calls"] += tdx
         try:
             req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
             with (opener.open(req, timeout=60) if opener else urllib.request.urlopen(req, timeout=60)) as r:
-                return r.read()
+                body = r.read()
+                USED["bytes"] += len(body) * tdx
+                return body
         except Exception as e:  # noqa: BLE001
             code = getattr(e, "code", None)
             print(f"  retry {k + 1} {url[:120]}: {e}", file=sys.stderr)
@@ -153,13 +163,28 @@ def tdx_api():
     tok = tdx_token()
 
     def api(path):
-        time.sleep(3)
-        return json.loads(get(TDX + "/api/basic" + path + ("&" if "?" in path else "?") + "$format=JSON",
+        time.sleep(13)  # free members get 5 calls a minute
+        began = USED["bytes"]
+        out = json.loads(get(TDX + "/api/basic" + path + ("&" if "?" in path else "?") + "$format=JSON",
                               {"Authorization": "Bearer " + tok, "Accept": "application/json"}, tries=5))
+        print(f"  {path}: {(USED['bytes'] - began) / 1e6:.2f} MB")
+        return out
     return api
 
 
-def update_tdx():
+TDX_EVERY = 7  # days between full refreshes of the metro files
+
+
+def tdx_due(meta):
+    """"all", a list of files that failed last time, or nothing."""
+    last = meta.get("tdx")
+    if not last or (datetime.now(TW).date() - datetime.fromisoformat(last).date()).days >= TDX_EVERY:
+        return "all"
+    return meta.get("tdx_failed")
+
+
+def update_tdx(want="all"):
+    """Returns the files TDX kept refusing; they are tried again the next day."""
     api = tdx_api()
 
     def save_timetable(op, rows):
@@ -181,6 +206,8 @@ def update_tdx():
         jobs.append((f"FirstLast/{op}", f"/v2/Rail/Metro/FirstLastTimetable/{op}", lambda d, o=op: write(f"fl/{o}.json", d)))
         jobs.append((f"StationTimeTable/{op}", f"/v2/Rail/Metro/StationTimeTable/{op}", lambda d, o=op: save_timetable(o, d)))
 
+    if want != "all":
+        jobs = [j for j in jobs if j[0] in want]
     # one pass, then a second pass for whatever TDX refused; a failed file keeps the previous day's copy
     for attempt in range(2):
         failed = []
@@ -198,6 +225,8 @@ def update_tdx():
             time.sleep(90)
     else:
         print("tdx still failed: " + ", ".join(j[0] for j in jobs), file=sys.stderr)
+        return [j[0] for j in jobs]
+    return []
 
 
 # ---------- TRA and THSR ----------
@@ -231,12 +260,15 @@ def update_rail():
     today = datetime.now(TW).date()
     keep_from = (today - timedelta(days=1)).isoformat()
     days = {ds: day for ds, day in old.items() if ds >= keep_from}
-    fresh, night = 0, {}
+    fresh, asked, night = 0, 0, {}
     for i in range(RAIL_DAYS):
         ds = (today + timedelta(days=i)).isoformat()
         day = days.setdefault(ds, {})
         for key, path, least in (("TRA", "/v3/Rail/TRA/DailyTrainTimetable/TrainDate/", 100),
                                  ("THSR", "/v2/Rail/THSR/DailyTimetable/TrainDate/", 50)):
+            if key in day:
+                continue
+            asked += 1
             try:
                 d = api(path + ds)
                 trains, early = rail_trains(d["TrainTimetables"], "TrainInfo") if key == "TRA" else rail_trains(d, "DailyTrainInfo")
@@ -247,7 +279,7 @@ def update_rail():
                     fresh += 1
             except Exception as e:  # noqa: BLE001
                 print(f"rail {key} {ds}: {e}", file=sys.stderr)
-    if not fresh:
+    if asked and not fresh:
         raise RuntimeError("rail: nothing refreshed")
     for (ds, key), early in night.items():
         before = days.get((datetime.fromisoformat(ds) - timedelta(days=1)).date().isoformat(), {}).get(key)
@@ -272,6 +304,26 @@ def update_news():
     write("notice.json", out)
 
 
+def save_usage(news_runs):
+    """Add this run to the month's total. The news-only runs do not write anything (that would be a commit every few hours),
+    so the daily run counts their share: news_runs = (calls, bytes) of one news check, times the other four a day."""
+    month = datetime.now(TW).strftime("%Y-%m")
+    use = read("usage.json", {})
+    if use.get("m") != month:
+        use = {"m": month, "calls": 0, "bytes": 0}
+    use["calls"] += USED["calls"] + 4 * news_runs[0]
+    use["bytes"] += USED["bytes"] + 4 * news_runs[1]
+    live = [0, 0]  # recordings (record_live.py) keep their own count
+    for path in glob.glob(os.path.join(OUT, "live", month.replace("-", "") + "*.json.gz")):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            d = json.load(f)
+        live[0] += d.get("calls", len(d["reads"]))
+        live[1] += d.get("bytes", 0)
+    use["live"] = {"calls": live[0], "bytes": live[1]}
+    write("usage.json", use)
+    print(f"TDX this run: {USED['calls']} calls, {USED['bytes'] / 1e6:.2f} MB; month: {use}")
+
+
 def main():
     meta = read("meta.json", {})
     now = datetime.now(TW).isoformat(timespec="seconds")
@@ -281,16 +333,36 @@ def main():
     else:
         print("TDX secrets not set; skipping TDX part")
     only = os.environ.get("ONLY")
+    news = (0, 0)
     for key, fn in jobs:
         if only and key != only:
             continue
+        before = dict(USED)
         try:
-            fn()
+            if key == "tdx":
+                want = "all" if only else tdx_due(meta)
+                if not want:
+                    print("tdx: refreshed less than a week ago, skipped")
+                    continue
+                failed = fn(want)
+                meta.pop("tdx_failed", None)
+                if failed:
+                    meta["tdx_failed"] = failed
+                if want != "all":
+                    continue
+            else:
+                fn()
             if key != "news":  # runs several times a day; no time stamp, so nothing is committed when nothing changed
                 meta[key] = now
         except Exception as e:  # noqa: BLE001
             print(f"{key} FAILED: {e}", file=sys.stderr)
+        if key == "news" and not only:
+            news = (USED["calls"] - before["calls"], USED["bytes"] - before["bytes"])
     write("meta.json", meta)
+    if only != "news":
+        save_usage(news)
+    else:
+        print(f"TDX this run: {USED['calls']} calls, {USED['bytes'] / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":
