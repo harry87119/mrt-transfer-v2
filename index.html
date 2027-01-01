@@ -365,7 +365,6 @@ html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m
 #m3Ln{position:absolute;inset:46px 16px 0;display:flex;align-items:center}#m3Ln svg{display:block;width:100%;flex:none;overflow:visible}
 #m3Ln text{font:400 16px var(--font-body);fill:var(--muted);text-anchor:middle}#m3Ln .lt{font-weight:700;fill:var(--fg)}#m3Ln .no{font:600 1.25em var(--font-num);fill:var(--fg)}#m3Ln .cd{font:600 15px var(--font-num);fill:#131416}
 #m3Ln.st{inset:46px 0 0;display:block}#m3Ln .sc{height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#m3Ln .sc::-webkit-scrollbar{display:none}#m3Ln.st svg{width:auto}#m3Ln .sn{font-weight:700;fill:var(--fg)}#m3Ln .off{opacity:.34}#m3Ln .bg{font:600 12px var(--font-num);fill:#131416}
-#m3Ln p{position:absolute;left:16px;right:16px;bottom:5px;margin:0;text-align:center;font-size:16px;line-height:24px;color:var(--muted);pointer-events:none}#m3Ln p b{color:var(--fg)}#m3Ln p i{font:600 1.25em/1 var(--font-num);color:var(--fg)}
 #m3Ld i::before{content:"";position:absolute;inset:0;background:var(--a);clip-path:polygon(0 45%,79% 0,100% 26%,17% 84%)}
 @keyframes m3Ld{0%{opacity:0;transform:translateY(8px)}18%,66%{opacity:1;transform:none}86%,100%{opacity:0;transform:none}}#m3Ld.still i{animation:none}@media (prefers-reduced-motion:reduce){#m3Ld i{animation:none}}
 .m3l{position:absolute;left:0;right:0;top:0;height:46px;padding:0 50px 0 16px;display:flex;gap:11px;align-items:center;pointer-events:none}
@@ -3560,10 +3559,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     var w=W-20,P=k*30>w?36:Math.max(30,Math.min(n*44>w?44:64,w/k)),F=Math.min(18,P*.56),G=Math.min(22,P*.62),B=34,bw=Math.min(28,P-5),x0=Math.max(16+bw/2,(W-(n-1)*P)/2),X=function(i){return x0+P*i},SW=Math.max(W,X(n-1)+bw/2+16);
     // 站名一個字一格，數字轉直的，斜線只佔半格
     var run=function(t){return t.match(/[0-9A-Za-z]+|[^0-9A-Za-z]/g)||[]},len=function(t){return run(t).reduce(function(a,r){return a+(/[0-9A-Za-z]/.test(r)?r.length*.5+.16:r==="/"?.72:1.06)},0)},
-      x=s.map(function(q){return crossAt(L,q.id).filter(function(l){return l!==L})}),tall=function(f){return B+9+Math.max.apply(null,s.map(function(q,i){return len(q.name)*f+(x[i].length?5+x[i].length*(G+2):0)}))},bt=32;
-    while(F>11&&tall(F)>H-bt-4)F-=.5;
-    if(tall(F)>H-bt-4){bt=0;G=Math.min(G,16)}
-    var y=Math.max(2,Math.min(26,(H-bt-tall(F))/2))+B/2,o="",ln="",seg=function(a,b,off){if(b>a)ln+='<path d="M'+N(a)+" "+N(y)+"H"+N(b)+'" stroke="'+c+'" stroke-width="7"'+(off?' class="off"':"")+"/>"};
+      x=s.map(function(q){return crossAt(L,q.id).filter(function(l){return l!==L})}),tall=function(f){return B+9+Math.max.apply(null,s.map(function(q,i){return len(q.name)*f+(x[i].length?5+x[i].length*(G+2):0)}))};
+    while(F>11&&tall(F)>H-4)F-=.5;
+    if(tall(F)>H-4)G=Math.min(G,16);
+    var y=Math.max(2,Math.min(26,(H-tall(F))/2))+B/2,o="",ln="",seg=function(a,b,off){if(b>a)ln+='<path d="M'+N(a)+" "+N(y)+"H"+N(b)+'" stroke="'+c+'" stroke-width="7"'+(off?' class="off"':"")+"/>"};
     seg(cutL?X(0)-P*.45:X(0),X(i0),1);seg(X(i0),X(i1));seg(X(i1),cutR?X(n-1)+P*.45:X(n-1),1);
     s.forEach(function(q,i){
       var xx=X(i),on=i>=i0&&i<=i1,end=i===i1,t="",yy=y+B/2+9,r=/^([A-Z]+)(.*)$/.exec(q.id);
@@ -3587,7 +3586,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     });
     var ex=L==="A"&&[p.oId,p.dId].every(function(i){return stopsAt({ty:"02"},i)}),to=rail?"":towards(L,p.oId,p.dId)+(ex?" 普通車":""),h=rail?0:hops(L,p.oId,p.dId),el=$("m3Ln");
     el.classList.add("st");
-    setHtml(el,'<div class="sc"><svg viewBox="0 0 '+N(SW)+" "+N(H)+'" style="width:'+N(SW)+"px;height:"+N(H)+'px" aria-hidden="true">'+ln+o+"</svg></div>"+(bt?"<p><b>"+LINES[L].name+"</b>"+(to?" "+esc(to)+" <i>"+h+"</i> 站":"")+"</p>":""));
+    setHtml(el,'<div class="sc"><svg viewBox="0 0 '+N(SW)+" "+N(H)+'" style="width:'+N(SW)+"px;height:"+N(H)+'px" aria-hidden="true">'+ln+o+"</svg></div>");
     el.setAttribute("aria-label",s[i0].name+"到"+s[i1].name+"，"+LINES[L].name+(to?to+" "+h+" 站":""));
     var key=[p.oId,p.dId,W,N(P)].join("|"),sc=el.firstChild;if(key!==m3Sc&&sc.clientWidth){m3Sc=key;sc.scrollLeft=k*P<=W?(X(i0)+X(i1)-W)/2:X(i0)-bw/2-16}
   }
