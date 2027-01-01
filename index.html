@@ -1904,7 +1904,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
         var mine=sel.value;
         if(keep===ot){keep=R.byName[mine]&&R.byName[mine].ids[L]&&mine!==ot?mine:beside(L,ot)}
         R.sel=null;prefs[which+"Line"]=L;setPicker(which,L,keep);
-        FX.gate(box.querySelector('[aria-pressed="true"]'),sel,LINES[L].color,LINES[L].name);queueRoute();pickSoon(L===line||isRail(L)||keep===LINE_DEFAULT[L]?3000:0)};
+        FX.gate(box.querySelector('[aria-pressed="true"]'),sel,LINES[L].color,LINES[L].name);queueRoute();pickSoon(3000)};
       box.appendChild(b);
     });
     sel.textContent="";
