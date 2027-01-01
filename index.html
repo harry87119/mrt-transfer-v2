@@ -3457,7 +3457,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(!S.back)m3Back(S);
     var t=m3T&&m3T.filter(function(q){return q.x.key===R.sel})[0]||m3T&&m3T.filter(function(q){return q.ok})[0],ex=function(k){var r=t&&t.rides[k+j];return r?r.L==="A"&&r.ex==null&&!(stopsAt({ty:"02"},r.a)&&stopsAt({ty:"02"},r.b))?false:r.ex:null}; // 直達車不停的站就是搭普通車
     var La=w?wl[0]:p.lo,Lb=w?wl[1]:p.ld,any=function(L){var o={};routesOf(L).forEach(function(q){[q.st[0],q.st[q.st.length-1]].forEach(function(s){o[s.name.replace(/[/／]/g,"")]=1})});return o},
-      A=w&&!on0?any(La):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),B=!w?lineEnds(p.ld,p.tIdLd,p.two?p.x.idF:p.dId):on0?any(Lb):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),xa=w&&!on0?"":ex(0),xb=w?on0?"":ex(0):ex(1),only={"台鐵":"T","高鐵":"H","機捷":"A"},side={"板南南港":["BL","南港展覽館"],"文湖南港":["BR","南港展覽館"]};
+      A=w&&!on0?any(La):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),B=!w?lineEnds(p.ld,p.tIdLd,p.two?p.x.idF:p.dId):on0?any(Lb):lineEnds(p.lo,p.oId,p.direct?p.dId:p.tIdLo),xa=w&&!on0?"":ex(0),xb=w?on0?"":ex(0):ex(1),only={"台鐵":"T","高鐵":"H","機捷":"A"},side={"板南南港":["BL","南港展覽館"],"文湖南港":["BR","南港展覽館"],"三鶯頂埔":["LB","頂埔"]};
     function is(n,L,E,x){
       if(only[n])return L===only[n];
       if(n==="直達車"||n==="普通車")return L==="A"&&(x===""||x!=null&&(n==="直達車")===!!x);
