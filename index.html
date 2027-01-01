@@ -3513,10 +3513,10 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(p&&(w||!p.direct)){ids=Object.assign({},ids);(wl||[p.lo,p.ld]).forEach(function(L){ids[L]=1})}
     var ls=["R","BL","G","O","BR","Y","LB","T","H","A"].filter(function(L){return isRail(L)?RAIL[L].st.indexOf(n.replace("台北車站","台北"))>=0:ids[L]&&LINES[L]});
     // 轉兩次以上：每一站旁邊放在那裡轉的兩條線，照搭的順序。三站放不下一排，線放到站名下面
-    var bs=ns.length<2?[]:q.map(function(a){var g=m3Walk(a[0]);g=g?g.link:[a[0].lo,a[0].ld];return g[0]===g[1]?[g[0]]:g});k=[ns,m3I,bs.length?bs.join("/"):ls].join("|");
+    var bs=ns.length<2?[]:q.map(function(a){var g=m3Walk(a[0]);g=g?g.link:[a[0].lo,a[0].ld];return g[0]===g[1]?[g[0]]:g});var go1=!!p&&p.direct&&!w;k=go1?"→":[ns,m3I,bs.length?bs.join("/"):ls].join("|"); // go1：不用轉乘，左上角只放一支跟車廂下面一樣的箭頭
     if(k!==m3K){m3K=k;var hd=document.querySelector(".m3l").classList,sg=function(l){return l.map(function(L){var t=lineTx(L);return '<i class="lsg'+(isRail(L)?" sq":L.length>1?" w2":"")+'" role="img" aria-label="'+(LINES[L]||RAIL[L]).name+'" style="--c:'+(LINES[L]||RAIL[L]).color+'">'+t+"</i>"}).join("")};
-      hd.toggle("two",ns.length>1);hd.toggle("tri",ns.length>2);setHtml($("m3Lines"),bs.length?"":sg(ls));
-      setHtml($("m3Name"),ns.length<2?esc(n):ns.map(function(s,i){return '<button type="button">'+esc(s)+"<span>"+sg(bs[i])+"</span></button>"}).join(""));
+      hd.toggle("two",ns.length>1);hd.toggle("tri",ns.length>2);setHtml($("m3Lines"),bs.length||go1?"":sg(ls));
+      setHtml($("m3Name"),go1?'<svg viewBox="0 0 110 13" style="display:block;width:122px" aria-hidden="true"><path d="M1 6.5H107M101 1L108 6.5L101 12" fill="none" stroke="#83868c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>':ns.length<2?esc(n):ns.map(function(s,i){return '<button type="button">'+esc(s)+"<span>"+sg(bs[i])+"</span></button>"}).join(""));
       Array.prototype.forEach.call($("m3Name").children,function(b,i){b.setAttribute("aria-pressed",String(i===m3I))})}
     if(!p&&!R.ready)return; // 還不知道路線：照第一個畫面的樣子等
     var go=!!p&&(!!w||!p.direct),set=!!m3D&&!!window.M3,dead=!window.M3&&document.readyState==="complete",j=q[m3I][1],key=planKey($("origin").value,$("dest").value),old=!m3I&&prefs.m0&&prefs.m0[0]===key?prefs.m0[1]:180, // old：資料還沒到，先照上次的
