@@ -155,7 +155,8 @@ const who=(S,g)=>g.edge?g:S.trains.find(t=>t.to==g.to),say=g=>g.text||'往'+g.to
 /* camera.front：「往…」只長在最前面那節車（1 車）的前方，沿著軌道伸出去，鏡頭靠近那一端才淡進來。沒開就是舊的放法（月台旁邊） */
 const nose=(S,T,o)=>{const[A,B]=T.edge,l=hyp(A,B),e=[(B[0]-A[0])/l,(B[1]-A[1])/l],TL=(T.len||S.trainLen)/S.mPerPx,f=l/2+TL/2+(T.off||0),d=2+(S.real?S.real.carW/S.mPerPx:8)/2;return{e,p:k=>[A[0]+e[0]*(f+k)+T.out[0]*d,A[1]+e[1]*(f+k)+T.out[1]*d],cl:TL/(T.n||6)}};
 const front=(S,V,ride)=>[ride.from,ride.to].map(n=>S.trains.find(t=>t.to==n)).filter(Boolean).map((T,i)=>{const N=nose(S,T),a=V.o.at&&V.o.at[i]||{};return{to:T.to,text:T.nogo?T.text:'往'+(T.text||T.to),front:1,at:N.p((S.camera.fdx||{})[T.to]||0),end:a.e?1:0,dz:a.dz||0,dy:a.dy||0}}).concat(S.camera.signs.filter(g=>g.edge&&(g.to==ride.to||g.hot==ride.to)));
-const lit=(S,V,ride)=>S.camera&&S.camera.front&&ride&&!V.o.nohide?front(S,V,ride):(S.camera&&S.camera.signs||[]).filter(g=>V.o.nohide||!ride||g.to==ride.from||g.to==ride.to||g.hot==ride.to);
+const SIGNS=false; // 車頭前面的方向字：樣式還沒決定，先不顯示
+const lit=(S,V,ride)=>!SIGNS?[]:S.camera&&S.camera.front&&ride&&!V.o.nohide?front(S,V,ride):(S.camera&&S.camera.signs||[]).filter(g=>V.o.nohide||!ride||g.to==ride.from||g.to==ride.to||g.hot==ride.to);
 /* 每條「往…」站在哪：貼著自己那段月台的方向。V.o.at＝滑動範圍等分成幾格，每一格沿著月台挪多少（place 算的），中間連續變 */
 function spot(S,V,g,ride,off,sz){const t=who(S,g),zz=S.floors[t.floor]*V.gap+(g.dz||0),ex=t.edge[1][0]-t.edge[0][0],ey=t.edge[1][1]-t.edge[0][1],L=hyp(...t.edge),X=g.at[0]+ex/L*off,Y=g.at[1]+ey/L*off,q=V([X,Y,zz]),k=V([X+ex,Y+ey,zz]);if(g.front){const m=tilt9(q,k),j=g.end?-7:7;return[q[0]+j,q[1]+m*j+sz*.36+(g.dy||0),m,q[2]]}
   return[q[0],q[1]+(ride&&g.up&&g.to==ride.from?g.up:g.dy!=null?g.dy:g.far?-3.5:8*q[2]+sz*.88),tilt9(q,k),q[2]]}

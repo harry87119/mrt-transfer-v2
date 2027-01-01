@@ -366,8 +366,8 @@ html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m
 #m3Ln text{font:400 16px var(--font-body);fill:var(--muted);text-anchor:middle}#m3Ln .lt{font-weight:700;fill:var(--fg)}#m3Ln .no{font:600 1.25em var(--font-num);fill:var(--fg)}#m3Ln .cd{font:600 15px var(--font-num);fill:#131416}
 #m3Ld i::before{content:"";position:absolute;inset:0;background:var(--a);clip-path:polygon(0 45%,79% 0,100% 26%,17% 84%)}
 @keyframes m3Ld{0%{opacity:0;transform:translateY(8px)}18%,66%{opacity:1;transform:none}86%,100%{opacity:0;transform:none}}#m3Ld.still i{animation:none}@media (prefers-reduced-motion:reduce){#m3Ld i{animation:none}}
-.m3l{position:absolute;left:0;right:0;top:0;height:46px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;align-items:center;pointer-events:none}
-.m3l b{text-align:right;font-size:19px;line-height:28px;white-space:nowrap}.m3l span{display:flex;gap:4px}
+.m3l{position:absolute;left:0;right:0;top:0;height:46px;padding:0 50px 0 16px;display:flex;gap:11px;align-items:center;pointer-events:none}
+.m3l b{font-size:19px;line-height:28px;white-space:nowrap}.m3l span{display:flex;gap:4px}
 .m3l.two{display:flex;gap:2px;padding:0 50px 0 9px}.m3l.two b{display:contents;font-size:min(18px,4.6vw)}
 .lsg{flex:none;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2.6px solid var(--c);background:#fff;color:#131416;font-size:14.5px;display:flex;align-items:center;justify-content:center}.lgf{display:block;flex:none;fill:currentColor}.lsg.w2{font-size:12.5px}.lsg.sq{border-radius:5px;font-size:10.5px}
 .m3l button{position:absolute;right:6px;top:1px;width:44px;height:44px;padding:10px;border:0;background:none;pointer-events:auto;cursor:pointer}.m3l button svg{display:block;width:24px;height:24px;fill:var(--fg)}html:not(.lite) .m3l .mo,html.lite .m3l .su{display:none}
@@ -996,7 +996,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
       if(el._fx){el._fx.onfinish=null;el._fx.cancel();el._fx=null;el.style.overflow=""}
       if(show)el.hidden=false;
       if(calm||!el.animate){if(show)an(el);else el.hidden=true;if(done)done();return}
-      var cs=getComputedStyle(el),H={height:el.offsetHeight+"px",paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:1},Z={height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0};
+      var cs=getComputedStyle(el),H={height:el.offsetHeight+"px",minHeight:"0px",marginTop:cs.marginTop,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:1},Z={height:"0px",minHeight:"0px",marginTop:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0}; // 外距和最小高度也要一起收，不然最後會跳一下
       el.style.overflow="hidden";
       el._fx=el.animate(show?[Z,H]:[H,Z],{duration:show?340:230,easing:OUT});
       el._fx.onfinish=function(){el._fx=null;el.style.overflow="";if(!show)el.hidden=true;if(done)done()};
