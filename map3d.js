@@ -524,15 +524,15 @@ function draw(sharp){if(!o||!W)return;shown=u;floors();turned&&turned(o.orb?u:0)
   const w=R.W/n|0,h=R.H/n|0;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;img=null}img=img||cx.createImageData(w,h);if(n>1)img.data.set(T.shrink(R,n).data);else new Uint32Array(img.data.buffer).set(R.C);cx.putImageData(img,0,0)}
 
 /* 手指在動或還在滑行時才每一格跑，停下來就完全不畫 */
-const ask=()=>{moved=performance.now();if(!raf)raf=requestAnimationFrame(step)};
+const ask=()=>{moved=performance.now();if(drag&&drag.go||vel||home)box.classList.add('mv');if(!raf)raf=requestAnimationFrame(step)};
 function step(t){raf=0;const now=performance.now(),g=o.gain||1;if(!drag&&vel){const dt=Math.min(40,t-last);if(dt>0){last=t;u+=vel*dt;vel*=Math.exp(-dt*g/220);if(clamp()||Math.abs(vel)<.008)vel=0}moved=now}
   if(home){const p=Math.min(1,(now-home.t)/home.d),e=p*p*(3-2*p);u=home.a+(home.b-home.a)*e;if(p==1){u=0;home=null}moved=now}
-  if(u!=shown)draw(false);if(now-moved<120)raf=requestAnimationFrame(step);else if(!G||slow)draw(true)}
+  if(u!=shown)draw(false);if(now-moved<120)raf=requestAnimationFrame(step);else{if(!drag)box.classList.remove('mv');if(!G||slow)draw(true)}}
 box.addEventListener('pointerdown',e=>{if(!o||!e.isPrimary||e.button)return;vel=0;home=null;drag={id:e.pointerId,x:e.clientX,u,go:false,log:[[e.timeStamp,e.clientX]]}});
 box.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x;
   if(!drag.go){if(Math.abs(dx)<4)return;drag.go=true;drag.x=e.clientX;try{box.setPointerCapture(e.pointerId)}catch(_){}return}
   u=drag.u-dx/k*(o.orb?o.orb.r:(o.gain||1)/o.s);if(clamp()){drag.u=u;drag.x=e.clientX}drag.log.push([e.timeStamp,e.clientX]);if(drag.log.length>12)drag.log.shift();ask()});
-const end=e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.go)return;const now=e.timeStamp,a=d.log.find(q=>now-q[0]<90),b=d.log[d.log.length-1];
+const end=e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.go)return ask();const now=e.timeStamp,a=d.log.find(q=>now-q[0]<90),b=d.log[d.log.length-1];
   if(e.type=='pointerup'&&a&&b[0]>a[0]&&!calm.matches){vel=-(b[1]-a[1])/(b[0]-a[0])/k*(o.orb?o.orb.r:(o.gain||1)/o.s);last=performance.now();if(Math.abs(vel)<.02)vel=0}ask()};
 box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
 box.addEventListener('keydown',e=>{const d={ArrowLeft:-15,ArrowRight:15}[e.key];if(d&&o){e.preventDefault();vel=0;u+=d;clamp();ask()}});
@@ -542,7 +542,7 @@ return{
   onTurn(f){turned=f},
 
   back(){if(!o||!o.orb)return;vel=0;const a=((u+180)%360+360)%360-180;if(calm.matches){u=0;draw(true);return}home={a,b:0,t:performance.now(),d:250+Math.abs(a)*3};ask()},
-  show(st,n,gly,cars){const q=st.name+n+(cars||'');if(q==key)return true;   // 同一張就不重畫
+  show(st,n,gly,cars){const q=st.name+n+(cars||'');if(q==key)return true;box.classList.remove('mv');box.dataset.by=ARC.has(st.name)?'slide':'turn';   // 同一張就不重畫
     try{key=q;ST=st;GLY=gly;S=T.scene(st,n);RIDE=cars?{...st.views[n].ride,cars}:st.views[n].ride;FIT=st.views[n].fit;const cols=T.colRows(S),rows=T.rows(S);
       TINT=[bk,sd].map(e=>{e.innerHTML='<i></i>'.repeat(S.sides?cols.length:rows.length);return e.children});
       fl.innerHTML=cols.map(({n,w,thin},i)=>{if(!w&&!thin&&(i=/^([A-Z]\d+)([^ -~]+)$/.exec(n)))[,n,w]=i;return thin?`<b class="t">${n}</b>`:w?`<b class="n"><small>${w}</small>${n}</b>`:`<b${/[^ -~]/.test(n)?` class="k${n.length>2?' s':''}"`:''}>${n}</b>`}).join('');LAB=[...fl.children];

@@ -19,7 +19,7 @@
 | 轉乘最近的車廂 | 依[臺北捷運](https://www.metro.taipei/)與[桃園捷運](https://www.tymetro.com.tw/)官網的車站圖人工判讀推算 | 只取車廂位置，不保存圖片 | 畫出要搭第幾節，不是官方公告的數字 |
 | 其餘轉乘步行時間、下車與停站秒數 | 作者預估 | — | 畫面一律標示「預估」 |
 | 字型：思源宋體 Noto Serif TC（只保留本站用到的字） | [Google／Adobe Noto CJK](https://github.com/notofonts/noto-cjk) | [SIL Open Font License 1.1](fonts/OFL.txt) | 網頁內文字型，放在 `fonts/`，不向外部字型服務載入 |
-| 字型：Barlow Condensed（數字與路線代號） | [The Barlow Project](https://github.com/jpt/barlow) | [SIL Open Font License 1.1](fonts/OFL-Barlow.txt) | 網頁內文字型，放在 `fonts/` |
+| 字型：Barlow Condensed（數字與路線代號） | [The Barlow Project](https://github.com/jpt/barlow) | [SIL Open Font License 1.1](fonts/OFL-Barlow.txt) | 網頁內文字型，放在 `fonts/`；冒號往上移過，跟數字上下置中 |
 
 頁首插圖是自行繪製：依目的站所在的路線換列車和沿線地標（外觀參考維基共享資源的實景照片），不是捷運公司的票卡圖案，也不含任何捷運公司或航空公司標誌。台灣時間 6:00 到 18:00 是白天的淺色畫面，其餘時間是晚上的深色畫面。
 
