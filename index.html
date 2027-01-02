@@ -1592,12 +1592,14 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
       LIVE_LEAD=24e3,  // 車頭進站比算出來的 0 早這麼多
       LEAD_OF={R:15e3,BR:0}, // 紅線是量過比較多班的；文湖線是從官方數字怎麼跳推出來的，沒有現場量過
       LIVE_IN=24e3,    // 車頭進站到停妥（月台實測；文湖線的車短，14 秒）
-      LIVE_PEAK={R:10e3}, // 尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
+      LIVE_PEAK={R:10e3}, // 轉乘站尖峰多停的時間：四班 62～93 秒，那天是連假前一天，所以只取最短的
+      STAY_CUT={R:9e3,O:9e3}, // 普通站實際比官方停站時間少幾秒：月台回報 29 班，中位少 9 秒；轉乘站 6 班跟官方差不多，不減。其他線還沒量過
       HOP_MORE={R:5,G:2,BL:4,BR:8},  // 每一站實際比官方行駛加停站多幾秒
       PEAK_HOP=3e3;    // 尖峰每過一站再多這麼多：2026-12-29 早上量到 2.5 秒、晚上 3.5 秒，離峰是 0
-  // 進站到關門：進站到停妥＋官方停站時間。紅線離峰五班 44～64 秒，這樣算是 52 秒
+  // 進站到關門：進站到停妥＋官方停站時間（普通站再減一點，尖峰也沒有停比較久）
   function stay0(line,id,toward){
-    return Math.max(35e3,inMs(line)+stopAt(line,id,toward)*1e3)+(LIVE_PEAK[line]&&peakNow(line)?LIVE_PEAK[line]:0);
+    var x=(R.perLine&&R.perLine[line]||[]).filter(function(q){return q.id===id})[0],e=x&&R.byName[x.name],hub=!e||Object.keys(e.ids).filter(function(k){return LINES[k]&&opOf(k)==="TRTC"}).length>1;
+    return Math.max(35e3,inMs(line)+stopAt(line,id,toward)*1e3-(hub?0:STAY_CUT[line]||0))+((hub||!STAY_CUT[line])&&LIVE_PEAK[line]&&peakNow(line)?LIVE_PEAK[line]:0);
   }
   function peakNow(line){var h=headwayAt(line,now());return !!h&&h.max<=6}
   function stayOf(line,id,toward){return Math.max(30e3,stay0(line,id,toward)+CAL.stay(line,peakNow(line))*1e3)}
@@ -1648,7 +1650,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
         return Math.max(-40,Math.min(70,a+pull(use(L).filter(function(x){return x.s===id&&x.z===z}).map(function(x){return x.r-a}),3)))*1e3;
       },
       // 停站比預設多幾秒，尖峰和離峰分開
-      stay:function(L,pk){var a=(lead0(L)+line(L))*1e3;return pull(D.tr.filter(function(x){return x.l===L&&!!x.pk===!!pk&&x.cl&&x.b&&(x.h||x.f)}).map(function(x){return [(x.cl-(x.h||x.f-a))/1e3,x.b]}).filter(function(x){return x[0]>15&&x[0]<240}).slice(-20).map(function(x){return x[0]-x[1]}),2)}
+      stay:function(L,pk){var a=(lead0(L)+line(L))*1e3;return pull(D.tr.filter(function(x){return x.l===L&&!!x.pk===!!pk&&x.cl&&x.b&&(x.h||x.f)}).map(function(x){return [(x.cl-(x.h||x.f-a))/1e3,x.z?stay0(L,x.s,x.z)/1e3:x.b]}).filter(function(x){return x[0]>15&&x[0]<240}).slice(-20).map(function(x){return x[0]-x[1]}),2)}
     };
   })();
   // 校準結束]
@@ -3013,7 +3015,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
         box.appendChild(e);
       });
       var g=logs().filter(function(x){return x.tap.length}),t=g.reduce(function(s,x){return s+x.tap.length},0);
-      txt($("labC"),"原始紀錄 "+t+" 筆");$("labE").disabled=!t;
+      txt($("labC"),copied()||"原始紀錄 "+t+" 筆");$("labE").disabled=!t;
     }
     // 先看起點，起點不是北捷就看轉乘站，都不是就紅線的預設站。自己選過的留著，直到首頁換起點
     function first(){
@@ -3262,9 +3264,15 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
       var g=$("labG"),ok=!!(R.perLine&&R.perLine.R);$("labGo").hidden=!ok;if(!ok)return;
       var q=pick();g.textContent="";g.appendChild(dot(q.l));g.appendChild(document.createTextNode(stName(q.l,q.s)));
     }
+    // 上次按複製是幾天前（照哪一天算，只存在這支手機）
+    function copied(){
+      var c=lsGet("mrt-copy",[]),d=function(t){return Math.floor((t+8*3600e3)/86400e3)},n=c.length?d(now())-d(c[c.length-1]):-1;
+      return n<0?"":n?"上次複製是 "+n+" 天前":"上次複製是今天";
+    }
+    // 給前兩次複製以後的（同一筆會給兩次，漏貼一次也不會少）；12/24 那幾份整條線的原始資料不再給
     function copy(){
-      save();var t=JSON.stringify({v:4,logs:logs().filter(function(g){return g.tap.length}),cal:CAL.data.tr}),b=$("labE"),T=$("labT");T.value=t;T.hidden=false;
-      function ok(){b.textContent="已複製";setTimeout(function(){b.textContent="複製"},2500)}
+      save();var c=lsGet("mrt-copy",[]),f=c.length>1?c[c.length-2]:0,t=JSON.stringify({v:5,from:f,logs:logs().filter(function(g){return g.v===4&&g.tap.length&&g.t0+4*3600e3>f}),cal:CAL.data.tr.filter(function(x){return (x.u||0)>=f})}),b=$("labE"),T=$("labT");T.value=t;T.hidden=false;
+      function ok(){lsSet("mrt-copy",c.filter(function(x){return now()-x>3600e3}).concat(now()).slice(-2));count();b.textContent="已複製";setTimeout(function(){b.textContent="複製"},2500)}
       function sel(){T.focus();T.setSelectionRange(0,t.length);try{if(document.execCommand("copy"))ok()}catch(e){}}
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,sel);else sel();
     }
