@@ -340,7 +340,7 @@ html,.panel,.trip,.nexts,.cars,.nx,.end,.swap,select{transition:background-color
 .wt .x small{font-weight:400}.x.ok b{color:var(--x2)}.x.warn b{color:var(--x1)}.x.bad b{color:var(--x0)}
 .nclip{position:relative;overflow:hidden}.nclip .bye{position:absolute;left:0;right:0;z-index:1;pointer-events:none}
 .nclip.fade{--f:linear-gradient(#000 calc(100% - 57px),rgba(0,0,0,.84) calc(100% - 51px),rgba(0,0,0,.52) calc(100% - 41px),rgba(0,0,0,.28) calc(100% - 28.5px),rgba(0,0,0,.08) calc(100% - 16px),transparent calc(100% - 8px));-webkit-mask-image:var(--f);mask-image:var(--f)}
-.more{padding:14px 0 10px}.more .mto,.more .why{padding-left:16px;padding-right:16px}.more .mto,.more .why,.more .vnotes{font-size:12px;line-height:18px}.more .mto{margin:10px 0 6px}.more .vnotes{border:0;margin:0;padding:0}.more .mto:empty{display:none}
+.more{padding:14px 0 10px}.more .mto,.more .why{padding-left:16px;padding-right:16px}.more .mto,.more .why,.more .vnotes{font-size:11px;line-height:17px}.more .mto{margin:10px 0 6px}.more .vnotes{border:0;margin:0;padding:0}.more .mto:empty{display:none}
 .gap{padding:0}.gap text{font-weight:700}.gap .no{font-family:var(--font-num);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em}.gap .u{font-weight:400;fill:var(--muted)}.gap .mu{fill:var(--muted)}.gap .dt{fill:var(--dbg)}
 .gap .wk path{fill:none;stroke:var(--wm);stroke-linecap:round;stroke-linejoin:round}.gap .wk circle{fill:var(--wm)}
 .buf{display:block;padding:10px 16px 6px}.buf div{display:flex;align-items:baseline;justify-content:space-between;line-height:30px;font-size:14px;color:var(--fg)}.buf b{font-variant-numeric:tabular-nums}
@@ -2497,17 +2497,19 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     if(pv)h+=LINES[T.rides[n-1].L].name+"前一班 "+clock(pv.dep)+" 開，跑步可能趕上，"+(pv.ae||T.post?"約 ":"")+clock(pv.arr+T.more)+" 到。";
     txt($("mTo"),h);
     // 從左到右一條線：上面站號，下面時間，兩個轉乘站之間是走路（時間在人上面）
-    var nd=[],k=2*n,s=k>4,A=s?45:38,Z=s?360:356,w=s?81:126,y=48,f1=s?17.5:23,f2=s?16:22,f3=s?9.5:11,R0=(Z-A-w*(n-1))/n,o="",N=function(v){return v.toFixed(1)};
+    // gc：上面那一列「轉乘時間」冒號的位置，整條線以它左右對稱，轉一次的小人就在冒號正下方。最寬的字左右都對齊上面數字的外緣
+    var nd=[],s=n>2,W=$("nextBox").clientWidth||393,gc=(W/2-(isM3()?9.05:-.45))*393/W,w=s?86:126,y=48,f1=s?15:19,f2=s?13.5:18,f3=s?8.5:10,o="",fz=function(q){return q.q?f1*(s&&q.c.length>3?.72:.8):f1},N=function(v){return v.toFixed(1)};
     T.rides.forEach(function(r){var q=isRail(r.L);nd.push({L:r.L,q:q,c:q?r.from:r.a,t:r.dep,e:r.de},{L:r.L,q:q,c:q?r.to:r.b,t:r.arr,e:r.ae})});
+    var A=18+Math.max.apply(null,[nd[0],nd[2*n-1]].map(function(q,i){return Math.max(f2*.98,q.q?fz(q)*q.c.length/2:0,!i&&q.e?f2*1.018+3+f3:0)})),R0=(2*(gc-A)-w*(n-1))/n;
     nd.forEach(function(q,i){q.x=A+Math.ceil(i/2)*R0+Math.floor(i/2)*w});
     T.rides.forEach(function(r,i){o+='<path d="M'+N(nd[2*i].x)+" "+y+"H"+N(nd[2*i+1].x)+'" stroke="'+LINES[r.L].color+'" stroke-width="5"/>'});
     nd.forEach(function(q){
-      o+='<circle cx="'+N(q.x)+'" cy="'+y+'" r="6.5" class="dt" stroke="'+LINES[q.L].color+'" stroke-width="4"/><text x="'+N(q.x)+'" y="'+(y-18)+'" class="'+(q.q?"zh":"no")+'" text-anchor="middle" style="font-size:'+(q.q?f1*.8:f1)+'px">'+esc(q.c)+'</text><text x="'+N(q.x)+'" y="'+(y+36)+'" class="no" text-anchor="middle" style="font-size:'+f2+'px">'+clock(q.t)+"</text>";
-      if(q.e)o+='<text x="'+N(q.x-f2*1.018-3)+'" y="'+(y+36)+'" class="u" text-anchor="end" style="font-size:'+f3+'px">約</text>';
+      o+='<circle cx="'+N(q.x)+'" cy="'+y+'" r="6.5" class="dt" stroke="'+LINES[q.L].color+'" stroke-width="4"/><text x="'+N(q.x)+'" y="'+(y-17)+'" class="'+(q.q?"zh":"no")+'" text-anchor="middle" style="font-size:'+fz(q).toFixed(1)+'px">'+esc(q.c)+'</text><text x="'+N(q.x)+'" y="'+(y+34)+'" class="no" text-anchor="middle" style="font-size:'+f2+'px">'+clock(q.t)+"</text>";
+      if(q.e)o+='<text x="'+N(q.x-f2*1.018-3)+'" y="'+(y+34)+'" class="u" text-anchor="end" style="font-size:'+f3+'px">約</text>';
     });
     T.gaps.forEach(function(g,i){
       if(i>n-2)return;var a=nd[2*i+1],b=nd[2*i+2],x=(a.x+b.x)/2;
-      o+=walker(x,y+36,s?34:38)+'<text x="'+N(x)+'" y="'+(y-18)+'" class="u" text-anchor="middle" style="font-size:'+(f3+.5)+'px">'+(/預估/.test(g.src)?"約 ":"")+'<tspan class="no mu" style="font-size:'+f2+'px">'+(g.walk%60?fmt(g.walk):g.walk/60)+'</tspan><tspan dx="2">分</tspan></text>';
+      o+=walker(x,y+34,s?30:34)+'<text x="'+N(x)+'" y="'+(y-17)+'" class="u" text-anchor="middle" style="font-size:'+(f3+.5)+'px">'+(/預估/.test(g.src)?"約 ":"")+'<tspan class="no mu" style="font-size:'+f2+'px">'+(g.walk%60?fmt(g.walk):g.walk/60)+'</tspan><tspan dx="2">分</tspan></text>';
     });
     var al=T.rides.map(function(r,i){var g=T.gaps[i],w=g&&i<n-1;return clock(r.dep)+" "+r.from+"上車，"+clock(r.arr)+" 到"+r.to+(w?"，走 "+(g.walk%60?fmt(g.walk):g.walk/60+" 分")+(g.wi?"，月台"+g.wi.text:""):"")}).join("；")+(T.post?"，走 "+min(sideSec(T.post))+" 分到"+wp(T.post):"");
     setHtml($("vGap"),'<svg viewBox="0 0 393 92" role="img" aria-label="'+esc(al)+'">'+o+"</svg>");$("vGap").hidden=false;
