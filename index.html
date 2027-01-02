@@ -375,6 +375,8 @@ html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m
 .m3l.tri b{font-size:15px;line-height:18px}.m3l.tri b button{flex-direction:column;justify-content:center;gap:1px;min-width:44px;padding:0 6px}.m3l.tri b button::before{inset:1px 0}.m3l.tri b span{gap:3px}.m3l.tri .lsg{width:18px;height:18px;border-width:2px;font-size:11px}.m3l.tri .lsg.w2{font-size:9.5px}.m3l.tri .lsg.sq{border-radius:4px;font-size:8px}
 #m3Map{position:absolute;inset:0;overflow:hidden;transform-origin:0 0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;outline-offset:-3px;--band:rgba(242,242,240,.045)}html.lite #m3Map{--band:rgba(26,28,31,.045)}
 #m3Map>*{position:absolute;left:0;top:0}#m3Bk{right:0;bottom:0}#m3Map canvas{width:100%;height:100%;display:block}#m3Map.bz{opacity:0;pointer-events:none}#m3Map canvas[hidden]{display:none}#m3Sd{bottom:0;width:41.4px;overflow:hidden;background:var(--bg)}
+/* 可以拖曳的提示：轉一圈的站是環形，左右滑的站是左右箭頭。正在轉的時候先消失，停下來再出現 */
+#m3Tip{position:absolute;right:14px;bottom:12px;width:34px;height:24px;fill:none;stroke:var(--tc);stroke-width:2.6;stroke-linecap:round;--tc:color-mix(in srgb,var(--fg) 32%,var(--bg));filter:drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg));pointer-events:none}#m3Tip{transition:opacity .3s .1s}#m3Map.mv~#m3Tip{opacity:0;transition:opacity .15s}#m3Tip svg{display:block;width:100%;height:100%}#m3Tip[hidden],#m3Tip .lr,#m3Tip.sl .ro{display:none}#m3Tip.sl{bottom:0}#m3Tip.sl .lr{display:block}#m3Tip .f{fill:var(--tc);stroke:none}
 #m3Map i{position:absolute;left:0;top:0;width:100%;height:100px;transform-origin:0 0;background:var(--band)}
 #m3Fl b{position:absolute;left:16px;top:0;font:600 16.5px/16.5px var(--font-num);white-space:nowrap}#m3Fl .k{left:7px;font:700 14px/16.5px var(--font-body)}#m3Fl .s{left:3px;font-size:12px}#m3Fl .t{font-size:11px;line-height:12px;color:var(--muted);opacity:.85}#m3Fl .n{left:9px;font-size:15px}#m3Fl small{position:absolute;left:0;bottom:100%;white-space:nowrap;font:500 10px/14px var(--font-body);color:var(--muted)}
 html.m3 .trip{padding:0 16px;border-radius:0}html.m3 .picker{--chipbg:var(--tint)}html.m3 .trip .picker{margin:14px -16px 0;padding:14px 16px 16px;background:var(--tint)}
@@ -384,8 +386,15 @@ html.m3 .picker select{height:52px;border:3px solid var(--c,var(--bd));border-ra
 html.m3 .nexts{--c1:104px;--c3:104px;--nb:36px;padding:0;border-radius:0}html.m3 .nexts.hwo{--c1:122px;--c3:122px}html.m3 .nexts.two{--c1:80px;--c3:80px;--nb:31px}html.m3 .nexts.two.hwo{--c1:92px;--c3:92px;--nb:26px}
 html.m3 .cols{height:28px;padding:0 18px 4px;align-items:end;line-height:18px}html.m3 .nexts .cols i{margin-left:0}
 html.m3 .nclip{background:var(--tint)}html.m3 .nx{padding-left:18px;padding-right:18px;border:0;background:none;min-height:58.17px}html.m3 .nx.tg{min-height:74px}html.m3 .nexts.tyo .nx,html.m3 .nexts.tyd .nx{min-height:74px;padding-bottom:16px}
+/* 圓形按鈕：第一班右上角，三班都一樣點得開；設定區各項用同一個。點開的那一班和明細是同一塊底色，--op 是開了多少 */
+@property --op{syntax:"<number>";inherits:true;initial-value:0}
+html.m3 .ar,html.m3 details.panel>summary::after{width:20px;height:20px;border-radius:50%;background:linear-gradient(to top right,transparent 49%,var(--fg) 51%) 5px 7.5px/5px 6px no-repeat,linear-gradient(to top left,transparent 49%,var(--fg) 51%) 10px 7.5px/5px 6px no-repeat,var(--chip)}
+.ar{display:none}html.m3 .ar{display:block;position:absolute;right:13px;top:5px;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}html.m3 .ar.up{transform:rotate(180deg)}
+html.m3 .nclip{--op:0;transition:--op .3s cubic-bezier(.2,.8,.2,1)}html.m3 .nclip.on{--op:1}@media (prefers-reduced-motion:reduce){html.m3 .ar,html.m3 .nclip{transition:none}}
+html.m3 .nx,html.m3 .cols{padding-right:37px}html.m3 .nx[aria-expanded=true]{background:color-mix(in srgb,var(--surface-2) calc(var(--op)*100%),transparent);transition:none;clip-path:inset(0 8px round 12px 12px 0 0)}
+html.m3 .nclip:has([aria-expanded=true]) .nx::before,html.m3 .nclip:has([aria-expanded=true]) .nx::after{content:none}
 html.m3 .nx .tw{display:inline}html.m3 .nx .s2,html.m3 .nx .s2 small{font-size:13px;font-weight:700}html.m3 .nx .s2 .lst{background:none;color:var(--fg);padding:0;margin:0}
-html.m3 .more{background:var(--bg);--dbg:var(--bg);padding:11px 0 0;min-height:153px}html.m3 .more .gap{padding-bottom:5px}html.m3 .more .vnotes:not(:empty){padding-bottom:14px}
+html.m3 .more{background:var(--surface-2);--dbg:var(--surface-2);clip-path:inset(0 8px round 0 0 12px 12px);margin-top:-1px;padding:11px 0 0;min-height:153px}html.m3 .more .gap{padding-bottom:5px}html.m3 .more .vnotes:not(:empty){padding-bottom:14px}
 html.m3 .more .mto,html.m3 .more .why,html.m3 .key{padding-left:18px;padding-right:18px}html.m3 .key{padding-top:12px;padding-bottom:13px;border:0;line-height:18px}
 html.m3 .buf{border:0;padding:12px 18px 4px}html.m3 .buf div{font-size:16px;line-height:36px}html.m3 .buf b{font-size:24px}
 html.m3 .cars{padding:16px 16px 21px;border-radius:0}html.m3 .cr+.cr{border:0;margin-top:0;padding-top:17px}
@@ -395,7 +404,7 @@ html.m3 .labgo{border-radius:0;background:var(--tint);min-height:58px;padding:0 
 html.m3 .status{align-self:stretch;margin:0;border-radius:0;background:none;min-height:58px;padding:0 18px;font-size:14px;color:var(--muted);text-align:left;justify-content:flex-start}html.m3 .status .pip{width:9px;height:9px}html.m3 .status button{margin-left:auto;height:38px;padding:0 12px;border-radius:9px;background:none;box-shadow:inset 0 0 0 2.5px var(--fg);font-size:15px;font-weight:700}html.m3 .status button.busy{box-shadow:inset 0 0 0 2.5px var(--bd)}
 html.m3 .panel{border-radius:0;padding:0 18px;background:none}html.m3 #personalPanel,html.m3 #xferCheck{background:var(--tint)}html.m3 details.panel>:last-child{padding-bottom:20px}
 html.m3 details.panel>summary{margin:0 -18px;padding:0 18px;min-height:58px;border-radius:0;font-size:18px;font-weight:700;color:var(--fg)}html.m3 details.panel[open]>summary+*{margin-top:2px}
-html.m3 details.panel>summary::after,html.m3 .labgo::after{content:"";width:12px;height:12px;margin:0;border:0;background:var(--fg);clip-path:polygon(10% 25%,90% 25%,50% 83.3%);transform:none}html.m3 details.panel[open]>summary::after{transform:rotate(180deg)}html.m3 details.panel.closing>summary::after{transform:none}html.m3 .labgo::after{transform:rotate(-90deg)}
+html.m3 details.panel>summary::after{content:"";margin:0;border:0;transform:none}html.m3 .labgo::after{content:"";width:12px;height:12px;margin:0;border:0;background:var(--fg);clip-path:polygon(10% 25%,90% 25%,50% 83.3%)}html.m3 details.panel[open]>summary::after{transform:rotate(180deg)}html.m3 details.panel.closing>summary::after{transform:none}html.m3 .labgo::after{transform:rotate(-90deg)}
 html.m3 .panel p,html.m3 .panel li,html.m3 .panel .note{font-size:14px;line-height:1.6}html.m3 .label{font-size:14px;font-weight:700;color:var(--fg);letter-spacing:0}
 html.m3 .btn{border-radius:9px;font-weight:700;min-height:44px}html.m3 .btn.ghost{background:none;box-shadow:inset 0 0 0 2.5px var(--fg)}html.m3 .lk2 button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 html.m3 input[type=text],html.m3 input[type=password]{height:46px;border:2px solid var(--bd);border-radius:9px;background:var(--bg)}html.m3 .seg{background:var(--chip);border-radius:9px}html.m3 .seg button{color:var(--fg)}html.m3 .seg button[aria-pressed=true]{color:var(--bg)}
@@ -640,6 +649,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   <!-- 立體圖風格最上面：這次要轉乘的站、這一站有的線，下面是可以左右滑的立體圖 -->
   <section class="m3t" id="m3Top" aria-label="轉乘站立體圖">
     <div id="m3Map" hidden><div id="m3Bk" aria-hidden="true"></div><canvas id="m3Cv" aria-hidden="true"></canvas><div id="m3Sd" aria-hidden="true"></div><div id="m3Fl" aria-hidden="true"></div></div>
+    <span id="m3Tip" aria-hidden="true" hidden><svg viewBox="0 0 34 24"><g class="ro"><path d="M9.2 17.1C4.9 16 2 14 2 11.6 2 7.9 8.7 5 17 5s15 2.9 15 6.6c0 2.400-2.900 4.400-7.200 5.500"/><path class="f" d="M8.200 12.600L15.400 18.500L7 21.800zM25.800 12.600L18.600 18.500L27 21.800z"/></g><g class="lr"><path d="M8 12H26"/><path class="f" d="M10 5.500V18.500L1.500 12zM24 5.500V18.500L32.500 12z"/></g></svg></span>
     <div id="m3Ld" aria-hidden="true"><i></i><i></i><i></i></div>
     <div id="m3Ln" role="img" hidden></div>
     <div class="m3l"><b id="m3Name"></b><span id="m3Lines"></span><button type="button" id="m3Re" class="at" aria-label="轉回下車開門的方向"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a1 1 0 0 1 .93.63l6.9 17.2a1 1 0 0 1-1.4 1.27L12 18.1l-6.43 3.2a1 1 0 0 1-1.4-1.27l6.9-17.2A1 1 0 0 1 12 2.2z"/></svg></button><button type="button" id="m3Dn" aria-label="切換成晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20.5 14.6A9 9 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/><g class="su"><circle cx="12" cy="12" r="5"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(315 12 12)"/></g></svg></button></div>
@@ -675,7 +685,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   <section class="nexts" id="nextBox" aria-label="接下來的車" hidden>
     <div class="legend" id="nLeg"></div>
     <div class="cols" id="nCols" aria-hidden="true"></div>
-    <div class="nclip" id="nClip"><div id="nextRows"></div></div>
+    <div class="nclip" id="nClip"><div id="nextRows"></div><i class="ar" id="nAr" aria-hidden="true"></i></div>
     <div class="buf" id="nBuf" hidden></div>
     <p class="key" id="nKey"></p>
     <div class="more" id="more" hidden><div class="gap" id="vGap" hidden></div><p class="mto" id="mTo"></p><div class="why" id="vWhy"></div></div>
@@ -957,9 +967,9 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     // 按住縮一點，放開彈回來
     function press(b,down){
       var t=b.matches("summary")?b.parentNode:b,k=b.matches(".nx,summary")?.985:b.matches("select,input,.end")?.97:.92;
-      if(!t.animate||calm)return;
-      if(b._pr)b._pr.cancel();
-      b._pr=down?t.animate([{transform:"none"},{transform:"scale("+k+")"}],{duration:110,easing:"ease-out",fill:"forwards"})
+      if(!t.animate||calm||b.matches(".nx[aria-expanded=true]"))return; // 點開的那一班跟明細是同一塊，不單獨縮
+      var was=b._pr?getComputedStyle(t).transform:"none";if(b._pr)b._pr.cancel();
+      b._pr=down?t.animate([{transform:was},{transform:"scale("+k+")"}],{duration:110,easing:"ease-out",fill:"forwards"})
         :t.animate([{transform:"scale("+k+")"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.9,.5,1)"});
     }
     function up(e,ok){
@@ -972,14 +982,17 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     document.addEventListener("click",function(e){var b=hit(e.target);if(b&&!(b._tap&&Date.now()-b._tap<700))ripple(b)},true); // 鍵盤或輔助功能觸發
     // 展開、收合一塊
     function reveal(el,show,done){
-      if(el._fx){el._fx.onfinish=null;el._fx.cancel();el._fx=null;el.style.overflow=""}
+      var K=["height","minHeight","marginTop","paddingTop","paddingBottom","opacity"],now=null,f=1;
+      if(el._fx){var c0=getComputedStyle(el);now={};K.forEach(function(k){now[k]=c0[k]});settle(el)} // 動到一半又點：從現在的高度接著走，不從頭來
       if(show)el.hidden=false;
       if(calm||!el.animate){if(show)an(el);else el.hidden=true;if(done)done();return}
       var cs=getComputedStyle(el),H={height:el.offsetHeight+"px",minHeight:"0px",marginTop:cs.marginTop,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:1},Z={height:"0px",minHeight:"0px",marginTop:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0}; // 外距和最小高度也要一起收，不然最後會跳一下
+      if(now)f=Math.abs(parseFloat(now.height)-(show?el.offsetHeight:0))/(el.offsetHeight||1);
       el.style.overflow="hidden";
-      el._fx=el.animate(show?[Z,H]:[H,Z],{duration:show?340:230,easing:OUT});
+      el._fx=el.animate([now||(show?Z:H),show?H:Z],{duration:Math.max(120,300*Math.min(1,f)),easing:OUT});
       el._fx.onfinish=function(){el._fx=null;el.style.overflow="";if(!show)el.hidden=true;if(done)done()};
     }
+    function settle(el){if(el._fx){el._fx.onfinish=null;el._fx.cancel();el._fx=null;el.style.overflow=""}}
     // 收合面板（details）的高度動畫
     function fold(d,q,open){
       var h0=d.offsetHeight;if(d._fx){d._fx.onfinish=null;d._fx.cancel();d._fx=null}
@@ -2588,6 +2601,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     setHtml(rows,h);
     var open=rows.querySelector('[aria-expanded="true"]');more.hidden=!open;
     if(open&&open.nextElementSibling!==more)open.after(more);
+    nMark();
     // 後面沒有車了：最後接得到的一班、末班車、首班車寫在一起
     var end=miss||trips[trips.length-1].x.edge==="末班車"||!!lastOne,fl0=end&&firstOf(p),lc=lastCalc||{},rs=[];
     if(end){
@@ -2605,14 +2619,20 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+hn);
   }
   // 點一班就在原位往下展開，畫面不捲。本來開著別班時，點的那一列留在手指下面，捲不動的部分用滑的補上
+  // shut：點開的那一班正在收。箭頭和底色看這個，連續點的時候才會一起回頭
+  var shut=false;
+  function nMark(){
+    if(!R.sel)shut=false;var q=$("nextRows").querySelector('[aria-expanded="true"]'),on=!!q&&!shut;
+    $("nClip").classList.toggle("on",on);$("nAr").classList.toggle("up",on&&q===$("nextRows").querySelector(".nx"));
+  }
   $("nextRows").addEventListener("click",function(e){var b=e.target.closest(".nx");if(!b)return;var k=b.dataset.k,m=$("more"),
-      swap=!!R.sel&&!m.hidden&&!m._fx,at={},rows=function(f){Array.prototype.forEach.call($("nextRows").querySelectorAll(".nx"),function(q){f(q,q.dataset.k,q.getBoundingClientRect().top)})};
-    if(R.sel===k){FX.reveal(m,false,function(){R.sel=null;render()});return}
+      swap=!!R.sel&&!m.hidden,at={},rows=function(f){Array.prototype.forEach.call($("nextRows").querySelectorAll(".nx"),function(q){f(q,q.dataset.k,q.getBoundingClientRect().top)})};
+    if(R.sel===k&&!m.hidden){shut=!shut;nMark();FX.reveal(m,!shut,function(){if(shut&&R.sel===k){R.sel=null;render()}});return}
     rows(function(q,i,y){at[i]=y});
-    R.sel=k;render();if(m.hidden)return;
+    var busy=!!m._fx;shut=false;R.sel=k;render();if(m.hidden)return;if(busy)FX.reveal(m,true); // 還在展開或收合就換別班：高度接著走
     rows(function(q,i,y){if(i===k&&Math.abs(y-at[k])>1)scrollBy(0,y-at[k])});
     FX.bar($("vGap"));if(!swap){FX.reveal(m,true,function(){});return}
-    FX.bar(m);rows(function(q,i,y){if(at[i]!=null&&Math.abs(y-at[i])>1)FX.an(q,[{transform:"translateY("+(at[i]-y)+"px)"},{transform:"none"}],340)})});
+    if(!busy)FX.bar(m);rows(function(q,i,y){if(at[i]!=null&&Math.abs(y-at[i])>1)FX.an(q,[{transform:"translateY("+(at[i]-y)+"px)"},{transform:"none"}],340)})});
   // 起點／終點按鈕：顯示目前車站，點了展開選單
   var pnK="",pnV=null;
   function planKey(o,d){return [o,d,prefs.originLine||"",prefs.destLine||""].join("|")}
@@ -3387,6 +3407,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     if(on&&!M3.show(S,v,m3D.glyphs,c&&c[6])){on=false;$("m3Map").hidden=ln=true}
     $("m3Ln").hidden=!ln;if(ln)m3Line(p);if(ln&&bz&&!m3N){m3N=true;requestAnimationFrame(function(){m3Run(m3B-Date.now())})}
     if(on&&ld&&!bz)FX.bar($("m3Map"));
+    $("m3Tip").hidden=!on||bz;if(on)$("m3Tip").classList.toggle("sl",$("m3Map").dataset.by==="slide");
     $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),(S.views[v].note||"")+S.note);
   }
   // 一條線上從 a 站到 b 站依序經過的站
