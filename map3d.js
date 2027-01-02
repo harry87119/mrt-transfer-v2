@@ -271,6 +271,15 @@ function tri(R){
     if(r.length==3)out.push(...r)}
   return out}
 
+/* 洞壓到外圈時剪角會剪錯（少一大塊或多一角）：改成照高低切成一條一條，填的範圍跟一格一格畫的時候一樣。回傳點，三個一組；面積跟剪角的一樣就回傳 null */
+function strips(R,t){const E=R.flatMap(r=>r.map((a,i)=>[a,r[(i+1)%r.length]])).filter(([a,b])=>a[1]!=b[1]),P=R.flat(),Y=P.map(p=>p[1]),out=[];let A=0,B=0;
+  for(let i=0;i<t.length;i+=3){const[a,b,c]=[P[t[i]],P[t[i+1]],P[t[i+2]]];B+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2}
+  E.forEach(([a,b],i)=>{for(let j=0;j<i;j++){const[c,d]=E[j],u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-c[0],d[1]-c[1]],k=u[0]*v[1]-u[1]*v[0];if(!k)continue;const s=((c[0]-a[0])*v[1]-(c[1]-a[1])*v[0])/k,w=((c[0]-a[0])*u[1]-(c[1]-a[1])*u[0])/k;if(s>0&&s<1&&w>0&&w<1)Y.push(a[1]+s*u[1])}});
+  Y.sort((a,b)=>a-b);const X=([a,b],y)=>a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]);
+  for(let i=0;i+1<Y.length;i++){const y0=Y[i],y1=Y[i+1],m=(y0+y1)/2;if(y1-y0<1e-6)continue;const L=E.filter(([a,b])=>a[1]>m!=b[1]>m).sort((a,b)=>X(a,m)-X(b,m));
+    for(let j=0;j+1<L.length;j+=2){const a=[X(L[j],y0),y0-.01],b=[X(L[j+1],y0),y0-.01],c=[X(L[j+1],y1),y1+.01],d=[X(L[j],y1),y1+.01];A+=(b[0]-a[0]+c[0]-d[0])/2*(y1-y0);out.push(a,b,c,a,c,d)}}   // 上下多疊一點點，接縫才不會透光
+  return Math.abs(A-B)>.001*A+.001?out:null}
+
 /* 用繪圖晶片畫：同一份模型、同一個鏡頭，前後遮擋交給晶片的深度。
    模型只送一次；滑動時每一格只換鏡頭位置，和每條方向字站的地方；字的形狀也只送一次 */
 function gpu(g){
@@ -295,25 +304,27 @@ function gpu(g){
   text=prog(cam+`uniform vec4 T[8];uniform float O[8];attribute vec3 p;attribute vec3 k;varying vec3 c;varying float h;void main(){c=k;int j=int(p.z+.5);h=O[j];vec4 t=T[j];gl_Position=vec4((t.x+p.x)*2./Z.x-1.,1.-(t.y+t.z*p.x-p.y)*2./Z.y,Z.z+Z.w*(t.w+.001),1.);}`,[['p',3],['k',3]],fa),
   loc=(P,n)=>g.getUniformLocation(P.p,n),uK=loc(edge,'K'),uR=loc(edge,'R'),uT=loc(text,'T[0]'),uO=loc(text,'O[0]');
   const B={},put=(n,a)=>{B[n]=B[n]||{b:g.createBuffer()};g.bindBuffer(g.ARRAY_BUFFER,B[n].b);g.bufferData(g.ARRAY_BUFFER,new Float32Array(a),g.STATIC_DRAW);B[n].n=a.length};
-  let U,near,far,hot,ink;const T8=new Float32Array(32),O8=new Float32Array(8);
+  let U,near,far,hot,ink,own=[];   // own＝每節亮的車廂在 hot、edge 裡從哪一點開始、幾點
+  const T8=new Float32Array(32),O8=new Float32Array(8);
   /* L2＝這個鏡頭位置的方向字、at＝它們各站在哪 */
-  function load(M,V,fg,L2,at){const s=[],h=[],w=[],e=[],bl=[],on=new Set(M.cars.filter(c=>c.on).map(c=>c.i)),v=c=>c.map(x=>x/255);near=-1e9;far=1e9;hot=on.size;ink=v(fg);
-    for(const f of M.F){const a=on.has(f.i)?h:s,k=v(f.col),ps=f.c.flat();for(const p of ps){const z=V(p)[2];near=Math.max(near,z);far=Math.min(far,z)}
+  function load(M,V,fg,L2,at){const s=[],hs={},es={},w=[],bl=[],on=new Set(M.cars.filter(c=>c.on).map(c=>c.i)),v=c=>c.map(x=>x/255);near=-1e9;far=1e9;hot=on.size;ink=v(fg);
+    for(const f of M.F){const a=on.has(f.i)?hs[f.i]=hs[f.i]||[]:s,e=es[f.i]=es[f.i]||[],k=v(f.col),ps=f.c.flat();for(const p of ps){const z=V(p)[2];near=Math.max(near,z);far=Math.min(far,z)}
       if(f.bb){for(const j of tri([f.o]))bl.push(...f.bb,...f.o[j],f.b||0,...k);continue}
       const N=[0,0,0],r=f.c[0];r.forEach((p,j)=>{const q=r[(j+1)%r.length];for(let i=0;i<3;i++)N[i]+=(p[(i+1)%3]-q[(i+1)%3])*(p[(i+2)%3]+q[(i+2)%3])});
-      const m=N.map(Math.abs),ax=m[0]>m[1]?m[0]>m[2]?0:2:m[1]>m[2]?1:2,T=f.sh?[0,1,2,0,2,3]:tri(f.c.map(r=>r.map(p=>[p[(ax+1)%3],p[(ax+2)%3]])));
+      const m=N.map(Math.abs),ax=m[0]>m[1]?m[0]>m[2]?0:2:m[1]>m[2]?1:2,R=f.c.map(r=>r.map(p=>[p[(ax+1)%3],p[(ax+2)%3]])),T=f.sh?[0,1,2,0,2,3]:tri(R),Q=f.c.length>1&&!f.vn&&strips(R,T);
+      if(Q){const c=r[0],d=N[0]*c[0]+N[1]*c[1]+N[2]*c[2],b=(ax+1)%3,e=(ax+2)%3;for(const q of Q){const p=[];p[b]=q[0];p[e]=q[1];p[ax]=(d-N[b]*q[0]-N[e]*q[1])/N[ax];a.push(...p,f.b||0,0,...k)}continue}
       for(const j of T){a.push(...ps[j],f.b||0,f.sh?f.sh[j]:0,...k);if(f.vn)e.push(...ps[j],...f.vn[j])}}
     for(const l of M.N){const k=v(l.col);for(const[p,q,x]of[[l.p,l.q,1],[l.p,l.q,-1],[l.q,l.p,1],[l.p,l.q,1],[l.q,l.p,1],[l.q,l.p,-1]])w.push(...p,...q,x,.6,l.w/2,...k)}
     const x=[];for(const l of L2){const ps=l.cs.flat(),k=v(l.col),[X,Y,m]=at[l.no];for(const j of tri(l.cs)){const a=ps[j][0]-X;x.push(a,Y+m*a-ps[j][1],l.no,...k)}}put('text',x);
-    put('solid',s);put('bill',bl);put('hot',h);put('wire',w);put('edge',e);const d=(near-far)*.4+.01,D=V.o.dist,[rx,ry]=V.o.ref,R=Math.max(...M.F.flatMap(f=>f.c[0].map(p=>Math.hypot(p[0]-rx,p[1]-ry))))+(o.orb?o.orb.m:0);near=Math.max(near+d,D/(D-Math.min(R,D*.8)));far=Math.min(far-d,D/(D+R))}   // 鏡頭繞圈時，模型兩端會比第一眼更近、更遠
-  function pass(P,n){const b=B[n];if(!b||!b.n)return;g.useProgram(P.p);for(const k in U)g.uniform4fv(P.u[k],U[k]);g.bindBuffer(g.ARRAY_BUFFER,b.b);let o=0;for(let i=0;i<4;i++)i<P.at.length?g.enableVertexAttribArray(i):g.disableVertexAttribArray(i);P.at.forEach((a,i)=>{g.vertexAttribPointer(i,a[1],g.FLOAT,false,P.n*4,o*4);o+=a[1]});return()=>g.drawArrays(g.TRIANGLES,0,b.n/P.n)}
+    const h=[],e=[];own=[...on].filter(i=>hs[i]).map(i=>{const q=[h.length/8,hs[i].length/8,e.length/6,(es[i]||[]).length/6];for(const x of hs[i])h.push(x);for(const x of es[i]||[])e.push(x);return q});put('solid',s);put('bill',bl);put('hot',h);put('wire',w);put('edge',e);const d=(near-far)*.4+.01,D=V.o.dist,[rx,ry]=V.o.ref,R=Math.max(...M.F.flatMap(f=>f.c[0].map(p=>Math.hypot(p[0]-rx,p[1]-ry))))+(V.o.orb?V.o.orb.m:0);near=Math.max(near+d,D/(D-Math.min(R,D*.8)));far=Math.min(far-d,D/(D+R))}   // 鏡頭繞圈時，模型兩端會比第一眼更近、更遠
+  function pass(P,n){const b=B[n];if(!b||!b.n)return;g.useProgram(P.p);for(const k in U)g.uniform4fv(P.u[k],U[k]);g.bindBuffer(g.ARRAY_BUFFER,b.b);let o=0;for(let i=0;i<4;i++)i<P.at.length?g.enableVertexAttribArray(i):g.disableVertexAttribArray(i);P.at.forEach((a,i)=>{g.vertexAttribPointer(i,a[1],g.FLOAT,false,P.n*4,o*4);o+=a[1]});return(s=0,n=b.n/P.n)=>n&&g.drawArrays(g.TRIANGLES,s,n)}
   /* W、H 是畫布真正的像素，vw、vh 是版面大小 */
   function draw(V,at,W,H,vw,vh,rim){const o=V.o,k1=-2/(near-far),k0=1-k1*far;U={A:[...V.A,...V.B],C:[...refAt(o,o.u),o.dist,V.u+V.sh],E:[V.sh,o.s||1,o.eye+o.gap*o.top,o.y0||0],Z:[vw,vh,k0,k1],Q:[...V.zoom,0,0]};
     at.forEach((a,i)=>{const v=a[4]==null?1:a[4];T8.set(a.slice(0,4),i*4);O8[i]=v;if(v<.04)T8[i*4]=-9999});
     g.viewport(0,0,W,H);g.disable(g.CULL_FACE);g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthFunc(g.LESS);g.clearColor(0,0,0,0);g.clearDepth(1);g.clearStencil(0);g.stencilMask(255);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT|g.STENCIL_BUFFER_BIT);g.disable(g.STENCIL_TEST);
     const go=(P,n)=>{const f=pass(P,n);f&&f()};go(solid,'solid');go(bill,'bill');go(wire,'wire');
-    if(hot){g.enable(g.STENCIL_TEST);g.stencilFunc(g.ALWAYS,1,255);g.stencilOp(g.KEEP,g.KEEP,g.REPLACE);go(solid,'hot');
-      g.stencilFunc(g.NOTEQUAL,1,255);g.stencilOp(g.KEEP,g.KEEP,g.KEEP);const f=pass(edge,'edge');if(f){g.uniform3fv(uK,ink);g.uniform1f(uR,rim);f()}g.disable(g.STENCIL_TEST)}
+    if(hot){g.enable(g.STENCIL_TEST);g.stencilOp(g.KEEP,g.KEEP,g.REPLACE);let f=pass(solid,'hot');if(f)own.forEach((q,i)=>{g.stencilFunc(g.ALWAYS,i+1,255);f(q[0],q[1])});
+      g.stencilOp(g.KEEP,g.KEEP,g.KEEP);f=pass(edge,'edge');if(f){g.uniform3fv(uK,ink);g.uniform1f(uR,rim);own.forEach((q,i)=>{g.stencilFunc(g.NOTEQUAL,i+1,255);f(q[2],q[3])})}g.disable(g.STENCIL_TEST)}
     {const f=pass(text,'text');if(f){g.uniform4fv(uT,T8);g.uniform1fv(uO,O8);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);f();g.depthMask(true);g.disable(g.BLEND)}}}
   return{load,draw}}
 

@@ -358,7 +358,7 @@ html.m3.lite{--bg:#fff;--tint:#f5f5f5;--surface:#f5f5f5;--surface-2:#ececea;--fa
 html.m3 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk,html.m3 .key.tko{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
 html.m3 .o1{display:none}html.m3 .o3{display:block}
-html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(180px,calc(100svh - 507px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
+html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(180px,calc(var(--uh,100svh) - 507px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
 /* 還沒設定金鑰：照時刻表模擬到站，對調鈕左邊一直標著 */
 #sim,#keyWhy{display:none}html.try #sim{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap}#sim b{flex:none;padding:2px 9px;border-radius:7px;background:var(--fg);color:var(--bg);font-weight:700}html.try #keyWhy{display:inline;font-size:15px;font-weight:700;color:var(--muted);margin-left:12px}
 /* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
@@ -407,6 +407,14 @@ html.m3 .src{border-radius:0;background:none;padding:18px 18px 34px}
 html.m3 .lab{gap:0}html.m3 .lab .lh{margin-bottom:12px}html.m3 .lab .wk,html.m3 .lab .lt,html.m3 .lab .ld,html.m3 .lab .lk{margin:0 -16px;border-radius:0;padding-left:18px;padding-right:18px}html.m3 .lab .lt{background:none;padding-top:14px;padding-bottom:14px}html.m3 .lab .wk{background:var(--tint)}html.m3 .lab .lb .go:not(:disabled){box-shadow:inset 0 0 0 2.5px var(--fg);border-color:transparent}html.m3 .lab .ld+.ld{margin-top:12px}html.m3 .lab .lk{margin-top:12px}html.m3 .lab .tw{margin-left:-18px;margin-right:-18px}html.m3 .lab .lf{margin-top:14px}
 </style>
 <script>
+// 瀏覽器裡的版面跟從主畫面打開一樣高：不扣網址列，被蓋住的往下滑就看得到。iPhone 在瀏覽器裡問不到狀態列多高，照機型的螢幕大小給。主畫面、電腦、嵌在別頁裡、橫放不管，傳回 0
+function fullH(){
+  var n=navigator,s=screen,w=Math.min(s.width,s.height),h=Math.max(s.width,s.height),k=w+"x"+h;
+  if(n.standalone||!n.maxTouchPoints||matchMedia("(display-mode:standalone)").matches||window.top!==window||innerWidth>innerHeight)return 0;
+  if(!/iPhone/.test(n.userAgent))return -1;
+  return h-(h/w<2?20:{"375x812":50,"390x844":47,"428x926":47,"414x896":48,"393x852":59,"430x932":59,"402x874":62,"440x956":62,"420x912":68}[k]||59);
+}
+try{(function(){var u=fullH();if(u)document.documentElement.style.setProperty("--uh",u>0?u+"px":"100lvh")})()}catch(e){}
 try{(function(){var h=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},p=g("mrt-transfer")||{};if(p.look!=="train")h.classList.add("m3");if(!g("mrt-tdx-creds"))h.classList.add("try");if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");var m=p.m0||[0,1,p.mh];if(m[2]>=110)h.style.setProperty("--m0",+m[2]+"px");if(!m[1])h.classList.add("m3n")})()}catch(e){}
 </script>
 </head>
@@ -3682,7 +3690,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   function picking(){return !$("pickO").hidden||!$("pickD").hidden} // 選站的選單開著，或正在收起來
   // 真的看得到多高：從主畫面打開沒有工具列，有的手機會少算底部的安全區
   function viewH(){
-    var h=svh.offsetHeight||innerHeight,f=lvh.offsetHeight;
+    var h=svh.offsetHeight||innerHeight,f=lvh.offsetHeight,u=fullH();if(u)return Math.max(h,u>0?u:f);
     if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){h=Math.max(h,innerHeight);if(f>h&&f-h<=lvh.offsetWidth+1)h=f}
     return h;
   }
