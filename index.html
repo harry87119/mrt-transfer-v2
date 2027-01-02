@@ -390,7 +390,8 @@ html.m3 .nclip{background:var(--tint)}html.m3 .nx{padding-left:18px;padding-righ
 html.m3 .ar,html.m3 details.panel>summary::after{width:20px;height:20px;border-radius:50%;background:linear-gradient(to top right,transparent 49%,var(--fg) 51%) 5px 7.5px/5px 6px no-repeat,linear-gradient(to top left,transparent 49%,var(--fg) 51%) 10px 7.5px/5px 6px no-repeat,var(--chip)}
 .ar{display:none}html.m3 .ar{display:block;position:absolute;right:13px;top:5px;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}html.m3 .ar.up{transform:rotate(180deg)}
 html.m3 .nclip{--op:0;transition:--op .3s cubic-bezier(.2,.8,.2,1)}html.m3 .nclip.on{--op:1}@media (prefers-reduced-motion:reduce){html.m3 .ar,html.m3 .nclip{transition:none}}
-html.m3 .nx,html.m3 .cols{padding-right:37px}html.m3 .nx[aria-expanded=true]{background:color-mix(in srgb,var(--surface-2) calc(var(--op)*100%),transparent);transition:none;clip-path:inset(0 8px round 12px 12px 0 0)}
+html.m3 .nx,html.m3 .cols{padding-right:37px;grid-template-columns:calc(var(--c1) + 18px) minmax(0,1fr) var(--c3)} /* 右邊讓給按鈕，左欄補 18，轉乘時間的冒號才在畫面正中間 */
+html.m3 .nx[aria-expanded=true]{background:color-mix(in srgb,var(--surface-2) calc(var(--op)*100%),transparent);transition:none;clip-path:inset(0 8px round 12px 12px 0 0)}
 html.m3 .nx .tw{display:inline}html.m3 .nx .s2,html.m3 .nx .s2 small{font-size:13px;font-weight:700}html.m3 .nx .s2 .lst{background:none;color:var(--fg);padding:0;margin:0}
 html.m3 .more{background:var(--surface-2);--dbg:var(--surface-2);clip-path:inset(0 8px round 0 0 12px 12px);margin-top:-1px;padding:11px 0 0;min-height:153px}html.m3 .more .gap{padding-bottom:5px}html.m3 .more .vnotes:not(:empty){padding-bottom:14px}
 html.m3 .more .mto,html.m3 .more .why,html.m3 .key{padding-left:18px;padding-right:18px}html.m3 .key{padding-top:12px;padding-bottom:13px;border:0;line-height:18px}
@@ -753,11 +754,12 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     <div class="how">
       <div class="label">到站時間</div>
       <ul>
-        <li><b>台北捷運、環狀線</b>：倒數數到車門打開那一刻（起點站數到開車）。每個方向的下一班用 TDX 即時看板的官方倒數（以分鐘為單位）。之後的班次依官方時刻表，再用前面車站的倒數推算誤點，推算過的標「約」（預估）。</li>
+        <li><b>台北捷運、環狀線</b>：倒數數到車門打開那一刻（起點站數到開車）。每個方向的下一班用 TDX 即時看板的官方倒數（以分鐘為單位）。之後的班次依官方時刻表，再用前面車站的倒數推算誤點，推算過的，點開後標「約」（預估）。</li>
         <li><b>機捷</b>：依各站官方時刻表推算，看到「進站中」就以那一刻為準。</li>
-        <li><b>文湖線</b>：沒有時刻表。用進站訊號看每班車在哪一站，加上站間行駛時間推算，時間前標「約」。推不出來時改用 TDX 班距估計。</li>
+        <li><b>文湖線</b>：沒有時刻表。用進站訊號看每班車在哪一站，加上站間行駛時間推算，點開後標「約」。推不出來時改用 TDX 班距估計。</li>
         <li><b>台鐵、高鐵</b>：依 TDX 每日時刻表，倒數到開車時間。台鐵每分鐘讀一次 TDX 列車動態，把誤點分鐘加進開車和到站時間；已經在路上、沒有誤點的寫「準點」，還沒發車的照時刻表。高鐵沒有公開逐班誤點，照表定時間，只顯示官方的全線營運狀況。只算南港、松山、台北、板橋之間，選了台鐵或高鐵才會排進路線；搭捷運到同一站再走過去比較快時，改算走到月台的時間。跟捷運之間的走路時間沒有官方資料，都是預估。</li>
         <li><b>機捷直達車</b>：依桃捷官網時刻表與下一站時刻表判斷停不停，比對不到才用終點站推定（標預估）。</li>
+        <li><b>到達時間</b>：班次列最右邊的時間，不是每一班都有官方時刻表，有些是用行駛時間和走路時間推算的（預估）。列上不另外標，點開後推算的時間前面才有「約」。</li>
       </ul>
       <div class="label">月台回報</div>
       <ul>
@@ -2498,7 +2500,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     txt($("mTo"),h);
     // 從左到右一條線：上面站號，下面時間，兩個轉乘站之間是走路（時間在人上面）
     // gc：上面那一列「轉乘時間」冒號的位置，整條線以它左右對稱，轉一次的小人就在冒號正下方。最寬的字左右都對齊上面數字的外緣
-    var nd=[],s=n>2,W=$("nextBox").clientWidth||393,gc=(W/2-(isM3()?9.05:-.45))*393/W,w=s?86:126,y=48,f1=s?15:19,f2=s?13.5:18,f3=s?8.5:10,o="",fz=function(q){return q.q?f1*(s&&q.c.length>3?.72:.8):f1},N=function(v){return v.toFixed(1)};
+    var nd=[],s=n>2,W=$("nextBox").clientWidth||393,gc=(W/2+(isM3()?0:.45))*393/W,w=s?86:126,y=48,f1=s?15:19,f2=s?13.5:18,f3=s?8.5:10,o="",fz=function(q){return q.q?f1*(s&&q.c.length>3?.72:.8):f1},N=function(v){return v.toFixed(1)};
     T.rides.forEach(function(r){var q=isRail(r.L);nd.push({L:r.L,q:q,c:q?r.from:r.a,t:r.dep,e:r.de},{L:r.L,q:q,c:q?r.to:r.b,t:r.arr,e:r.ae})});
     var A=18+Math.max.apply(null,[nd[0],nd[2*n-1]].map(function(q,i){return Math.max(f2*.98,q.q?fz(q)*q.c.length/2:0,!i&&q.e?f2*1.018+3+f3:0)})),R0=(2*(gc-A)-w*(n-1))/n;
     nd.forEach(function(q,i){q.x=A+Math.ceil(i/2)*R0+Math.floor(i/2)*w});
@@ -2595,7 +2597,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
       if(lst)lastOne=T;
       var num=x.hwv?'<small>約 </small><b class="sm">'+esc(hwText(x.hwv))+"</b><small> 分一班</small>":s>0?"<b>"+mss(s)+"</b>":'<b class="now">'+(sn?startsFor(p.lo,p.oId,x.dest)?"要開了":"開門中":x.no||isRail(p.lo)?"要開了":"進站中")+"</b>";
       var n1=lst?'<small class="lst">'+(x.edge==="末班車"?"末班車":"最後一班")+"</small>":lt0!=null?lateTag(lt0):x.edge&&x.edge!=="末班車"?"<small>"+esc(x.edge)+"</small>":"",n2=lateTag(ltN),e1=ty1?exw(T.rides[0]):"",e2=ty2&&T.ok?exw(l):"";
-      h+='<button type="button" class="nx'+(T.ok?"":" no")+(n1||n2?" tg":"")+'" data-k="'+esc(x.key)+'" aria-expanded="'+(R.sel===x.key)+'"><span class="eta">'+ico(T.rides[0])+num+(e1||n1?'<span class="s2">'+e1+n1+"</span>":"")+'</span><span class="wt">'+(T.gaps.length?T.gaps.map(function(g){return cell(g,!!x.hwv)}).join(""):'<span class="x none">'+(p.pre||p.post?"走 "+Math.round((sideSec(p.pre)+sideSec(p.post))/60)+" 分":"免轉車")+"</span>")+'</span><span class="fin">'+(T.ok?(T.rides.length>1?ico(l):"")+(l.ae||T.post?"<small>約 </small>":"")+"<b>"+fin[i]+'</b><span class="vh">到</span>'+(e2||n2?'<span class="s2">'+e2+n2+"</span>":""):"")+"</span></button>";
+      h+='<button type="button" class="nx'+(T.ok?"":" no")+(n1||n2?" tg":"")+'" data-k="'+esc(x.key)+'" aria-expanded="'+(R.sel===x.key)+'"><span class="eta">'+ico(T.rides[0])+num+(e1||n1?'<span class="s2">'+e1+n1+"</span>":"")+'</span><span class="wt">'+(T.gaps.length?T.gaps.map(function(g){return cell(g,!!x.hwv)}).join(""):'<span class="x none">'+(p.pre||p.post?"走 "+Math.round((sideSec(p.pre)+sideSec(p.post))/60)+" 分":"免轉車")+"</span>")+'</span><span class="fin">'+(T.ok?(T.rides.length>1?ico(l):"")+"<b>"+fin[i]+'</b><span class="vh">到</span>'+(e2||n2?'<span class="s2">'+e2+n2+"</span>":""):"")+"</span></button>";
     });
     var old=rows._h!==h?FX.snap(rows):null;if(old)box.appendChild(more); // 先移開，重畫才不會被清掉
     setHtml(rows,h);
