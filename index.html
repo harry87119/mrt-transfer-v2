@@ -383,7 +383,7 @@ html.m3 .sign{border-radius:11px}html.m3 .sign .pn span{color:var(--fg)}html.m3 
 html.m3 .end[aria-expanded=true]{background:none}html.m3 .end[aria-expanded=true] .sign{--cloth:var(--c)}html.m3 .end[aria-expanded=true] .sign *{color:#131416}
 html.m3 .picker select{height:52px;border:3px solid var(--c,var(--bd));border-radius:11px;background-color:var(--bg);font-size:19px;font-weight:700;padding:0 40px 0 14px;background-image:linear-gradient(to bottom left,var(--fg) 50%,transparent 51%),linear-gradient(to bottom right,var(--fg) 50%,transparent 51%);background-position:calc(100% - 21px) 55%,calc(100% - 14px) 55%;background-size:7px 9px}
 html.m3 .nexts{--c1:104px;--c3:104px;--nb:36px;padding:0;border-radius:0}html.m3 .nexts.hwo{--c1:122px;--c3:122px}html.m3 .nexts.two{--c1:80px;--c3:80px;--nb:31px}html.m3 .nexts.two.hwo{--c1:92px;--c3:92px;--nb:26px}
-html.m3 .cols{height:28px;padding:0 18px 4px;align-items:end;line-height:18px}html.m3 .nexts .cols i{margin-left:0}
+html.m3 .cols{height:28px;padding:0 18px 4px;align-items:end;line-height:18px}html.m3 .nexts .cols i{margin-left:0!important}
 html.m3 .nclip{background:var(--tint)}html.m3 .nx{padding-left:18px;padding-right:18px;border:0;background:none;min-height:58.17px}html.m3 .nx.tg{min-height:74px}html.m3 .nexts.tyo .nx,html.m3 .nexts.tyd .nx{min-height:74px;padding-bottom:16px}
 /* 圓形按鈕：第一班右上角，三班都一樣點得開；設定區各項用同一個。點開的那一班和明細是同一塊底色，--op 是開了多少 */
 @property --op{syntax:"<number>";inherits:true;initial-value:0}
@@ -391,6 +391,7 @@ html.m3 .ar,html.m3 details.panel>summary::after{width:20px;height:20px;border-r
 .ar{display:none}html.m3 .ar{display:block;position:absolute;right:13px;top:5px;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}html.m3 .ar.up{transform:rotate(180deg)}
 html.m3 .nclip{--op:0;transition:--op .3s cubic-bezier(.2,.8,.2,1)}html.m3 .nclip.on{--op:1}@media (prefers-reduced-motion:reduce){html.m3 .ar,html.m3 .nclip{transition:none}}
 html.m3 .nx,html.m3 .cols{padding-right:37px;grid-template-columns:calc(var(--c1) + 18px) minmax(0,1fr) var(--c3)} /* 右邊讓給按鈕，左欄補 18，轉乘時間的冒號才在畫面正中間 */
+.nexts .cols span:last-child i{display:flex;justify-content:center;width:calc(var(--nb)*2.036);min-width:0;margin:0!important} /* 站名長也以到達時間的冒號為中心，往兩邊超出 */
 html.m3 .nx[aria-expanded=true]{background:color-mix(in srgb,var(--surface-2) calc(var(--op)*100%),transparent);transition:none;clip-path:inset(0 8px round 12px 12px 0 0)}
 html.m3 .nx .tw{display:inline}html.m3 .nx .s2,html.m3 .nx .s2 small{font-size:13px;font-weight:700}html.m3 .nx .s2 .lst{background:none;color:var(--fg);padding:0;margin:0}
 html.m3 .more{background:var(--surface-2);--dbg:var(--surface-2);clip-path:inset(0 8px round 0 0 12px 12px);margin-top:-1px;padding:11px 0 0;min-height:153px}html.m3 .more .gap{padding-bottom:5px}html.m3 .more .vnotes:not(:empty){padding-bottom:14px}
@@ -2574,7 +2575,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   function renderNexts(p,trips,bi,t4,miss){
     var box=$("nextBox"),more=$("more"),rows=$("nextRows");box.hidden=!trips.length;m3T=trips;if(!trips.length)return;
     var t0=Math.floor(now()/1000)*1000,h="",dn=p.post&&!p.post.at?LINES[p.post.to].name+"月台":$("dest").value;
-    setHtml($("nCols"),'<span><i>'+(isRail(p.lo)?"開車":doorWord(trips[0].x,p.lo,p.oId))+"</i></span><span>"+(p.direct?p.pre||p.post?"走路":"":"轉乘時間")+"</span><span>到"+esc(dn)+"</span>");
+    setHtml($("nCols"),'<span><i>'+(isRail(p.lo)?"開車":doorWord(trips[0].x,p.lo,p.oId))+"</i></span><span>"+(p.direct?p.pre||p.post?"走路":"":"轉乘時間")+"</span><span><i>到"+esc(dn)+"</i></span>");
     // 線名和轉乘站只在最上面寫一次
     var at=p.direct?[]:p.two?[p.tName,p.x.name]:[p.tName],ls=p.direct?[p.lo]:p.two?[p.lo,p.ld,p.x.lt]:[p.lo,p.ld];
     at=at.map(function(n,k){return R.byName[n]&&R.byName[n].ride?inN(n,ls[k])+"→"+outN(n,ls[k+1]):n});
