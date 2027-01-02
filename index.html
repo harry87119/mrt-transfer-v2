@@ -359,6 +359,10 @@ html.m3 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
 html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk,html.m3 .key.tko{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
 html.m3 .o1{display:none}html.m3 .o3{display:block}
 html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(180px,calc(100svh - 507px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
+/* 還沒設定金鑰：只留立體圖和選車站、方向的三個選單 */
+.try3{display:none}html.m3.try .try3{display:grid;gap:12px;padding:18px 16px 20px;background:var(--tint)}html.m3.try #rSel,html.m3.try #verdict,html.m3.try #status,html.m3.try #labGo,html.m3.try #tunePanel,html.m3.try #xferCheck,html.m3.try #alertBox{display:none}
+.try3 label{display:grid;grid-template-columns:64px 1fr;align-items:center;font-weight:700}.try3 select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:52px;border:3px solid var(--c,var(--bd));border-radius:11px;background:linear-gradient(to bottom left,var(--fg) 50%,transparent 51%) no-repeat calc(100% - 21px) 55%/7px 9px,linear-gradient(to bottom right,var(--fg) 50%,transparent 51%) no-repeat calc(100% - 14px) 55%/7px 9px,var(--bg);color:var(--fg);font:700 18px var(--font-body);padding:0 40px 0 14px}
+html.m3.try #personalPanel{background:var(--bg)}html.m3.try #keyPanel{background:var(--bg)}#keyWhy{display:none}html.m3.try #keyWhy{display:inline;font-size:15px;font-weight:700;color:var(--muted);margin-left:12px}html.m3.try #personalPanel{background:var(--tint)}html.m3.try #howPanel{background:none}
 /* 圖還在載入：照立體圖樓板的樣子和顏色，由下往上一層一層出現 */
 #m3Ld{position:absolute;inset:46px 0 0;display:grid;place-content:center;gap:14px;--a:#45474c;--b:#26282c}html.lite #m3Ld{--a:#e6e6e3;--b:#c3c3c1}html.m3n #m3Ld{display:none}
 #m3Ld i{position:relative;width:220px;height:36px;background:var(--b);clip-path:polygon(0 45%,79% 0,100% 26%,100% 42%,17% 100%,0 61%);animation:m3Ld 2.1s ease-out .55s infinite backwards}#m3Ld i:nth-child(2){animation-delay:.35s}#m3Ld i:nth-child(3){animation-delay:.15s}
@@ -371,7 +375,7 @@ html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m
 .m3l b{font-size:19px;line-height:28px;white-space:nowrap}.m3l span{display:flex;gap:4px}
 .m3l.two{display:flex;gap:2px;padding:0 50px 0 9px}.m3l.two b{display:contents;font-size:min(18px,4.6vw)}
 .lsg{flex:none;box-sizing:border-box;width:24px;height:24px;border-radius:50%;border:2.6px solid var(--c);background:#fff;color:#131416;font-size:14.5px;display:flex;align-items:center;justify-content:center}.lgf{display:block;flex:none;fill:currentColor}.lsg.w2{font-size:12.5px}.lsg.sq{border-radius:5px;font-size:10.5px}
-.m3l button{position:absolute;right:6px;top:1px;width:44px;height:44px;padding:10px;border:0;background:none;pointer-events:auto;cursor:pointer}.m3l button svg{display:block;width:24px;height:24px;fill:var(--fg)}html:not(.lite) .m3l .mo,html.lite .m3l .su{display:none}
+.m3l button{position:absolute;right:6px;top:1px;width:44px;height:44px;padding:10px;border:0;background:none;pointer-events:auto;cursor:pointer}.m3l button svg{display:block;width:24px;height:24px;fill:var(--fg)}.m3l #m3Re{right:50px;transition:opacity .2s,visibility .2s}.m3l #m3Re.at{opacity:0;visibility:hidden}.m3l.two #m3Re{right:6px;top:46px}html:not(.lite) .m3l .mo,html.lite .m3l .su{display:none}
 .m3l b button{position:relative;inset:auto;isolation:isolate;display:flex;align-items:center;gap:5px;width:auto;padding:0 6px 0 7px;font:inherit}.m3l .lsg svg{fill:currentColor}
 .m3l b button::before{content:"";position:absolute;inset:5px 0;border-radius:9px;z-index:-1}.m3l b button[aria-pressed=true]{color:var(--bg)}.m3l b button[aria-pressed=true]::before{background:var(--fg)}
 .m3l.tri b{font-size:15px;line-height:18px}.m3l.tri b button{flex-direction:column;justify-content:center;gap:1px;min-width:44px;padding:0 6px}.m3l.tri b button::before{inset:1px 0}.m3l.tri b span{gap:3px}.m3l.tri .lsg{width:18px;height:18px;border-width:2px;font-size:11px}.m3l.tri .lsg.w2{font-size:9.5px}.m3l.tri .lsg.sq{border-radius:4px;font-size:8px}
@@ -405,7 +409,7 @@ html.m3 .src{border-radius:0;background:none;padding:18px 18px 34px}
 html.m3 .lab{gap:0}html.m3 .lab .lh{margin-bottom:12px}html.m3 .lab .wk,html.m3 .lab .lt,html.m3 .lab .ld,html.m3 .lab .lk{margin:0 -16px;border-radius:0;padding-left:18px;padding-right:18px}html.m3 .lab .lt{background:none;padding-top:14px;padding-bottom:14px}html.m3 .lab .wk{background:var(--tint)}html.m3 .lab .lb .go:not(:disabled){box-shadow:inset 0 0 0 2.5px var(--fg);border-color:transparent}html.m3 .lab .ld+.ld{margin-top:12px}html.m3 .lab .lk{margin-top:12px}html.m3 .lab .tw{margin-left:-18px;margin-right:-18px}html.m3 .lab .lf{margin-top:14px}
 </style>
 <script>
-try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{},h=document.documentElement;if(p.look==="m3")h.classList.add("m3");if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");var m=p.m0||[0,1,p.mh];if(m[2]>=110)h.style.setProperty("--m0",+m[2]+"px");if(!m[1])h.classList.add("m3n")})()}catch(e){}
+try{(function(){var h=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},p=g("mrt-transfer")||{};if(p.look!=="train"){h.classList.add("m3");if(!g("mrt-tdx-creds"))h.classList.add("try")}if(p.sky>0)h.style.setProperty("--sky",+p.sky+"px");var m=p.m0||[0,1,p.mh];if(m[2]>=110)h.style.setProperty("--m0",+m[2]+"px");if(!m[1])h.classList.add("m3n")})()}catch(e){}
 </script>
 </head>
 <body>
@@ -636,8 +640,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     <div id="m3Map" hidden><div id="m3Bk" aria-hidden="true"></div><canvas id="m3Cv" aria-hidden="true"></canvas><div id="m3Sd" aria-hidden="true"></div><div id="m3Fl" aria-hidden="true"></div></div>
     <div id="m3Ld" aria-hidden="true"><i></i><i></i><i></i></div>
     <div id="m3Ln" role="img" hidden></div>
-    <div class="m3l"><b id="m3Name"></b><span id="m3Lines"></span><button type="button" id="m3Dn" aria-label="切換成晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20.5 14.6A9 9 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/><g class="su"><circle cx="12" cy="12" r="5"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(315 12 12)"/></g></svg></button></div>
+    <div class="m3l"><b id="m3Name"></b><span id="m3Lines"></span><button type="button" id="m3Re" class="at" aria-label="轉回下車開門的方向"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a1 1 0 0 1 .93.63l6.9 17.2a1 1 0 0 1-1.4 1.27L12 18.1l-6.43 3.2a1 1 0 0 1-1.4-1.27l6.9-17.2A1 1 0 0 1 12 2.2z"/></svg></button><button type="button" id="m3Dn" aria-label="切換成晚上"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mo" d="M20.5 14.6A9 9 0 0 1 9.4 3.5a.6.6 0 0 0-.8-.7A10 10 0 1 0 21.2 15.4a.6.6 0 0 0-.7-.8z"/><g class="su"><circle cx="12" cy="12" r="5"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.8" y=".6" width="2.4" height="4.2" rx="1.2" transform="rotate(315 12 12)"/></g></svg></button></div>
   </section>
+
+  <!-- 還沒設定金鑰：選車站和方向，直接滑立體圖 -->
+  <section class="try3" id="tryBox" aria-label="選車站和方向"><label>車站<select id="tryS"></select></label><label>下車<select id="tryA"></select></label><label>要搭<select id="tryB"></select></label></section>
 
   <section class="trip" aria-label="路線" id="rSel">
     <div class="ft"><button type="button" class="swap" id="swap" aria-label="對調起點和終點"><span><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 7.7h13V4l7.5 5L15 14v-3.7H2z" fill="currentColor"/><path d="M24 16.7H11V13L3.5 18 11 23v-3.7h13z" fill="currentColor"/></svg></span></button></div>
@@ -722,7 +729,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   </details>
 
   <details class="panel" id="keyPanel">
-    <summary>TDX 金鑰設定</summary>
+    <summary><span>TDX 金鑰設定<small id="keyWhy">設定後看到站時間</small></span></summary>
     <p class="note" id="usageNote"></p>
     <ol>
       <li>到 tdx.transportdata.tw 免費註冊會員。</li>
@@ -3440,11 +3447,11 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function lookNow(){Array.prototype.forEach.call($("lookSw").children,function(b){b.setAttribute("aria-pressed",String((b.dataset.k==="m3")===isM3()))})}
   $("lookSw").addEventListener("click",function(e){
     var b=e.target.closest("button");if(!b||(b.dataset.k==="m3")===isM3())return;
-    prefs.look=b.dataset.k;savePrefs();HTML.classList.toggle("m3",b.dataset.k==="m3");lookNow();HERO.lite();if(window.MAP_BG_SYNC)MAP_BG_SYNC();
+    prefs.look=b.dataset.k;savePrefs();HTML.classList.toggle("m3",b.dataset.k==="m3");if(!creds)$("keyPanel").open=!isM3();lookNow();HERO.lite();if(window.MAP_BG_SYNC)MAP_BG_SYNC();
     scrollTo(0,0);render();
   });
   lookNow();
-  HERO.lite();$("m3Dn").onclick=function(){$("dayNight").click()};
+  HERO.lite();$("m3Dn").onclick=function(){$("dayNight").click()};$("m3Re").onclick=function(){M3.back()};
   // 立體圖風格最上面：這次要轉乘的站（不用轉車就寫起點），右邊是這一站有的線
   var m3K="",m3D=null,m3Ask=false,m3T=null,m3I=0,m3R="",m3L=false,m3S=false,m3O=""; // m3T：現在列出來的班次，機捷要看接到的是直達車還是普通車。m3I：看第幾個轉乘站，換路線（m3R）就回到第一個
   // m3L：圖還在載入，位置先空著放動畫。m3S：這條路線有沒有圖已經確定。m3O：一打開網頁的那條路線，它的高度記在 prefs.m0＝[路線, 圖最少要多高（沒有圖是 0）, 高度]，下次第一個畫面就照這個留
@@ -3504,8 +3511,9 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   function m3Top(){
     if(!m3O&&R.planK)m3O=R.planK;
     if(!isM3())return;
-    $("m3Top").classList.toggle("off",!creds);if(!creds)return; // 沒有金鑰就沒有路線，不留圖的位置
+    HTML.classList.toggle("try",!creds);
     if(!m3D&&!m3Ask){m3Ask=true;pre("map3d.json").then(function(d){m3D=d||{stations:{}};render()})}
+    if(!creds)return tryTop();
     if(R.err&&!R.routes){m3Load(true);$("m3Ld").className="still";return} // 路線沒讀到，不會有圖：位置照留，樓板不動
     var q=m3Stops(planNow()),ns=q.map(function(a){return m3At(a[0])}),rk=planKey($("origin").value,$("dest").value)+ns;if(rk!==m3R){m3R=rk;m3I=0}
     var p=q[m3I][0],w=m3Walk(p),wl=w&&w.link,n=ns[m3I],ids=(R.byName&&R.byName[n]||{}).ids||{},k;
@@ -3530,6 +3538,24 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
     if(on&&ld)FX.bar($("m3Map"));
     $("m3Note").hidden=!on;if(on)setHtml($("m3Note"),(S.views[v].note||"")+S.note);
   }
+  // 還沒設定金鑰：不看路線，照三個選單挑一張立體圖。選過的記在 prefs.tri＝[車站, 下車, 要搭]
+  function tryTop(){
+    m3R=m3K="";var dead=!window.M3&&document.readyState==="complete",Q=m3D&&m3D.stations,N=Q?Object.keys(Q):[];
+    if(!N.length||!window.M3){m3Load(!m3D||!dead);if(m3D&&(dead||!N.length)){m3Load(true);$("m3Ld").className="still"}$("m3Map").hidden=true;return}
+    var q=prefs.tri||[],n=Q[q[0]]?q[0]:"台北車站",S=Q[n];if(!S.back)m3Back(S);
+    var V=Object.keys(S.views),of=function(k){return S.views[k].ride},uniq=function(a){return a.filter(function(x,i){return a.indexOf(x)===i})},
+      la=uniq(V.map(function(k){return of(k).from})),a=la.indexOf(q[1])>=0?q[1]:la[0],lb=uniq(V.filter(function(k){return of(k).from===a}).map(function(k){return of(k).to})),b=lb.indexOf(q[2])>=0?q[2]:lb[0],
+      line=function(x){return x==="台鐵"?"T":x==="高鐵"?"H":S.trains.filter(function(t){return t.to===x})[0].line.replace(/^X.$/,function(l){return l==="XB"&&n==="七張"?"G":l==="XB"?"R":l})},
+      nm=function(x){return x==="台鐵"||x==="高鐵"?x:x==="直達車"||x==="普通車"?"機捷"+x:x.charAt(0)==="支"?"往"+x.slice(1)+"（支線）":x==="紅北投"?"往北投（紅線）":"往"+x.replace(/^(板南|文湖|三鶯)(?=南港|頂埔)/,"")},
+      put=function(e,l,v,f,c){var h=l.map(function(x){return '<option value="'+esc(x)+'">'+esc(f(x))+"</option>"}).join("");setHtml(e,h);e.value=v;e.style.setProperty("--c",c||"var(--bd)")},col=function(x){return S.colors[x==="台鐵"?"TRA":x==="高鐵"?"THSR":S.trains.filter(function(t){return t.to===x})[0].line]};
+    put($("tryS"),["台北車站"].concat(N.filter(function(x){return x!=="台北車站"})),n,String);put($("tryA"),la,a,nm,col(a));put($("tryB"),lb,b,nm,col(b));
+    var v=V.filter(function(k){return of(k).from===a&&of(k).to===b})[0],hd=document.querySelector(".m3l").classList;hd.remove("two");hd.remove("tri");
+    txt($("m3Name"),n);setHtml($("m3Lines"),uniq(V.map(function(k){return of(k).from}).concat(V.map(function(k){return of(k).to})).map(line)).map(function(L){return '<i class="lsg'+(isRail(L)?" sq":L.length>1?" w2":"")+'" role="img" aria-label="'+(LINES[L]||RAIL[L]||{name:L}).name+'" style="--c:'+(LINES[L]||RAIL[L]||{color:S.colors[L]}).color+'">'+lineTx(L)+"</i>"}).join(""));
+    MH=Math.max(180,M3.low(S,v)-46);m3Load(false);$("m3Ln").hidden=true;$("m3Map").hidden=false;keepTop();m3Fit();
+    if(!M3.show(S,v,m3D.glyphs)){$("m3Map").hidden=true;return}
+    $("m3Note").hidden=false;setHtml($("m3Note"),(S.views[v].note||"")+S.note);
+  }
+  ["tryS","tryA","tryB"].forEach(function(id,i){$(id).addEventListener("change",function(){prefs.tri=["tryS","tryA","tryB"].map(function(k){return $(k).value}).slice(0,i?3:1);savePrefs();m3Top()})});
   // 一條線上從 a 站到 b 站依序經過的站
   function passed(L,a,b){var s=[];routesOf(L).forEach(function(r){var i=idx(r,a),j=idx(r,b);if(i<0||j<0||s.length&&s.length<=Math.abs(i-j)+1)return;s=i<j?r.st.slice(i,j+1):r.st.slice(j,i+1).reverse()});return s.map(function(x){return x.id})}
   // 輕軌在這個網站沒有代表色，先用灰色
@@ -3677,7 +3703,8 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   // 平常三班車、一排車廂、月台回報剛好排到螢幕下緣；手機太矮、這一站的圖放不下，就先不留月台回報，再不行連車廂也不留
   function keepTop(){
     var el=$("m3Top"),old=parseFloat(el.style.getPropertyValue("--mh")),p=planNow();
-    if(document.hidden||LAB.on()||!creds)return;
+    if(document.hidden||LAB.on())return;
+    if(!creds){var y=Math.max(MH,Math.min(360,viewH()-46-(parseFloat(getComputedStyle(document.body).paddingTop)||0)-$("tryBox").offsetHeight-58));if(y!==old&&(scrollY<3||!old)){el.style.setProperty("--mh",y+"px");if(!$("m3Map").hidden){m3Fit();M3.size()}}return} // 沒有金鑰：圖、三個選單和金鑰設定剛好一頁
     if(scrollY>2&&old){tallT=0;return} // 往下捲的時候不動
     if(!R.ready&&!R.err&&!p)return; // 還不知道路線：照第一個畫面的樣子等
     var vh=viewH();if(innerHeight>vh+1){tallT=tallT||Date.now();if(Date.now()-tallT>900)vh=innerHeight;else if(old)return}else tallT=0; // 手機的工具列收著快一秒都沒出來，就照看得到的高度
@@ -3735,7 +3762,7 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
   });
   $("keyClear").onclick=function(){creds=null;R.ready=false;lsSet("mrt-tdx-creds",null);lsSet("mrt-tdx-token",null);$("cid").value="";$("csec").value="";secretHint();st.tt=null;st.mode="manual";render();setStatus("","已清除金鑰，目前是手動模式。")};
 
-  if(!creds)$("keyPanel").open=true;
+  if(!creds)$("keyPanel").open=!isM3();
   refreshView();
   // 整頁共用一個時鐘：每次都在整秒一起跳
   (function tick(){setTimeout(function(){if(!FX.holding())render();tickNext();if(LAB.on())LAB.draw();tick()},1005-now()%1000)})();
@@ -3797,5 +3824,6 @@ try{(function(){var p=JSON.parse(localStorage.getItem("mrt-transfer")||"{}")||{}
 </script>
 <script src="map-bg.js" defer></script>
 <script src="map3d.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("m3Re");if(window.M3)M3.onTurn(function(u){var d=((u+180)%360+360)%360-180;b.firstElementChild.style.transform="rotate("+d+"deg)";b.classList.toggle("at",Math.abs(d)<4)})})</script>
 </body>
 </html>

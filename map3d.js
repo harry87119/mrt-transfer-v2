@@ -12,14 +12,19 @@ const hyp=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),RAD=Math.PI/180;
 /* turn：手指滑 1，鏡頭方向轉幾度，繞著 ref 那個轉角轉（mid＝正中間的位置；bow：越往兩端轉得越多，端點就正對那條月台） */
 /* ext：原本的滑動範圍；滑到外面（看列車頭尾）那段照同一個方向再慢慢繞，不要變成平移；cap＝左右各最多再繞幾度（月台快要變成正對鏡頭的一小塊就停） */
 function far(o,u){if(!o.ext)return 0;const h=(x,m)=>{const r=(o.turn2==null?.12:o.turn2)*(30*Math.log1p(Math.exp(Math.min(20,(x-40)/30)))+Math.max(0,x-640));return m>.5?m*Math.tanh(r/m):0},c=o.cap||[20,20];return(o.arc[2]<0?-1:1)*(h(u-o.ext[1],c[1])-h(o.ext[0]-u,c[0]))}
-function aim(o,u){if(o.arc){const f=u-o.mid,t=(o.arc[0]-o.arc[1]*f-o.arc[2]*Math.tanh(f/o.arc[3])-far(o,u))*RAD,c=Math.cos(t),i=Math.sin(t);return[[c,-i],[i,c]]}if(!o.turn)return[o.axis,o.back];const f=u-(o.mid==null?o.u0||0:o.mid),t=(o.turn*f+(o.bow||0)*f*f*f*1e-7)*RAD,c=Math.cos(t),i=Math.sin(t),[x,y]=o.axis,[p,q]=o.back;return[[x*c+p*i,y*c+q*i],[p*c-x*i,q*c-y*i]]}
+/* orb：水平繞一整圈。u＝從下車開門的方向轉了幾度，可以一直轉下去；ref 是圓心，固定在畫面的 orb.c */
+function aim(o,u){if(o.orb){const t=(o.orb.t0-u)*RAD,c=Math.cos(t),i=Math.sin(t);return[[c,-i],[i,c]]}if(o.arc){const f=u-o.mid,t=(o.arc[0]-o.arc[1]*f-o.arc[2]*Math.tanh(f/o.arc[3])-far(o,u))*RAD,c=Math.cos(t),i=Math.sin(t);return[[c,-i],[i,c]]}if(!o.turn)return[o.axis,o.back];const f=u-(o.mid==null?o.u0||0:o.mid),t=(o.turn*f+(o.bow||0)*f*f*f*1e-7)*RAD,c=Math.cos(t),i=Math.sin(t),[x,y]=o.axis,[p,q]=o.back;return[[x*c+p*i,y*c+q*i],[p*c-x*i,q*c-y*i]]}
 /* pin：中間那段只繞著 ref 轉（圓心停在畫面中間），滑過 pin 之後才沿著月台走；pw＝兩段接起來多柔 */
-function pan(o,u){if(o.pin==null)return u;const f=u-o.mid,w=o.pw||30,g=x=>x>8*w?x:w*Math.log1p(Math.exp(x/w)),L=o.pin[0],R=o.pin[1],c=o.creep||0;return c*f+(o.q||1)*(g(f-R)-g(-f-L))+(o.bias||0)}   // bias：圓心在畫面上往左讓多少（平面圖像素）
+function pan(o,u){if(o.orb)return-orbC(o,u);if(o.pin==null)return u;const f=u-o.mid,w=o.pw||30,g=x=>x>8*w?x:w*Math.log1p(Math.exp(x/w)),L=o.pin[0],R=o.pin[1],c=o.creep||0;return c*f+(o.q||1)*(g(f-R)-g(-f-L))+(o.bias||0)}   // bias：圓心在畫面上往左讓多少（平面圖像素）
 /* 圖矮的時候拉近：zoom＝[從哪, 到哪, 每一格放大幾倍, 每一格往下挪多少]，照滑動位置查表，中間接成平滑的曲線。整張圖一起放大，斜度和比例不變 */
-function zoomAt(o,u){const Z=o.zoom;if(!Z)return[1,0];const n=Z[2].length-1,x=Math.max(0,Math.min(n,(u-Z[0])/(Z[1]-Z[0])*n)),k=Math.min(n-1,x|0),t=x-k;
+function zoomAt(o,u){const Z=o.zoom;if(!Z)return[1,0];if(o.orb)return[loop(Z[0],u),loop(Z[1],u)];const n=Z[2].length-1,x=Math.max(0,Math.min(n,(u-Z[0])/(Z[1]-Z[0])*n)),k=Math.min(n-1,x|0),t=x-k;
   return[Z[2],Z[3]].map(a=>{const p=a[k],q=a[k+1],m=k?(q-a[k-1])/2:0,l=k<n-1?(a[k+2]-p)/2:0,d=q-p;return p+t*(m+t*(3*d-2*m-l+t*(m+l-2*d)))})}
+const refAt=(o,u)=>{const q=o.orb;if(!q)return o.ref;const c=Math.cos((u+q.p)*RAD);return[q.at[0]+q.d[0]*c,q.at[1]+q.d[1]*c]};
+/* 一圈的表：每一格的值首尾相接 */
+function loop(T,u){const n=T.length,x=((u/360%1)+1)%1*n,k=x|0,t=x-k,a=T[(k+n-1)%n],p=T[k%n],q=T[(k+1)%n],b=T[(k+2)%n],m=(q-a)/2,l=(b-p)/2,d=q-p;return p+t*(m+t*(3*d-2*m-l+t*(m+l-2*d)))}
+const orbC=(o,u)=>{const q=o.orb;return q.C?loop(q.C,u)/(o.s||1)/zoomAt(o,u)[0]:0};
 function view(o){
-  const s=o.s||1,U0=o.u||0,u=pan(o,U0),[A,B]=aim(o,U0),D=o.dist,hi=o.eye+o.gap*o.top,vw=o.vw||0,sh=o.shift+(o.k||0)*(U0-(o.mid==null?o.u0||0:o.mid)),y0=o.y0||0,[rx,ry]=o.ref,[zz,zy]=zoomAt(o,U0);
+  const s=o.s||1,U0=o.u||0,u=pan(o,U0),[A,B]=aim(o,U0),D=o.dist,hi=o.eye+o.gap*o.top,vw=o.vw||0,sh=o.orb?orbC(o,U0):o.shift+(o.k||0)*(U0-(o.mid==null?o.u0||0:o.mid)),y0=o.y0||0,[rx,ry]=refAt(o,U0),[zz,zy]=zoomAt(o,U0);
   const V=p=>{const e=p[0]-rx,n=ry-p[1],a=e*A[0]+n*A[1],w=D/(D+e*B[0]+n*B[1]);return[((a-u-sh)*w+sh)*s*zz+vw/2+(o.off||0),((hi-p[2])*w+y0)*zz+zy,w]};
   V.near=(x,y,p)=>{const e=p[0]-rx,n=ry-p[1],a=e*A[0]+n*A[1],b=e*B[0]+n*B[1],qa=pan(o,o.u0||0)+o.shift-a,qb=-D-b,L=Math.hypot(qa,qb);   // 平面上這個方向有多朝著鏡頭（用起始位置算，滑動時不變）
     return((x*A[0]-y*A[1])*qa+(x*B[0]-y*B[1])*qb)/L};
@@ -300,10 +305,10 @@ function gpu(g){
       for(const j of T){a.push(...ps[j],f.b||0,f.sh?f.sh[j]:0,...k);if(f.vn)e.push(...ps[j],...f.vn[j])}}
     for(const l of M.N){const k=v(l.col);for(const[p,q,x]of[[l.p,l.q,1],[l.p,l.q,-1],[l.q,l.p,1],[l.p,l.q,1],[l.q,l.p,1],[l.q,l.p,-1]])w.push(...p,...q,x,.6,l.w/2,...k)}
     const x=[];for(const l of L2){const ps=l.cs.flat(),k=v(l.col),[X,Y,m]=at[l.no];for(const j of tri(l.cs)){const a=ps[j][0]-X;x.push(a,Y+m*a-ps[j][1],l.no,...k)}}put('text',x);
-    put('solid',s);put('bill',bl);put('hot',h);put('wire',w);put('edge',e);const d=(near-far)*.4+.01,D=V.o.dist,[rx,ry]=V.o.ref,R=Math.max(...M.F.flatMap(f=>f.c[0].map(p=>Math.hypot(p[0]-rx,p[1]-ry))));near=Math.max(near+d,D/(D-Math.min(R,D*.8)));far=Math.min(far-d,D/(D+R))}   // 鏡頭繞圈時，模型兩端會比第一眼更近、更遠
+    put('solid',s);put('bill',bl);put('hot',h);put('wire',w);put('edge',e);const d=(near-far)*.4+.01,D=V.o.dist,[rx,ry]=V.o.ref,R=Math.max(...M.F.flatMap(f=>f.c[0].map(p=>Math.hypot(p[0]-rx,p[1]-ry))))+(o.orb?o.orb.m:0);near=Math.max(near+d,D/(D-Math.min(R,D*.8)));far=Math.min(far-d,D/(D+R))}   // 鏡頭繞圈時，模型兩端會比第一眼更近、更遠
   function pass(P,n){const b=B[n];if(!b||!b.n)return;g.useProgram(P.p);for(const k in U)g.uniform4fv(P.u[k],U[k]);g.bindBuffer(g.ARRAY_BUFFER,b.b);let o=0;for(let i=0;i<4;i++)i<P.at.length?g.enableVertexAttribArray(i):g.disableVertexAttribArray(i);P.at.forEach((a,i)=>{g.vertexAttribPointer(i,a[1],g.FLOAT,false,P.n*4,o*4);o+=a[1]});return()=>g.drawArrays(g.TRIANGLES,0,b.n/P.n)}
   /* W、H 是畫布真正的像素，vw、vh 是版面大小 */
-  function draw(V,at,W,H,vw,vh,rim){const o=V.o,k1=-2/(near-far),k0=1-k1*far;U={A:[...V.A,...V.B],C:[...o.ref,o.dist,V.u+V.sh],E:[V.sh,o.s||1,o.eye+o.gap*o.top,o.y0||0],Z:[vw,vh,k0,k1],Q:[...V.zoom,0,0]};
+  function draw(V,at,W,H,vw,vh,rim){const o=V.o,k1=-2/(near-far),k0=1-k1*far;U={A:[...V.A,...V.B],C:[...refAt(o,o.u),o.dist,V.u+V.sh],E:[V.sh,o.s||1,o.eye+o.gap*o.top,o.y0||0],Z:[vw,vh,k0,k1],Q:[...V.zoom,0,0]};
     at.forEach((a,i)=>{const v=a[4]==null?1:a[4];T8.set(a.slice(0,4),i*4);O8[i]=v;if(v<.04)T8[i*4]=-9999});
     g.viewport(0,0,W,H);g.disable(g.CULL_FACE);g.disable(g.BLEND);g.enable(g.DEPTH_TEST);g.depthFunc(g.LESS);g.clearColor(0,0,0,0);g.clearDepth(1);g.clearStencil(0);g.stencilMask(255);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT|g.STENCIL_BUFFER_BIT);g.disable(g.STENCIL_TEST);
     const go=(P,n)=>{const f=pass(P,n);f&&f()};go(solid,'solid');go(bill,'bill');go(wire,'wire');
@@ -329,7 +334,7 @@ function lows(S,o,M){const V=view({...o,u:o.u0}),L={},add=(f,p)=>{const e=p[0]-o
   const Z=S.camera.alt;if(Z)Z.plates.forEach((I,i)=>{for(const p of S.plates)if(I.includes(p.id)){const f=p.floor;const t=S.floors[f]*V.gap-(S.real?(p.kind=='hall'?S.real.slab:S.real.plat)/S.mPerPx*V.s:5);p.poly.forEach((a,j)=>{const b=p.poly[(j+1)%p.poly.length],n=Math.ceil(hyp(a,b)/6);for(let k=0;k<n;k++)add('$'+i,[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,t])})}});
   return L}
 /* alt＝滑到另一家公司的車站那一頭時，樓層欄換成那邊自己的樓層（層數一樣多）：since 到 till 之間帶子慢慢移過去；turn 給頁面換字用，0 到 1 */
-const turn=(S,u)=>{const Z=S.camera.alt;if(!Z)return 0;const k=Math.max(0,Math.min(1,(u-Z.since)/(Z.till-Z.since)));return k*k*(3-2*k)};
+const turn=(S,u)=>{const Z=S.camera.alt;if(!Z)return 0;if(S.side)return S.side(u);const k=Math.max(0,Math.min(1,(u-Z.since)/(Z.till-Z.since)));return k*k*(3-2*k)};
 const levels=(S,o,u)=>{const A=levels0(S,o,u),k=turn(S,u);if(!k)return A;const V=view({...o,u}),l=o.cut||38;let top=o.head||42,t=top;return A.map((a,i)=>{let y=-1e9;for(const p of o.low['$'+i]){const[x,h]=V(p),d=x<l?l-x:x>o.vw?x-o.vw:0;y=Math.max(y,h-Math.min(S.bandEdge?1e9:26,d*(S.bandEdge||.25)))}y=Math.max(y+1.2,t+(S.camera.alt.min||22));t=y;y=a.y+(y-a.y)*k;const r={...a,top,y};if(k>.5)r.f=S.camera.alt.names[i].join('');top=y;return r})};
 /* 每一層的帶子跟著視角變：下緣＝這一層現在畫面上最低的東西，下一層從那裡開始。還沒滑進畫面的東西，離邊越近越算數，所以帶子是慢慢動，不會跳；整層都不在畫面上時也留一條的高度 */
 const levels0=(S,o,u)=>{const V=view({...o,u}),[zz,zy]=V.zoom,l=o.cut||38,Q=order(S),G=(S.floors[Q[0]]-(Q[1]?S.floors[Q[1]]:-60))*V.gap*zz;let top=(o.head||42)*zz+zy;return Q.flatMap(f=>{let y=-1e9;for(const p of o.low[f]){const[x,h]=V(p),d=x<l?l-x:x>o.vw?x-o.vw:0,q=h-(S.bandEdge?d*S.bandEdge:Math.min(26,d*.25));if(q>y)y=q}const r={f,top,y:Math.max(y+1.2,top+(S.bandMin?S.bandMin[f]:G*.8))};const N=S.thin&&S.thin[f],R=[];if(N){let m=1e9;for(const p of o.low['^'+f]){const[x,h]=V(p),d=x<l?l-x:x>o.vw?x-o.vw:0;m=Math.min(m,h+d*(S.bandEdge||.25))}m=Math.min(m,r.y-12);const k=Math.max(S.thinMin||8,(m-1.2-top)/N.length);for(const n of N){R.push({f:n,top,y:top+k,thin:1});top+=k}r.top=top;r.y=Math.max(r.y,top+12)}
@@ -345,7 +350,21 @@ function sideAt(S,o){   // 哪一側的月台在畫面上露得比較多，整�
   let[u,d]=at;const s=o.start,r=S.sides.findIndex(D=>D.rows.some(r=>r.cars&&r.cars.includes(S.ride.from)));   // 第一眼一定是要下車的那一側
   if(s!=null)u=(r>0)==(d>0)?Math.min(u,s-34):Math.max(u,s+34);
   return d>0?[u-10,u+10]:[u+10,u-10]}
-function column(S,o,u){const R=colRows(S),V=view({...o,u}),[zz,zy]=V.zoom;let B,k;
+const TOPL=50;   // 跑到站名後面的樓層字不寫
+/* 轉整圈時，樓層字對準圓心那裡的樓板高度：不管轉到哪，中間那塊樓板永遠跟字對齊。兩家公司樓層名稱不同時，圓心靠近哪一邊就寫哪一邊的 */
+function columnOrb(S,o,u){const V=view({...o,u}),p=refAt(o,u),R=colRows(S),alt=S.camera.alt,Q=rows(S),two=alt||S.sides;
+  const pf=id=>S.plates.find(q=>q.id==id),cols=[[],[]];R.forEach((r,j)=>cols[r.col].push({r,j,f:r.thin&&!r.guest?null:S.sides?pf(r.plates[0]).floor:r.col?S.plates.find(q=>alt.plates[r.i].includes(q.id)).floor:Q[r.i].f}));
+  for(const c of cols){c.forEach((e,i)=>{e.y=e.f==null?null:V([...p,S.floors[e.f]*V.gap])[1]});
+    c.forEach((e,i)=>{if(e.y!=null)return;let a=i-1,b=i+1;while(c[a].f==null)a--;while(c[b].f==null)b++;e.y=c[a].y+(c[b].y-c[a].y)*(i-a)/(b-a)})}
+  let k=0;if(two){const far=L=>Math.min(...L.map(q=>{const X=q.poly.map(a=>a[0]),Y=q.poly.map(a=>a[1]);return Math.hypot(Math.max(0,Math.min(...X)-p[0],p[0]-Math.max(...X)),Math.max(0,Math.min(...Y)-p[1],p[1]-Math.max(...Y)))})),pl=S.plates.filter(q=>q.kind=='platform'),in1=q=>S.sides?S.sides[1].home.includes(q.id):alt.plates.some(a=>a.includes(q.id)),A=pl.filter(q=>!in1(q)),B=pl.filter(in1);k=A.length&&B.length?soft(lin(far(A)-far(B)-8,-6,6)):B.length?1:0}
+  const labs=[],same=(a,b)=>a&&b&&a.r.n==b.r.n&&(a.r.w||'')==(b.r.w||'')&&Math.abs(a.y-b.y)<1;
+  cols.forEach((c,d)=>c.forEach((e,i)=>{const r=e.r,g=Math.min(i?e.y-c[i-1].y:99,i<c.length-1?c[i+1].y-e.y:99),w=r.w?lin(i?e.y-c[i-1].y:99,24,30):0,tw=two&&same(e,cols[1-d][i]),a=!two?1:tw?d?0:1:lin(d?k:1-k,.5,1);
+    labs[e.j]={n:r.n,w:r.w,thin:r.thin,col:d,y:e.y+6*w,h:g,a:a*(r.guest?lin(g,20,26):r.thin?lin(g,10,13):lin(i&&!c[i-1].r.guest&&!c[i-1].r.thin?e.y-c[i-1].y:99,11,14))*lin(e.y,TOPL,TOPL+8)*lin(o.H-e.y,4,12),c:w}}));
+  const band=c=>c.map((e,i)=>({top:i?(c[i-1].y+e.y)/2:Math.min(o.head||42,e.y-10),y:i<c.length-1?(e.y+c[i+1].y)/2:e.y+(i?e.y-c[i-1].y:60)/2,odd:i%2,a:1}));
+  const B=cols.filter(c=>c.length).map(band);
+  return{labs,bands:S.sides?B.flatMap((b,d)=>b.map(q=>({...q,a:d?k:1-k}))):B[1]?B[0].map((b,i)=>({...b,top:b.top+(B[1][i].top-b.top)*k,y:b.y+(B[1][i].y-b.y)*k})):B[0],k}}
+
+function column(S,o,u){if(o.orb)return columnOrb(S,o,u);const R=colRows(S),V=view({...o,u}),[zz,zy]=V.zoom;let B,k;
   if(S.sides){const Q=o.sideAt||(o.sideAt=sideAt(S,o));k=soft(lin(u,Q[0],Q[1]));const l=o.cut||38,e=S.bandEdge||.25,top0=(o.head||42)*zz+zy;
     const off=x=>x<l?l-x:x>o.vw?x-o.vw:0;
     B=S.sides.map((D,d)=>{let top=top0;const out=[];D.rows.forEach((r,i)=>{if(r.thin){out.push(null);return}let y=-1e9;for(const p of o.low['%'+d+'_'+i]||[]){const[x,h]=V(p);y=Math.max(y,h-off(x)*e)}const n=out.length&&out[out.length-1]===null,min=r.min||17;let b={top,y:Math.max(y+1.2,top+min+(n?12:0))};
@@ -410,7 +429,7 @@ const T=Station3D,$=i=>document.getElementById(i),box=$('m3Map'),bk=$('m3Bk'),gv
 const cv=gv.cloneNode();cv.removeAttribute('id');gv.after(cv);
 const VW=361,TOP=42,PB=12,ZMAX=1.3,ZMIN=.5,PAL={day:{chip:'#dededa',fg:'#1a1c1f',muted:'#565a60'},night:{chip:'#3b3e43',fg:'#f2f2f0',muted:'#a9acb1'}};
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let key='',ST,S,RIDE,FIT,GLY,LAB=[],TINT=[],o=null,P,model,G=null,GL=null,kG=1.5,cx=null,img=null,k=1,W=0,H=0,u=0,lo=0,hi=0,shown=NaN,vel=0,last=0,drag=null,raf=0,moved=0,slow=false,cost=[],need=[],seen;
+let home=null,turned=null,PTS=null,key='',ST,S,RIDE,FIT,GLY,LAB=[],TINT=[],o=null,P,model,G=null,GL=null,kG=1.5,cx=null,img=null,k=1,W=0,H=0,u=0,lo=0,hi=0,shown=NaN,vel=0,last=0,drag=null,raf=0,moved=0,slow=false,cost=[],need=[],seen;
 const useCPU=()=>{G=null;gv.hidden=true;cv.hidden=false};
 function useGPU(){try{GL=GL||gv.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:true,premultipliedAlpha:true,powerPreference:'high-performance'});
   if(!GL||GL.isContextLost())return useCPU();G=T.gpu(GL);kG=GL.getParameter(GL.SAMPLES)>1?1:1.5;gv.hidden=false;cv.hidden=true}catch(e){useCPU()}}
@@ -418,7 +437,7 @@ gv.addEventListener('webglcontextlost',e=>{e.preventDefault();useCPU();if(o)draw
 gv.addEventListener('webglcontextrestored',()=>{useGPU();if(o){load();draw(true)}});
 
 /* 每個位置看得到的東西最高、最低在哪已經量好（fit.e）：照框的高度挑倍數，最多放大 1.3 倍，再抹平，滑動時慢慢變、不會碰到站名 */
-function zoom(){const E0=FIT.e[0],E1=FIT.e[1],N=E0[0].length-1,w=3,at=(a,i)=>a[Math.max(0,Math.min(N,i))],room=o.H-TOP-PB,U=i=>o.min+(o.max-o.min)*i/N;
+function zoom(){if(o.orb)return orbit();const E0=FIT.e[0],E1=FIT.e[1],N=E0[0].length-1,w=3,at=(a,i)=>a[Math.max(0,Math.min(N,i))],room=o.H-TOP-PB,U=i=>o.min+(o.max-o.min)*i/N;
   const sm=(a,n)=>{for(let q=0;q<n;q++)a=a.map((_,i)=>(at(a,i-1)+2*at(a,i)+at(a,i+1))/4);return a};
   const E=E0[0].map((a,i)=>room>=E0[1][i]-a?[a,E0[1][i]]:[E1[0][i],E1[1][i]]);
   const need=E.map((e,i)=>Math.max(ZMIN,Math.min(Math.abs(U(i)-o.u0)<(o.max-o.min)/N?FIT.k:9,ZMAX,room/(e[1]-e[0])))),mn=need.map((_,i)=>{let m=9;for(let q=-w;q<=w;q++)m=Math.min(m,at(need,i+q));return m});
@@ -426,20 +445,68 @@ function zoom(){const E0=FIT.e[0],E1=FIT.e[1],N=E0[0].length-1,w=3,at=(a,i)=>a[M
     for(let q=0;q<400;q++)mid=sm(mid,1).map((v,i)=>{v+=(want[i]-v)*.012;const a=TOP+1-E[i][0]*Z[i],b=o.H-7-E[i][1]*Z[i];return a>b?(a+b)/2:Math.max(a,Math.min(b,v))});
     mid=sm(mid,1);let bad=false;E.forEach((e,i)=>{if(e[0]*Z[i]+mid[i]<TOP-1.5||e[1]*Z[i]+mid[i]>o.H-4.5){bad=true;for(let q=-w;q<=w;q++)if(mn[i+q])mn[i+q]=Math.max(ZMIN,mn[i+q]-.02)}});if(!bad)break}
   o.zoom=[o.min,o.max,Z,mid]}
+/* 指定起點角度的車站：[起點面對的方位, 圓心在路線上的位置]，位置 0＝下車月台的手扶梯、180＝要搭的線；不再自動找角度 */
+const START={'七張':[-147,237],'北投':[-52,252],'北投|支北投':[128,72],'南港|頂埔':[-180,0]},EYE={'板橋':110,'南港':400};
+/* 轉一圈：u＝0 圓心在下車月台要搭的手扶梯，轉到背面（180 度）圓心在要搭那條線的手扶梯，中間平滑移過去，所以一圈會沿著路線走一趟再回來。r＝手指滑 1 px 轉幾度 */
+const ORB=(S,ride,cam)=>{const box=p=>[0,1].map(k=>{const a=p.poly.map(q=>q[k]);return[Math.min(...a),Math.max(...a)]}),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],avg=L=>[0,1].map(k=>L.reduce((s,p)=>s+p[k],0)/L.length);
+  const side=n=>{const t=S.trains.find(t=>t.to==n);let P;if(t){const m=mid(...t.edge),q=[m[0]-t.out[0]*3,m[1]-t.out[1]*3],d=p=>{const b=box(p);return Math.hypot(...[0,1].map(k=>Math.max(0,b[k][0]-q[k],q[k]-b[k][1])))};const on=S.plates.filter(p=>p.kind=='platform'&&p.floor==t.floor),own=on.filter(p=>p.line==t.line);P=(own.length?own:on).sort((a,b)=>d(a)-d(b)).slice(0,1)}
+    else P=S.plates.filter(p=>p.kind=='platform'&&!p.dim&&p.line==(n=='台鐵'?'TRA':'THSR'));
+    const hit=S.banks.filter(b=>b.hot&&P.some(p=>{const c=box(p),e=b.lo==p.floor?b.a:b.up==p.floor?b.b:null;return e&&e[0]>=c[0][0]-2&&e[0]<=c[0][1]+2&&e[1]>=c[1][0]-2&&e[1]<=c[1][1]+2}));
+    if(!hit.length){const c=avg(P.map(p=>mid([box(p)[0][0],box(p)[1][0]],[box(p)[0][1],box(p)[1][1]]))),L=S.banks.filter(b=>b.hot&&P.some(p=>b.lo==p.floor||b.up==p.floor)).map(b=>({b,n:Math.hypot(mid(b.a,b.b)[0]-c[0],mid(b.a,b.b)[1]-c[1])})).sort((a,b)=>a.n-b.n);if(L.length)hit.push(L[0].b)}   // 月台旁邊的大廳才有手扶梯（環狀線）
+    return{t,P,hit:hit.map(b=>b.id),at:avg((hit.length?hit:P.map(p=>({a:[box(p)[0][0],box(p)[1][0]],b:[box(p)[0][1],box(p)[1][1]]}))).map(b=>mid(b.a,b.b)))}},A=side(ride.from),B=side(ride.to);
+  let x,y;if(A.t){[x,y]=A.t.out;x=-x;y=-y}else{   // 台鐵、高鐵沒畫列車，兩邊都可能開門：取面向捷運的那一邊
+    const q=A.P[0].poly;let L=0,e;q.forEach((a,i)=>{const b=q[(i+1)%q.length];let l=0;const t=[b[0]-a[0],b[1]-a[1]],n=Math.hypot(...t);l=n;if(l>L){L=l;e=[t[0]/n,t[1]/n]}});if(q.length>4){let m=0;q.forEach(a=>q.forEach(b=>{const n=Math.hypot(b[0]-a[0],b[1]-a[1]);if(n>m){m=n;e=[(b[0]-a[0])/n,(b[1]-a[1])/n]}}))}
+    x=-e[1];y=e[0];if(x*(B.at[0]-A.at[0])+y*(B.at[1]-A.at[1])<0){x=-x;y=-y}}
+  const m=mid(A.at,B.at),d=[(A.at[0]-B.at[0])/2,(A.at[1]-B.at[1])/2];
+  const t00=Math.atan2(x,-y)*180/Math.PI,st=START[S.name+'|'+ride.from]||START[S.name];
+  return{first:A.hit,p:st?st[1]:0,fix:!!st,t0:st?st[0]:t00,b:st?st[0]-t00:0,at:m,d,m:Math.hypot(...d),eye:EYE[S.name]||cam.eye,dist:2000,r:.5,C:[20],rail:A.t?0:1}};   // t0＝起始時面對的方位
+/* 每 5 度量一次畫面裡的東西最高、最低在哪，算出放多大、上下擺哪裡，再抹平，轉的時候慢慢變 */
+function orbit(){const N=72,room=o.H-TOP-PB;
+  if(!PTS){PTS=[];const z=f=>(f in S.floors?S.floors[f]:S.mids[f])*o.gap;for(const p of S.plates)p.poly.forEach((a,j)=>{const b=p.poly[(j+1)%p.poly.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12);for(let i=0;i<n;i++)PTS.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,z(p.floor)-4])});
+    for(const c of model.cars)for(const f of model.F)if(f.i==c.i&&f.sh)PTS.push(f.c[0][0])}
+  const ext=(i,zz)=>{o.zoom=[[zz],[0]];const V=T.view({...o,u:i*360/N});let a=1e9,b=-1e9;for(const p of PTS){const q=V(p);if(q[0]>38&&q[0]<VW){a=Math.min(a,q[1]);b=Math.max(b,q[1])}}return[a,b]};
+  const at=(a,i)=>a[(i+N)%N],sm=(a,n)=>{for(let q=0;q<n;q++)a=a.map((_,i)=>(at(a,i-1)+2*a[i]+at(a,i+1))/4);return a};
+  let Z=[...Array(N)].map((_,i)=>{let zz=ZMAX;while(zz>ZMIN){const[a,b]=ext(i,zz);if(b-a<=room)break;zz-=.02}return zz});
+  Z=Z.map((_,i)=>Math.min(...[-2,-1,0,1,2].map(d=>at(Z,i+d))));Z=sm(Z,6);
+  /* 抹平以後再量一次：還會碰到站名或底邊的角度，附近一起再縮小一點 */
+  let Y;for(let n=0;n<30;n++){const E=Z.map((zz,i)=>ext(i,zz));Y=sm(E.map(([a,b])=>(TOP+o.H-PB)/2-(a+b)/2),4);let bad=0;const D=E.map(([a,b],i)=>{const over=Math.max(TOP-1-a-Y[i],b+Y[i]-o.H+4);if(over>0){bad=1;return Math.min(.06,.01+over/600)}return 0});if(!bad)break;
+    Z=Z.map((z,i)=>Math.max(.36,z-Math.max(...[-3,-2,-1,0,1,2,3].map(d=>at(D,i+d)))));Z=sm(Z,2)}
+  o.fitbad=Z.map((zz,i)=>{const[a,b]=ext(i,zz);return Math.max(0,TOP-a-Y[i],b+Y[i]-o.H)}).reduce((a,b)=>Math.max(a,b));
+  o.zoom=[Z,Y]}
+/* 正對開門的方向時，第一座要搭的手扶梯被擋住：往左右各找最近的角度，轉到看得到六成為止，最多 45 度。回傳轉了幾度 */
+function clear(){if(o.orb.fix)return 0;const q=o.orb,keep={at:q.at,d:q.d,t0:q.t0,C:q.C},id=new Set(q.first.map(n=>model.ids.indexOf(n)));if(!id.size)return 0;
+  const solo={F:model.F.filter(f=>id.has(f.i)),N:[]},cnt=R=>{let n=0;for(let i=0;i<R.I.length;i++)if(id.has(R.I[i]))n++;return n},L=model.L2;model.L2=[];
+  q.at=[keep.at[0]+keep.d[0],keep.at[1]+keep.d[1]];q.d=[0,0];o.zoom=null;let best=[-1,0];
+  for(let a=0;a<=45;a+=5){let hit=0;for(const g of a?[-1,1]:[1]){const V=T.view({...o,u:a*g}),b=[0,0,VW,640],s=cnt(T.raster(solo,V,b,.4)),v=s?cnt(T.raster(model,V,b,.4))/s:0;if(v-a*.004>best[0]){best=[v-a*.004,a*g,v]}if(v>=.6)hit=1}if(hit)break}
+  model.L2=L;Object.assign(q,keep);q.t0=keep.t0-best[1];q.seen=best[2];return q.off=best[1]}
+
+/* 左右很長的車站：跟原本一樣左右滑、只轉一點弧度。板橋接成一座以後大小變了，所以現場重量每個位置最高、最低在哪（其他站用原本量好的） */
+const ARC=new Set(['板橋','松山','南京復興','頭前庄','北門']);
+function slide(){const own=S.name!='板橋';if(!own)FIT={...FIT,zoom:null,at:null};o.zoom=FIT.zoom;[o.min,o.max]=FIT.zoom||words(o);
+  model=T.build(S,T.view({...o,u:o.u0}),P,RIDE);o.low=T.lows(S,o,model);o.at=(FIT.at||[]).map(a=>Object.assign([...a.o],{h:a.h,sz:a.z,a:a.v,e:a.e,dz:a.d,dy:a.y}));
+  if(!own){const alt=S.camera.alt.plates.flat(),pl=S.plates.filter(p=>p.kind=='platform'&&p.line!='Y'),c=(38+VW)/2,gap=(u,L)=>{const V=T.view({...o,zoom:null,u});return Math.min(...L.map(p=>{const x=p.poly.map(a=>V([...a,0])[0]),a=Math.min(...x),b=Math.max(...x);return Math.max(0,a-c,c-b)+.2*Math.abs((a+b)/2-c)}))},A=pl.filter(p=>!alt.includes(p.id)),B=pl.filter(p=>alt.includes(p.id));
+    const df=u=>gap(u,A)-gap(u,B),t0=S.trains.find(t=>t.to==RIDE.from),d0=df(o.u0),w=t0&&t0.line=='BL'?-1:t0?0:1,bias=w&&d0*w<14&&d0*w>-90?w*14-d0:0;   // 一打開先寫下車那一邊的樓層
+    S.side=u=>{const k=Math.max(0,Math.min(1,(df(u)+bias+12)/24));return k*k*(3-2*k)};
+    const N=48,Q=[],z=f=>(f in S.floors?S.floors[f]:S.mids[f])*o.gap,E=[[],[]];for(const p of S.plates)p.poly.forEach((a,j)=>{const b=p.poly[(j+1)%p.poly.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12)||1;for(let i=0;i<n;i++)Q.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,z(p.floor)-4])});
+    for(const c of model.cars)for(const f of model.F)if(f.i==c.i&&f.sh)Q.push(f.c[0][0]);
+    for(let i=0;i<=N;i++){const V=T.view({...o,zoom:null,u:o.min+(o.max-o.min)*i/N});let a=1e9,b=-1e9;for(const p of Q){const q=V(p);if(q[0]>38&&q[0]<VW){a=Math.min(a,q[1]-6);b=Math.max(b,q[1]+4)}}E[0].push(a);E[1].push(b)}
+    FIT.e=[E,E];FIT.k=9}}
+
 const words=z=>T.range(S,z,v=>T.signs(S,T.view({...z,u:v,nohide:1}),P,RIDE,()=>0),TOP,14);
 function setup(){  // 換站、換方向：模型蓋一次就好，滑動時只換看的位置
   const day=document.documentElement.classList.contains('lite');P={...PAL[day?'day':'night'],day,line:S.colors,digits:GLY.digits,glyphs:GLY.sign};
   o={...S.camera,y0:FIT.y0,H:FIT.H,gap:S.camera.s,top:Math.max(...Object.values(S.floors)),u0:S.camera.start,vw:VW,cut:38,zoom:FIT.zoom};
-  o.tell=(n,f)=>{need=n;seen=f};[o.min,o.max]=words(o);if(FIT.zoom)[o.min,o.max]=FIT.zoom;model=T.build(S,T.view({...o,u:o.u0}),P,RIDE);o.low=T.lows(S,o,model);o.at=FIT.at?FIT.at.map(a=>Object.assign([...a.o],{h:a.h,sz:a.z,a:a.v,e:a.e,dz:a.d,dy:a.y})):T.place(S,o,P,RIDE);load();fit()}
+  if(ARC.has(S.name)){slide();load();return fit()}o.orb=ORB(S,RIDE,S.camera);o.ref=o.orb.at;o.eye=o.orb.eye;o.dist=o.orb.dist;o.y0=0;o.zoom=null;o.u0=0;[o.min,o.max]=[-1e9,1e9];need=[];o.gain=1;o.s0=o.s;S.camera={...S.camera,both:1};S.camera.side2=['N','E','S','W'].filter(d=>d!=S.camera.side);model=T.build(S,T.view({...o,u:o.orb.b}),P,RIDE);o.low=T.lows(S,o,model);o.at=[];PTS=null;clear();load();fit()}
 function load(){if(G)try{const V=T.view({...o,u:o.u0,all:1});G.load(model,V,T.rgb(P.fg),T.signs(S,V,P,RIDE,()=>0),T.spots(S,V,P,RIDE))}catch(e){useCPU()}}
 function fit(){W=box.clientWidth;H=box.clientHeight;if(!W||!H||!o)return;k=W/VW;o.H=H/k;sd.style.width=38*k+'px';zoom();[lo,hi]=[Math.min(o.min,o.u0),Math.max(o.max,o.u0)];
   for(const c of need){let ok=false,n=0;for(let q=lo;q<=hi&&!ok;q+=3)ok=seen(c,q);while(!ok&&n++<24)if(ok=seen(c,lo-n))lo-=n;else if(ok=seen(c,hi+n))hi+=n}
+  if(!o.orb){const any=q=>{const V=T.view({...o,u:q});return S.plates.some(p=>{const x=p.poly.map(a=>V([...a,0])[0]);return Math.max(...x)>110&&Math.min(...x)<VW-70})};while(hi>o.u0+5&&!any(hi))hi-=5;while(lo<o.u0-5&&!any(lo))lo+=5}   // 滑到底不要變成一片空白
   img=null;clamp();draw(true)}   // 放大以後，頭尾的車廂和車頭前的字差一點點才滑得到的，往外多滑剛好的量
 const clamp=()=>{const q=Math.max(lo,Math.min(hi,u)),c=q!=u;u=q;return c};
 function floors(){const C=T.column(S,o,u);
   C.labs.forEach((l,i)=>{const e=LAB[i],s=e.style;s.opacity=l.a.toFixed(3);s.visibility=l.a>.01?'visible':'hidden';s.transform=`translateY(${(l.y*k-(l.thin?6:8.2)).toFixed(2)}px)`;if(l.w)e.firstChild.style.opacity=l.c.toFixed(3)});
   C.bands.forEach((b,i)=>{const e=C.bands[i+1],y=!e||e.top<b.top?Math.max(b.y,o.H):b.y;for(const t of TINT){const s=t[i].style;s.opacity=b.odd?b.a.toFixed(3):0;s.transform=`translateY(${(b.top*k).toFixed(2)}px) scaleY(${((y-b.top)*k/100).toFixed(4)})`}})}
-function draw(sharp){if(!o||!W)return;shown=u;floors();const d=Math.min(devicePixelRatio||1,3),t0=performance.now(),V=T.view({...o,u});
+function draw(sharp){if(!o||!W)return;shown=u;floors();turned&&turned(o.orb?u:0);const d=Math.min(devicePixelRatio||1,3),t0=performance.now(),V=T.view({...o,u});
   if(G)try{const q=(slow&&!sharp?2:Math.max(2,d))*kG,w=Math.round(W*q),h=Math.round(H*q);if(gv.width!=w||gv.height!=h){gv.width=w;gv.height=h}G.draw(V,T.spots(S,V,P,RIDE),w,h,VW,o.H,2.6);
     if(!sharp&&!slow){cost.push(performance.now()-t0);if(cost.length>40){cost.sort((a,b)=>a-b);slow=cost[20]>14;cost=[]}}return}catch(e){useCPU()}
   cx=cx||cv.getContext('2d');if(!cx)return;const n=sharp?2:1,M=model;M.L2=T.signs(S,V,P,RIDE,n=>M.ids.indexOf(n));const R=T.raster(M,V,[0,0,VW,o.H],(sharp?d:Math.min(d,1.5))*k*n);T.ring(R,M,V,T.rgb(P.fg),2.6);
@@ -447,24 +514,28 @@ function draw(sharp){if(!o||!W)return;shown=u;floors();const d=Math.min(devicePi
 
 /* 手指在動或還在滑行時才每一格跑，停下來就完全不畫 */
 const ask=()=>{moved=performance.now();if(!raf)raf=requestAnimationFrame(step)};
-function step(t){raf=0;const now=performance.now(),g=o.gain||1;if(!drag&&vel){const dt=Math.min(40,t-last);if(dt>0){last=t;u+=vel*dt;vel*=Math.exp(-dt*g/220);if(clamp()||Math.abs(vel)<.02)vel=0}moved=now}
+function step(t){raf=0;const now=performance.now(),g=o.gain||1;if(!drag&&vel){const dt=Math.min(40,t-last);if(dt>0){last=t;u+=vel*dt;vel*=Math.exp(-dt*g/220);if(clamp()||Math.abs(vel)<.008)vel=0}moved=now}
+  if(home){const p=Math.min(1,(now-home.t)/home.d),e=p*p*(3-2*p);u=home.a+(home.b-home.a)*e;if(p==1){u=0;home=null}moved=now}
   if(u!=shown)draw(false);if(now-moved<120)raf=requestAnimationFrame(step);else if(!G||slow)draw(true)}
-box.addEventListener('pointerdown',e=>{if(!o||!e.isPrimary||e.button)return;vel=0;drag={id:e.pointerId,x:e.clientX,u,go:false,log:[[e.timeStamp,e.clientX]]}});
+box.addEventListener('pointerdown',e=>{if(!o||!e.isPrimary||e.button)return;vel=0;home=null;drag={id:e.pointerId,x:e.clientX,u,go:false,log:[[e.timeStamp,e.clientX]]}});
 box.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const dx=e.clientX-drag.x;
   if(!drag.go){if(Math.abs(dx)<4)return;drag.go=true;drag.x=e.clientX;try{box.setPointerCapture(e.pointerId)}catch(_){}return}
-  u=drag.u-dx/k*(o.gain||1)/o.s;if(clamp()){drag.u=u;drag.x=e.clientX}drag.log.push([e.timeStamp,e.clientX]);if(drag.log.length>12)drag.log.shift();ask()});
+  u=drag.u-dx/k*(o.orb?o.orb.r:(o.gain||1)/o.s);if(clamp()){drag.u=u;drag.x=e.clientX}drag.log.push([e.timeStamp,e.clientX]);if(drag.log.length>12)drag.log.shift();ask()});
 const end=e=>{if(!drag||e.pointerId!=drag.id)return;const d=drag;drag=null;if(!d.go)return;const now=e.timeStamp,a=d.log.find(q=>now-q[0]<90),b=d.log[d.log.length-1];
-  if(e.type=='pointerup'&&a&&b[0]>a[0]&&!calm.matches){vel=-(b[1]-a[1])/(b[0]-a[0])/k*(o.gain||1)/o.s;last=performance.now();if(Math.abs(vel)<.05)vel=0}ask()};
+  if(e.type=='pointerup'&&a&&b[0]>a[0]&&!calm.matches){vel=-(b[1]-a[1])/(b[0]-a[0])/k*(o.orb?o.orb.r:(o.gain||1)/o.s);last=performance.now();if(Math.abs(vel)<.02)vel=0}ask()};
 box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
-box.addEventListener('keydown',e=>{const d={ArrowLeft:-40,ArrowRight:40}[e.key];if(d&&o){e.preventDefault();vel=0;u+=d;clamp();ask()}});
+box.addEventListener('keydown',e=>{const d={ArrowLeft:-15,ArrowRight:15}[e.key];if(d&&o){e.preventDefault();vel=0;u+=d;clamp();ask()}});
 const again=()=>{if(o&&!document.hidden&&box.clientWidth)draw(true)};addEventListener('pageshow',again);document.addEventListener('visibilitychange',again);
 useGPU();
 return{
+  onTurn(f){turned=f},
+
+  back(){if(!o||!o.orb)return;vel=0;const a=((u+180)%360+360)%360-180;if(calm.matches){u=0;draw(true);return}home={a,b:0,t:performance.now(),d:250+Math.abs(a)*3};ask()},
   show(st,n,gly,cars){const q=st.name+n+(cars||'');if(q==key)return true;   // 同一張就不重畫
     try{key=q;ST=st;GLY=gly;S=T.scene(st,n);RIDE=cars?{...st.views[n].ride,cars}:st.views[n].ride;FIT=st.views[n].fit;const cols=T.colRows(S),rows=T.rows(S);
       TINT=[bk,sd].map(e=>{e.innerHTML='<i></i>'.repeat(S.sides?cols.length:rows.length);return e.children});
       fl.innerHTML=cols.map(({n,w,thin},i)=>{if(!w&&!thin&&(i=/^([A-Z]\d+)([^ -~]+)$/.exec(n)))[,n,w]=i;return thin?`<b class="t">${n}</b>`:w?`<b class="n"><small>${w}</small>${n}</b>`:`<b${/[^ -~]/.test(n)?` class="k${n.length>2?' s':''}"`:''}>${n}</b>`}).join('');LAB=[...fl.children];
-      box.setAttribute('aria-label',st.name+n+'的樓層立體圖，左右滑動可以換位置看');u=S.camera.start;vel=0;drag=null;setup();return true}catch(e){key='';o=null;return false}},
+      box.setAttribute('aria-label',st.name+n+'的樓層立體圖，左右滑動可以換位置看');u=ARC.has(S.name)?S.camera.start:0;vel=0;drag=null;setup();return true}catch(e){key='';o=null;return false}},
   size(){if(o&&(box.clientWidth!=W||box.clientHeight!=H))fit()},
   low(st,n){const e=st.views[n].fit.e[1];return Math.ceil((Math.max(...e[0].map((a,i)=>e[1][i]-a))*ZMIN+TOP+PB)*innerWidth/VW)},   // 這個方向最少要多高，再矮就會疊到站名那行
   light(){if(o){setup()}}
