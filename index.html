@@ -83,8 +83,6 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .status .next{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:-6px}
 
 .board{background:var(--board);color:var(--board-fg);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column}
-.board-head,.board-sub{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);letter-spacing:.04em;padding-bottom:6px}
-.board-sub{padding-top:14px;border-top:1px solid var(--line);margin-top:4px}
 .train{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0}
 .train .dest{font-weight:500;font-size:16px;min-width:0}
 .train .dest small{display:block;font-weight:400;font-size:12px;color:var(--muted);white-space:pre-line}
@@ -212,8 +210,6 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .status{background:rgba(19,20,22,.85);border-radius:999px;align-self:flex-end;justify-self:end;padding:0 0 0 14px}
 .status button{border:0;background:var(--surface-2);color:var(--fg);border-radius:999px;font-size:12px;padding:8px 13px;margin-left:6px;cursor:pointer;flex:none}
 .status button.ok{color:var(--ok)}.status button.fail{color:var(--bad)}.status button.busy{color:var(--muted);pointer-events:none}
-details#rBoard .board-sub:first-of-type{border-top:0;padding-top:6px;margin-top:0}
-#tuneNow{color:var(--faint);font-size:12.5px;font-weight:400;margin-left:10px}
 .walk{display:flex;align-items:baseline;gap:10px}
 .walk .val{font-family:var(--font-num);font-size:36px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;min-width:70px}
 .sbtn{width:40px;height:40px;border-radius:10px;border:0;background:var(--surface-2);font-size:20px;cursor:pointer}
@@ -357,7 +353,7 @@ html.m3{--bg:#1d1f22;--tint:#27282b;--surface:#27282b;--surface-2:#323438;--fain
 html.m3.lite{--bg:#fff;--tint:#f5f5f5;--surface:#f5f5f5;--surface-2:#ececea;--faint:#696d74;--line:#dededa;--bd:#b9b9b4;--wm:#85888e}
 html.m3 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 html.m3 .wrap{gap:0}html.m3 #hero,html.m3 .mapbg,html.m3 .legend,html.m3 .ty,html.m3 .key .tk,html.m3 .key.tko{display:none}html.m3 .ends::before,html.m3 .ends::after{content:none}
-html.m3 .o1{display:none}html.m3 .o3{display:block}
+html.m3 .o1{display:none}html.m3 .o3{display:block}html.m3 li.o3{display:list-item}
 html.m3 .m3t{display:block;position:relative;height:calc(46px + var(--mh,var(--m0,clamp(180px,calc(var(--uh,100svh) - 507px - env(safe-area-inset-top,0px)),560px))));overflow:hidden}html.m3 .m3t.off{display:none}
 /* 還沒設定金鑰：照時刻表模擬到站，對調鈕左邊一直標著 */
 #sim,#keyWhy{display:none}html.try #sim{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap}#sim b{flex:none;padding:2px 9px;border-radius:7px;background:var(--fg);color:var(--bg);font-weight:700}html.try #keyWhy{display:inline;font-size:15px;font-weight:700;color:var(--muted);margin-left:12px}
@@ -397,8 +393,8 @@ html.m3 .verdict{border-radius:0;background:var(--tint);padding:30px 18px 28px;t
 html.m3 .alert{margin:16px 16px 0;border:3px solid #e8605a;border-radius:12px;padding:9px 13px 10px;font-size:15px;line-height:23px}
 html.m3 .labgo{border-radius:0;background:var(--tint);min-height:58px;padding:0 18px}html.m3 .labgo b{font-size:18px;font-weight:700}html.m3 .labgo span{font-size:15px}
 html.m3 .status{align-self:stretch;margin:0;border-radius:0;background:none;min-height:58px;padding:0 18px;font-size:14px;color:var(--muted);text-align:left;justify-content:flex-start}html.m3 .status .pip{width:9px;height:9px}html.m3 .status button{margin-left:auto;height:38px;padding:0 12px;border-radius:9px;background:none;box-shadow:inset 0 0 0 2.5px var(--fg);font-size:15px;font-weight:700}html.m3 .status button.busy{box-shadow:inset 0 0 0 2.5px var(--bd)}
-html.m3 .panel{border-radius:0;padding:0 18px;background:none}html.m3 #tunePanel,html.m3 #personalPanel,html.m3 #howPanel{background:var(--tint)}html.m3 details.panel>:last-child{padding-bottom:20px}
-html.m3 details.panel>summary{margin:0 -18px;padding:0 18px;min-height:58px;border-radius:0;font-size:18px;font-weight:700;color:var(--fg)}html.m3 details.panel[open]>summary+*{margin-top:2px}html.m3 #tuneNow{font-size:15px;color:var(--muted);margin-left:12px}
+html.m3 .panel{border-radius:0;padding:0 18px;background:none}html.m3 #personalPanel,html.m3 #xferCheck{background:var(--tint)}html.m3 details.panel>:last-child{padding-bottom:20px}
+html.m3 details.panel>summary{margin:0 -18px;padding:0 18px;min-height:58px;border-radius:0;font-size:18px;font-weight:700;color:var(--fg)}html.m3 details.panel[open]>summary+*{margin-top:2px}
 html.m3 details.panel>summary::after,html.m3 .labgo::after{content:"";width:12px;height:12px;margin:0;border:0;background:var(--fg);clip-path:polygon(10% 25%,90% 25%,50% 83.3%);transform:none}html.m3 details.panel[open]>summary::after{transform:rotate(180deg)}html.m3 details.panel.closing>summary::after{transform:none}html.m3 .labgo::after{transform:rotate(-90deg)}
 html.m3 .panel p,html.m3 .panel li,html.m3 .panel .note{font-size:14px;line-height:1.6}html.m3 .label{font-size:14px;font-weight:700;color:var(--fg);letter-spacing:0}
 html.m3 .btn{border-radius:9px;font-weight:700;min-height:44px}html.m3 .btn.ghost{background:none;box-shadow:inset 0 0 0 2.5px var(--fg)}html.m3 .lk2 button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
@@ -650,7 +646,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   </section>
 
   <section class="trip" aria-label="路線" id="rSel">
-    <div class="ft"><span id="sim"><b>模擬</b>照時刻表推算，不是即時</span><button type="button" class="swap" id="swap" aria-label="對調起點和終點"><span><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 7.7h13V4l7.5 5L15 14v-3.7H2z" fill="currentColor"/><path d="M24 16.7H11V13L3.5 18 11 23v-3.7h13z" fill="currentColor"/></svg></span></button></div>
+    <div class="ft"><span id="sim"><b>模擬</b>照時刻表推算，加入TDX金鑰才有即時</span><button type="button" class="swap" id="swap" aria-label="對調起點和終點"><span><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 7.7h13V4l7.5 5L15 14v-3.7H2z" fill="currentColor"/><path d="M24 16.7H11V13L3.5 18 11 23v-3.7h13z" fill="currentColor"/></svg></span></button></div>
     <div class="ends">
       <button type="button" class="end" id="endO" aria-expanded="false" aria-controls="pickO"><span class="vh">起點</span><span class="sign" id="endOSign"><span class="pn"><b id="endOName">選車站</b><span id="endOLine"></span></span></span></button>
       <svg class="toR" viewBox="0 0 30 16" aria-hidden="true"><path d="M1.5 6.2H18V1.2L28.5 8 18 14.8V9.8H1.5z" fill="currentColor"/></svg>
@@ -694,41 +690,28 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     <div class="lf"><span id="labC"></span><button type="button" class="btn ghost" id="labE">複製</button></div><textarea id="labT" readonly hidden aria-label="回報紀錄"></textarea></section>
   <div class="status" id="status" role="status"><span class="pip"></span><span id="statusText">尚未設定 TDX 金鑰。</span><span class="next" id="nextUp" aria-hidden="true" hidden></span><button type="button" id="rResync">重新整理</button></div>
 
-  <details class="panel" id="rBoard" hidden>
-    <summary>轉乘站的班次</summary>
-    <div hidden><span id="oTitle"></span><div id="oRows"></div></div>
-    <div class="board-sub"><span id="tTitle">轉乘站</span><span>轉乘車</span></div>
-    <div id="tRows"></div>
-    <div class="board-sub" id="t3Sub" hidden><span id="t3Title">第二轉乘站</span><span id="t3Xfer"></span></div>
-    <div id="t3Rows" hidden></div>
-    <p class="note" id="boardFoot"></p>
-  </details>
-
-  <details class="panel" id="tunePanel">
-    <summary><span>走路速度和班表<small id="tuneNow"></small></span></summary>
-    <div class="label">轉乘時間（下車走到另一條線月台）</div>
+  <details class="panel" id="personalPanel">
+    <summary>個人設定</summary>
+    <div class="label">風格</div>
+    <div class="lk2" id="lookSw" role="group" aria-label="風格"><button type="button" class="btn ghost" data-k="train">列車動畫</button><button type="button" class="btn ghost" data-k="m3">立體圖</button></div>
+    <div class="label">走路速度</div>
+    <div class="seg two" id="pace"><i class="pill" aria-hidden="true"></i>
+      <button type="button" data-k="slow">慢慢走 +1 分</button>
+      <button type="button" data-k="normal">正常</button>
+      <button type="button" data-k="fast">快走 −1 分</button>
+    </div>
     <div id="walkList"></div>
-    <div class="walk" id="walkOne">
-      <span class="val" id="walkVal">3:00</span>
-      <span class="note" id="walkNote">TDX 官方轉乘時間</span>
+    <div class="label">設定連結</div>
+    <p class="note">你的預設路線、各線預設站和實測轉乘時間只存在這支手機的瀏覽器，不在公開的程式碼裡。換手機時，用下面的按鈕複製設定連結，在新手機打開一次即可。從主畫面圖示開啟時，資料跟 Safari 是分開存的，請把設定連結貼到下面匯入。</p>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="personalPaste" placeholder="貼上設定連結" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;width:auto">
+      <button type="button" class="btn ghost" id="personalImport">匯入</button>
     </div>
-    <div>
-      <div class="label" style="margin-bottom:6px">走路速度</div>
-      <div class="seg two" id="pace"><i class="pill" aria-hidden="true"></i>
-        <button type="button" data-k="slow">慢慢走 +1 分</button>
-        <button type="button" data-k="normal">正常</button>
-        <button type="button" data-k="fast">快走 −1 分</button>
-      </div>
+    <div id="personalInfo" class="note"></div>
+    <div class="row" style="display:flex;gap:8px;margin-top:10px">
+      <button type="button" class="btn ghost" id="personalCopy">複製設定連結</button>
+      <button type="button" class="btn ghost" id="personalClear">清除個人設定</button>
     </div>
-    <div>
-      <div class="label" style="margin-bottom:6px">班表</div>
-      <div class="seg two" id="dayType"><i class="pill" aria-hidden="true"></i>
-        <button type="button" data-k="auto">自動</button>
-        <button type="button" data-k="weekday">平日</button>
-        <button type="button" data-k="holiday">假日</button>
-      </div>
-    </div>
-    <div class="note facts"><div>轉乘時間：你實測 → TDX 官方 → 預估</div><div>班表「自動」會依政府辦公日曆切換國定假日</div></div>
   </details>
 
   <details class="panel" id="keyPanel">
@@ -751,22 +734,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     </form>
   </details>
 
-  <details class="panel" id="personalPanel">
-    <summary>個人設定</summary>
-    <div class="label">風格</div>
-    <div class="lk2" id="lookSw" role="group" aria-label="風格"><button type="button" class="btn ghost" data-k="train">列車動畫</button><button type="button" class="btn ghost" data-k="m3">立體圖</button></div>
-    <p class="note">你的預設路線、各線預設站和實測轉乘時間只存在這支手機的瀏覽器，不在公開的程式碼裡。換手機時，用下面的按鈕複製設定連結，在新手機打開一次即可。從主畫面圖示開啟時，資料跟 Safari 是分開存的，請把設定連結貼到下面匯入。</p>
-    <div class="row" style="margin-top:10px">
-      <input type="text" id="personalPaste" placeholder="貼上設定連結" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;width:auto">
-      <button type="button" class="btn ghost" id="personalImport">匯入</button>
-    </div>
-    <div id="personalInfo" class="note"></div>
-    <div class="row" style="display:flex;gap:8px;margin-top:10px">
-      <button type="button" class="btn ghost" id="personalCopy">複製設定連結</button>
-      <button type="button" class="btn ghost" id="personalClear">清除個人設定</button>
-    </div>
-  </details>
-
   <details class="panel" id="xferCheck">
     <summary>資料檢查</summary>
     <p class="note">列出 TDX 沒有提供官方轉乘時間或站間行駛時間的地方。這些地方目前用預估值。</p>
@@ -774,7 +741,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   </details>
 
   <details class="panel" id="howPanel">
-    <summary>怎麼算的</summary>
+    <summary>資料算法</summary>
     <div class="how">
       <div class="label">到站時間</div>
       <ul>
@@ -807,22 +774,24 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
       </ul>
       <div class="label">行駛時間與路線</div>
       <ul>
+        <li>平日、假日班表照政府辦公日曆表自動切換，國定假日也算。</li>
         <li>行駛時間：下一站時刻表 → TDX 站間行駛時間 → 每站 2 分（預估）。</li>
         <li>選路線時，候車時間用 TDX 班距的一半，沒有班距時用 3 分（預估）。</li>
+      </ul>
+      <div class="label">畫面上的圖</div>
+      <ul>
+        <li class="o1">頁首的圖和後面的路線是自己畫的示意圖，不是官方路線圖。列車和車站的外觀參考 Wikimedia Commons 的照片。</li>
+        <li class="o3">立體圖是看各公司官網的車站圖自己畫的示意圖，不是官方圖。</li>
+        <li class="o3" id="m3Note" hidden></li>
       </ul>
     </div>
   </details>
 
   <footer class="src">
-    <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX">資料介接「交通部TDX平臺」（路線、時刻表、進站訊號、轉乘時間、台鐵、高鐵），依政府資料開放授權條款第 1 版使用。</p>
-    <p>國定假日：行政院人事行政總處辦公日曆表，依政府資料開放授權條款第 1 版使用。</p>
-    <p>機捷發車時間和車種：桃園大眾捷運股份有限公司官網時刻表，著作權屬於該公司。</p>
-    <p>轉乘最近的車廂：看臺北大眾捷運股份有限公司、桃園大眾捷運股份有限公司和台灣高速鐵路股份有限公司官網的車站圖推算，原圖著作權屬於各公司，本網頁不放原圖。高鐵台北站的車廂來自網友整理。</p>
-    <p>字體：Noto Serif TC、Barlow Condensed，依 SIL Open Font License 1.1 使用（<a href="fonts/OFL.txt">授權</a>、<a href="fonts/OFL-Barlow.txt">授權</a>）。</p>
-    <p class="o1">頁首的圖和後面的路線都是自己畫的示意圖，不是官方路線圖，也沒有用各公司的圖案；列車和車站的外觀參考 Wikimedia Commons 的照片。</p>
-    <p class="o3">頁首的立體圖是看各公司官網的車站圖自己畫的示意圖，不是官方圖，也沒有用各公司的圖案。</p>
-    <p class="o3" id="m3Note" hidden></p>
-    <p>本網頁為個人製作的非官方工具，與台北、新北、桃園的捷運公司、台鐵、高鐵及交通部無關。時間皆為推算，僅供參考，請以現場與官方公告為準。不是官方資料的數字都會標「預估」、「約」或「你實測」。</p>
+    <p><img src="https://tdx.transportdata.tw/images/tdxlogo.png" alt="TDX">資料介接「交通部TDX平臺」。國定假日：行政院人事行政總處。皆依政府資料開放授權條款第 1 版使用。</p>
+    <p>機捷時刻表：桃園大眾捷運股份有限公司。立體圖和車廂位置參考臺北大眾捷運、桃園大眾捷運、台灣高速鐵路官網的車站圖，自己畫和推算。時刻表和原圖的著作權屬於各公司。</p>
+    <p>字體：Noto Serif TC（<a href="fonts/OFL.txt">授權</a>）、Barlow Condensed（<a href="fonts/OFL-Barlow.txt">授權</a>），SIL OFL 1.1。</p>
+    <p>個人製作的非官方工具，時間僅供參考，以現場公告為準。</p>
   </footer>
 </div>
 <div class="sp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spT" hidden><div class="spw" id="spWin" tabindex="-1"><h2 id="spT">特別營運</h2><div id="spList"></div><button type="button" class="btn" id="spOk">知道了</button></div></div>
@@ -883,7 +852,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     {n:"板橋",ids:{BL:"BL07",Y:"Y16"},w:240},
     {n:"大橋頭（迴龍、蘆洲支線）",ids:{O:"O12"},w:30}
   ];
-  function stn(n){return /站$/.test(n)?n:n+"站"}
   // ---------- 台鐵、高鐵 ----------
   // 只收跟捷運相通的四站；讀到每日班表（data/rail.json）才加進路線。只有起點或終點選了台鐵或高鐵，才會排進路線
   var RAIL={T:{file:"TRA",name:"台鐵",color:"#8f9fb0",st:["南港","松山","台北","板橋"]},H:{file:"THSR",name:"高鐵",color:"#cf8a5b",st:["南港","台北","板橋"]}};
@@ -952,7 +920,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   // trains are absolute times (ms). shift = user correction (ms) per row, reset on resync.
   var st={
     station:prefs.station||0, from:prefs.from||null, to:prefs.to||null,
-    pace:PACE[prefs.pace]!=null?prefs.pace:"normal", dayType:prefs.dayType||"auto",
+    pace:PACE[prefs.pace]!=null?prefs.pace:"normal",
     mode:"manual",          // manual | auto
     tt:null,                // parsed timetable groups for current station
     live:[],                // liveboard rows for current station
@@ -1232,12 +1200,11 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   // does a TDX ServiceDay record apply today (auto: weekday / weekend / national holiday; or the manual choice)
   function svApplies(sv){
     var sd=serviceDay();
-    if(st.dayType==="auto"){var hd=holidayToday();return hd&&hd.off&&sd.dow>0&&sd.dow<6?(sv.NationalHolidays!=null?!!sv.NationalHolidays:!!sv.Sunday):!!sv[DOWKEY[sd.dow]]}
-    return st.dayType==="holiday"?!!(sv.Saturday||sv.Sunday||sv.NationalHolidays):!!(sv.Monday||sv.Tuesday||sv.Wednesday||sv.Thursday||sv.Friday);
+    var hd=holidayToday();return hd&&hd.off&&sd.dow>0&&sd.dow<6?(sv.NationalHolidays!=null?!!sv.NationalHolidays:!!sv.Sunday):!!sv[DOWKEY[sd.dow]];
   }
   function buildGroups(rows,code){
     var sd=serviceDay(),useHoliday;
-    if(st.dayType==="weekday")useHoliday=false;else if(st.dayType==="holiday")useHoliday=true;else useHoliday=(sd.dow===0||sd.dow===6);
+    useHoliday=(sd.dow===0||sd.dow===6);
     var byDir={};
     rows.forEach(function(r){
       var sv=r.ServiceDay||{};
@@ -1309,15 +1276,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     return {text:t,tag:s<60?"tag-red":s<120?"tag-warn":"tag-ok",v:s<60?"bad":s<120?"warn":"ok"};
   }
   function clock(ms){var d=new Date(ms+8*3600e3);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")}
-  function setMin(el,sec){
-    el.textContent="";
-    if(sec==null){el.className="min arr";el.textContent="末班已過";return}
-    if(sec<=20){el.className="min arr";el.textContent="進站";return}
-    el.className="min";
-    el.appendChild(document.createTextNode(String(Math.ceil(sec/60))));
-    var u=document.createElement("span");u.className="u";u.textContent="分";el.appendChild(u);
-  }
-  function setDot(el,code){var L=LINES[code];el.style.background=L.color;setHtml(el,lineTx(code));el.setAttribute("role","img");el.setAttribute("aria-label",L.name);el.className="dot"+(L.y?" y":"")}
   function baseWalk(){if(view==="route")return rWalkBase();var k=st.station+":"+(groupByKey(st.from)||{}).label+">"+(groupByKey(st.to)||{}).label;var s=STATIONS[st.station],f=groupByKey(st.from),t=groupByKey(st.to);var off=f&&t?officialWalk(s.ids[f.code],s.ids[t.code]):null;return off!=null?off:s.w}
   function walkKey(){if(view==="route")return rWalkKey();return st.station+":"+(groupByKey(st.from)||{}).label+">"+(groupByKey(st.to)||{}).label}
   function walkSec(){return Math.max(15,baseWalk()+(PACE[st.pace]||0))}
@@ -2374,60 +2332,16 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     var c="var(--ty"+(ex?"x":"l")+")",d=(ex?[2,18]:[2,7.33,12.67,18]).map(function(x){return '<circle cx="'+x+'" cy="24.6" r="2" fill="'+c+'"/>'}).join("");
     return '<svg class="ty" viewBox="0 0 20 27" role="img" aria-label="'+(ex?"直達車":"普通車")+'"><path d="M10 0C15 0 17.400 1.800 18 6L19 15.400Q19.300 19.500 15.500 19.500H4.500Q.7 19.500 1 15.400L2 6C2.600 1.800 5 0 10 0z" fill="'+c+'"/><path d="M7.600 3.200Q4.700 3.500 4.200 6.500L3.500 11Q5.400 12 7.600 12zM12.400 3.200Q15.300 3.500 15.800 6.500L16.500 11Q14.600 12 12.400 12z" fill="#1c222c"/><path d="M8.600 3H11.400V12.300H8.600z" fill="#f4f5f6"/><path d="M3.300 14.200h3.400v2H3.500zM16.700 14.200h-3.400v2h3.200z" fill="#fff3cc"/><path d="M2 24.600H18" stroke="'+c+'" stroke-width="1.500"/>'+d+"</svg>";
   }
-  function rowEl(box,id,onMinus,onPlus){
-    var row=document.createElement("div");row.className="train";row.id=id;
-    var dot=document.createElement("span");dot.className="dot";
-    var dest=document.createElement("span");dest.className="dest";
-    var t=document.createElement("span");t.className="d";dest.appendChild(t);
-    var live=document.createElement("span");live.className="tag tag-live";live.textContent="進站中";live.hidden=true;dest.appendChild(live);
-    var tag=document.createElement("span");tag.className="tag";tag.hidden=true;dest.appendChild(tag);
-    var sm=document.createElement("small");dest.appendChild(sm);
-    var edge=document.createElement("span");edge.className="tag tag-edge";edge.hidden=true;dest.insertBefore(edge,tag);
-    var val=document.createElement("span");val.className="min";
-    row.appendChild(dot);row.appendChild(dest);row.appendChild(val);box.appendChild(row);
-    return {row:row,dot:dot,d:t,live:live,tag:tag,sm:sm,val:val,edge:edge};
-  }
-  var oEls=[],cEls=[],c3Els=[],lastCalc=null;
-  function bumpR(kind,i,d){
-    if(!lastCalc)return;var x=(kind==="o"?lastCalc.o:lastCalc.c)[i];if(!x)return;
-    R.shift[x.key]=(R.shift[x.key]||0)+d*60e3;render();
-  }
-  function buildRouteRows(){
-    $("oRows").textContent="";$("tRows").textContent="";$("t3Rows").textContent="";oEls=[];cEls=[];c3Els=[];
-    for(var k=0;k<3;k++)c3Els.push(rowEl($("t3Rows"),"t3row"+k));
-    for(var i=0;i<3;i++)(function(i){oEls.push(rowEl($("oRows"),"orow"+i,function(){bumpR("o",i,-1)},function(){bumpR("o",i,1)}))})(i);
-    for(var j=0;j<3;j++)(function(j){cEls.push(rowEl($("tRows"),"trow"+j,function(){bumpR("c",j,-1)},function(){bumpR("c",j,1)}))})(j);
-  }
-  // numCls: colour of the countdown, same as the wait it leads to (c-ok / c-warn / c-red / c-bad)
-  function fillRow(e,x,code,sub,tagTxt,tagCls,off,numCls){
-    e.row.hidden=!x;if(!x)return;e.row.classList.toggle("off",!!off);var cr=cx(x);if(x.proj||cr)shownProj=true;
-    if(cr)sub=(x.corr>0?"比時刻表慢 ":"比時刻表快 ")+fmt(Math.abs(x.corr))+"・依進站訊號推算（預估）"+(sub?"\n"+sub:"");
-    else if(x.off&&!x.live&&x.corr!=null&&Math.abs(x.corr)>=60)sub=(x.corr>0?"比時刻表慢 ":"比時刻表快 ")+fmt(Math.abs(x.corr))+"・官方即時倒數"+(sub?"\n"+sub:"");
-    setDot(e.dot,code);e.d.textContent="往"+x.dest;e.live.hidden=!x.live;
-    // 機捷: show the official timetable departure time (what the TYMC app lists), not just the countdown
-    if(code==="A"&&x.sched&&!x.adhoc)sub="表定 "+clock(x.sched)+" 發車"+(sub?"\n"+sub:"");
-    e.sm.textContent=sub;
-    e.edge.hidden=!x.edge;if(x.edge)e.edge.textContent=x.edge;
-    if(tagTxt){e.tag.hidden=false;e.tag.textContent=tagTxt;e.tag.className="tag "+tagCls}else e.tag.hidden=true;
-    if(x.hwv){e.val.className="min";e.val.textContent=hwText(x.hwv);var u=document.createElement("span");u.className="u";u.textContent="分/班";e.val.appendChild(u);return}
-    var sn=seen(x,code),ds=(doorOf(x)-now())/1000;
-    if(sn&&ds<=0){e.val.className="min arr";e.val.textContent="開門"}else setMin(e.val,Math.max(sn?21:0,ds));
-    if(numCls&&e.val.className==="min")e.val.classList.add(numCls);
-    // no timetable: the time is projected from where the train was last seen, so it reads "約"
-    if((x.proj||cr)&&!x.live&&(sn?ds>0:x.at-now()>20e3)){var a=document.createElement("span");a.className="u";a.style.marginRight="3px";a.textContent="約";e.val.insertBefore(a,e.val.firstChild)}
-  }
-
-  var shownProj=false;
+  var lastCalc=null;
   // timetable train whose time was moved by the delay correction (an estimate)
   function cx(x){return !!x&&x.corr!=null&&!x.live&&!x.off&&Math.abs(x.corr)>=30}
   function renderRoute(){
-    shownProj=false;
     var p=R.plan,v=$("verdict"),big=$("vBig"),why=$("vWhy");why.textContent="";
     renderWalk(p);
     // 換站時先留著變淡的舊列表，讀太久才改成文字
     if(p&&R.loading&&!$("nextBox").hidden&&Date.now()-(R.wt||0)<8000)return;
-    if(!R.ready||!p){v.hidden=!R.ready&&!R.err;$("carBox").hidden=true;$("rBoard").hidden=$("nextBox").hidden=$("vArr").hidden=$("vRe").hidden=$("vGap").hidden=true;txt($("vNote"),"");$("routeDesc").hidden=!$("routeDesc").textContent||!!p&&!(isM3()&&p.saved>0);v.className="verdict";big.textContent=R.ready?"換一組起點和終點試試":R.err?(stop429?"TDX 暫時無法使用":"時刻表沒讀完，稍後自動再試"):"讀取時刻表中…";return}
-    $("rBoard").hidden=!!p.direct;$("vGap").hidden=true;$("routeDesc").hidden=!(p.saved>0);
+    if(!R.ready||!p){v.hidden=!R.ready&&!R.err;$("carBox").hidden=true;$("nextBox").hidden=$("vArr").hidden=$("vRe").hidden=$("vGap").hidden=true;txt($("vNote"),"");$("routeDesc").hidden=!$("routeDesc").textContent||!!p&&!(isM3()&&p.saved>0);v.className="verdict";big.textContent=R.ready?"換一組起點和終點試試":R.err?(stop429?"TDX 暫時無法使用":"時刻表沒讀完，稍後自動再試"):"讀取時刻表中…";return}
+    $("vGap").hidden=true;$("routeDesc").hidden=!(p.saved>0);
     var c=routeCalc();lastCalc=c;
     var x4=c.o[3];c.o=c.o.slice(0,3);
     var trips=c.o.map(function(x){return tripOf(c,p,x)}),t4=x4&&tripOf(c,p,x4),bi=bestOf(trips),bestT=trips[bi];
@@ -2435,65 +2349,8 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     var si=0;for(var q=0;q<c.o.length;q++)if(c.o[q].key===R.sel)si=q;
     if(R.sel&&(!c.o[si]||c.o[si].key!==R.sel))R.sel=null;
     var oName=$("origin").value,dName=$("dest").value;
-    lineTitle($("oTitle"),stn(oName),p.lo);
     function rel(ms){var m=Math.ceil((ms-now())/60e3);return m<=0?"即將":m+" 分後"}
-    function waitTag(wi){return {t:/^等/.test(wi.text)?"月台"+wi.text:wi.text,c:wi.tag}}
-    // countdown colour that goes with a wait tag
-    function numC(tagCls){return {"tag-ok":"c-ok","tag-warn":"c-warn","tag-red":"c-red","tag-bad":"c-bad"}[tagCls]||""}
-    var w=walkSec(),w2=p.two?walk2Sec():0;
-    var t1In=p.direct?"":inN(p.tName,p.lo),t1Out=p.direct?"":outN(p.tName,p.ld);
-    var t2In=p.two?inN(p.x.name,p.x.lf):"",t2Out=p.two?outN(p.x.name,p.x.lt):"";
-    var fl=lastLeg(p);
-    // ---- origin rows
-    for(var i=0;i<3;i++){
-      var x=c.o[i],sub="",tg=null,cls="",nc="";
-      if(x){
-        var hwPre=x.hwv?"沒有官方時刻表，以平均候車推算（預估）\n":"";
-        if(p.direct)sub=hwPre+(x.arrEst||x.hwv||x.proj?"約 ":"")+clock(x.arr)+" 到"+dName;
-        else{
-          sub=hwPre+"約 "+rel(x.arr)+"到"+t1In;
-          if(x.conn>=0){var cc=c.c[x.conn];sub+="\n接 "+rel(cc.at)+"那班"+(cc.edge==="末班車"?"（末班車）":"");var wt=waitTag(waitInfo((goAt(cc)-x.ready)/1000));tg=wt.t;cls=wt.c;nc=numC(cls)}
-          else if(x.conn===-2){sub+="\n到月台後最多等 "+x.connHw.max+" 分";tg="約每 "+hwText(x.connHw)+" 分一班";cls="tag-ok"}
-          else{tg="接不到";cls="tag-bad";nc="c-bad"}
-        }
-      }
-      fillRow(oEls[i],x,p.lo,sub,tg,cls,false,nc);
-    }
-    // ---- first transfer station: starts at the train the next departure can catch
-    $("tRows").hidden=p.direct;$("tTitle").parentNode.hidden=p.direct;
-    var S0=c.o[si],mineIdx=S0?S0.conn:-1;
-    if(!p.direct){
-      lineTitle($("tTitle"),stn(t1Out),p.ld);txt($("tTitle").nextElementSibling,xferLabel(p.tName,p.lo,p.tIdLo,p.ld,p.tIdLd,baseWalk(),w));
-      var off2=mineIdx>=0?mineIdx:c.c.length;
-      // the train just before the one you catch, still to come: shown dimmed as 來不及, so the list matches the station's own next-train display
-      var miss=mineIdx>0&&S0.conn0===mineIdx&&c.c[mineIdx-1].at>now()-20e3?1:0,s0=off2-miss;
-      for(var jj=0;jj<3;jj++){
-        var y=c.c[jj+s0],s2="",t2=null,c2="tag-ok",n2="";
-        if(y&&jj<miss){fillRow(cEls[jj],y,p.ld,"你約 "+rel(S0.ready)+"才走到月台","來不及","tag-bad",true);continue}
-        if(y){
-          if(!p.two){s2=y.live?"正在進站":"";if(jj===miss){t2="下一班接這班";var w0=waitInfo((goAt(y)-S0.ready)/1000);c2=w0.tag;n2=numC(c2)}}
-          else{
-            s2=(y.live?"正在進站・":"")+"約 "+rel(y.arr2)+"到"+t2In;
-            if(y.conn2>=0){var z=c.c3[y.conn2];s2+="\n接 "+rel(z.at)+"那班"+(z.edge==="末班車"?"（末班車）":"");var wz=waitTag(waitInfo((goAt(z)-y.ready2)/1000));t2=wz.t;c2=wz.c;n2=numC(c2)}
-            else if(y.conn2===-2){s2+="\n到月台後最多等 "+y.conn2Hw.max+" 分";t2="約每 "+hwText(y.conn2Hw)+" 分一班";c2="tag-ok"}
-            else{t2="接不到";c2="tag-bad";n2="c-bad"}
-          }
-        }
-        fillRow(cEls[jj],y,p.ld,s2,t2,c2,false,n2);
-      }
-      emptyNote("tRows",!c.c[off2],c.hwC?hwNote(p.ld,c.hwC):"今天沒有接得上的班次");
-    }
-    // ---- second transfer station
-    $("t3Sub").hidden=!p.two;$("t3Rows").hidden=!p.two;
-    var land=-1;
-    if(p.two){
-      lineTitle($("t3Title"),stn(t2Out),p.x.lt);txt($("t3Xfer"),xferLabel(p.x.name,p.x.lf,p.x.idF,p.x.lt,p.x.idT,walk2Base(),w2));
-      var ccM=mineIdx>=0?c.c[mineIdx]:mineIdx===-2?S0.hwT:null;land=ccM?ccM.conn2:-1;
-      var off3=land>=0?land:c.c3.length;
-      var w3=land>=0&&ccM.ready2?waitInfo((goAt(c.c3[land])-ccM.ready2)/1000).tag:"tag-ok";
-      for(var k3=0;k3<3;k3++){var z3=c.c3[k3+off3];fillRow(c3Els[k3],z3,p.x.lt,z3&&z3.live?"正在進站":"",k3===0&&land>=0?"下一班接這班":null,w3,false,k3===0&&land>=0?numC(w3):"")}
-      emptyNote("t3Rows",!c.c3[off3],c.hwC3?hwNote(p.x.lt,c.hwC3):"今天沒有接得上的班次");
-    }
+    var t1Out=p.direct?"":outN(p.tName,p.ld),t2Out=p.two?outN(p.x.name,p.x.lt):"";
     // ---- verdict: short headline, then the trip as a timeline (time | line dot | what happens), then short notes
     var nEl=document.createElement("div");nEl.className="vnotes";
     function line(parts){var d=document.createElement("div");parts.forEach(function(pt){var n=document.createElement(pt[1]?"b":"span");n.textContent=pt[0];d.appendChild(n)});why.appendChild(d)}
@@ -2505,7 +2362,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     var noted={};
     function noTT(L,how){if(noted[L])return;noted[L]=1;note(LINES[L].name+"沒有官方時刻表，"+how+"（預估）。")}
     renderAlerts(p);
-    txt($("boardFoot"),!creds?"模擬到站，依時刻表推算，沒有即時資料":"每個方向的下一班用 TDX 官方即時倒數，之後的班次依時刻表"+(shownProj?"；標「約」的是依列車即時位置（進站訊號）推算的預估":""));
     var o0=c.o[si],o1=c.o[si+1];
     function nowAt(x){return seen(x,p.lo)?doorOf(x)<=now()?"門開著":"":x.live||x.at-now()<=20e3?"正在進站":""}
     // 接不到的車：差在哪一段（第一次還是第二次轉乘）、那條線的末班車幾點、幾點才走到月台
@@ -2744,7 +2600,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     // 第三班往下淡：底下還有車。後面沒有車、或點開的就是第三班時不淡
     $("nClip").classList.toggle("fade",trips.length>2&&!end&&R.sel!==trips[2].x.key);
     if(old)FX.roll(rows,old);
-    // 下面只留圖示說明（列車動畫風格）和高鐵官方公告，走路和倒數怎麼算的寫在「怎麼算的」
+    // 下面只留圖示說明（列車動畫風格）和高鐵官方公告，走路和倒數怎麼算的寫在「資料算法」
     var hn=p.lo==="H"||p.ld==="H"||p.two&&p.x.lt==="H"?hsrOk:"";$("nKey").classList.toggle("tko",!hn);
     setHtml($("nKey"),(ty1||ty2?'<span class="tk"><span>'+tyIco(true)+"直達車</span><span>"+tyIco(false)+"普通車</span></span>":"")+hn);
   }
@@ -2792,7 +2648,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     });
     if(roll)m3Go(roll);
     R.dir=0;mapLight();
-    txt($("tuneNow"),{slow:"慢慢走",normal:"正常",fast:"快走"}[st.pace]+"・"+{auto:"自動",weekday:"平日",holiday:"假日"}[st.dayType]);
   }
   // 點了線會先帶出那條線的站：3 秒沒再碰選單就收起來。點開站名清單、選的還是同一站（手機不會通知），清單收掉就收。點別的地方也收
   var pickT=0;
@@ -2819,17 +2674,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
   }
   // arrival on a headway-only last leg: average wait (and worst case: the longest headway) plus the TDX run time
   function hwEta(line,from,to,h,ready,hw){var lg=legSec(line,from,to,h);return {at:ready+hwAvgMs(hw)+lg.sec*1000,late:ready+hw.max*60e3+lg.sec*1000,src:lg.src}}
-  function hwNote(L,h){return LINES[L].name+"沒有官方時刻表，依 TDX 班距現在約每 "+hwText(h)+" 分一班，到月台後最多等 "+h.max+" 分。"}
-  function emptyNote(boxId,show,msg){
-    var box=$(boxId),n=box.querySelector(".empty");
-    if(!n){n=document.createElement("p");n.className="empty note";n.style.padding="10px 0";box.appendChild(n)}
-    n.textContent=msg;n.hidden=!show;
-  }
-  // header text for a transfer: source + base minutes (+ pace-adjusted)
-  function xferLabel(name,Lf,idF,Lt,idT,base,w){
-    var mm=function(v){return v%60?fmt(v):(v/60)+" 分"};
-    return SRC_LABEL[xferSrc(name,Lf,idF,Lt,idT)]+"轉乘 "+mm(base)+(w!==Math.max(15,base)?"（"+(st.pace==="fast"?"快走":"慢慢走")+"約 "+mm(w)+"）":"");
-  }
   // walking panel: one line per transfer of the current plan
   function renderWalk(p){
     var box=$("walkList");box.textContent="";
@@ -2838,7 +2682,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
       rows.push({n:outN(p.tName,p.ld),b:baseWalk(),w:walkSec(),src:xferSrc(p.tName,p.lo,p.tIdLo,p.ld,p.tIdLd)});
       if(p.two)rows.push({n:outN(p.x.name,p.x.lt),b:walk2Base(),w:walk2Sec(),src:walk2Src()});
     }
-    $("walkOne").hidden=true;
     if(p)[p.post,p.pre].forEach(function(w){if(w&&(w.at||w.link))rows[w===p.pre?"unshift":"push"]({n:w.at?w.name+"走到"+w.at:w.name,b:w.base,w:sideSec(w),lab:w.src})});
     if(!rows.length){var e=document.createElement("p");e.className="note";e.textContent=p&&p.direct?"直達不用轉乘。":"選好起點和終點後顯示。";box.appendChild(e);return}
     rows.forEach(function(r){
@@ -2850,10 +2693,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     });
   }
 
-  function lineTitle(el,name,L){
-    el.textContent="";var d=document.createElement("span");d.className="ldot";d.style.background=LINES[L].color;
-    el.appendChild(d);el.appendChild(document.createTextNode(name+"・"+LINES[L].name));
-  }
   // "往X" for a ride on `line` from station id a to b: the far terminus in the direction of travel. Short-turn and
   // express routes (station sets inside a longer route) are skipped so the label shows the line's own terminus;
   // where the line forks beyond b (e.g. 迴龍／蘆洲) both termini are shown. Falls back to the line name.
@@ -3399,7 +3238,6 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     $("labGo").onclick=open;$("labX").onclick=close;$("labE").onclick=copy;
     return {on:function(){return on},line:function(){return on&&log?log.l:null},show:show,draw:draw};
   })();
-  buildRouteRows();
   $("origin").onchange=function(){tookLine("origin");R.sel=null;openPick();queueRoute()};
   $("swap").onclick=function(){
     FX.spin(this.firstElementChild);if(!R.perLine)return;
@@ -3722,7 +3560,7 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     put($("verdict"));
     if(!box.hidden){Array.prototype.forEach.call($("nextRows").querySelectorAll(".nx"),function(q){put(q)});put($("nClip"));put(box)}
     Array.prototype.forEach.call(cr,function(c,i){var n=cr[i+1];put(c,(n||$("carBox")).getBoundingClientRect()[n?"top":"bottom"])});
-    var add=0;["labGo","status","tunePanel","keyPanel","personalPanel","xferCheck","howPanel"].forEach(function(i){ // 展開的面板照收起來的高度算，點開時上面才不會動
+    var add=0;["labGo","status","personalPanel","keyPanel","xferCheck","howPanel"].forEach(function(i){ // 展開的面板照收起來的高度算，點開時上面才不會動
       var e=$(i),q=e&&e.open&&e.querySelector("summary"),n=function(v){return parseFloat(v)||0},a,b,g,y;if(!e)return;y=e.getBoundingClientRect().bottom-add;
       if(q){a=getComputedStyle(e);b=getComputedStyle(q);g=e.offsetHeight-q.offsetHeight-n(a.paddingTop)-n(a.paddingBottom)-n(b.marginTop)-n(b.marginBottom);add+=g;y-=g}
       put(e,y);
@@ -3739,11 +3577,10 @@ try{(function(){var h=document.documentElement,g=function(k){try{return JSON.par
     Array.prototype.forEach.call(bs,function(b){
       b.setAttribute("aria-pressed",String(b.dataset.k===st[key]));
       b.onclick=function(){st[key]=b.dataset.k;prefs[key]=st[key];savePrefs();
-        Array.prototype.forEach.call(bs,function(x){x.setAttribute("aria-pressed",String(x===b))});at();FX.pop($("walkVal"));after()};
+        Array.prototype.forEach.call(bs,function(x){x.setAttribute("aria-pressed",String(x===b))});at();FX.pop($("walkList"));after()};
     });
   }
   seg("pace","pace",render);
-  seg("dayType","dayType",function(){refreshView()});
 
   function secretHint(){$("csec").placeholder=creds?"已儲存（為了安全不顯示）":""}
   if(creds){$("cid").value=creds.id}secretHint();
